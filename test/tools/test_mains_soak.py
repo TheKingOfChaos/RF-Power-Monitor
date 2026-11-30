@@ -9,7 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "test", "hil"))
 import mains_soak  # noqa: E402
-from mains_soak import check_cut, check_idle, parse_mains, plan_cut, plan_gap  # noqa: E402
+from mains_soak import check_cut, check_idle, librenms_problem, parse_mains, plan_cut, plan_gap  # noqa: E402
 
 SNMPGET = (".1.3.6.1.4.1.63050.1.0 = INTEGER: 1\n"
            ".1.3.6.1.4.1.63050.2.0 = Counter32: 14\n"
@@ -206,6 +206,26 @@ class ReportTest(unittest.TestCase):
 
     def test_report_with_no_rows_still_builds(self):
         self.assertIn("PASS: 0 cuts", mains_soak.build_report([]))
+
+
+class LibreNmsCheckTest(unittest.TestCase):
+    def test_librenms_problem_none_when_page_answers(self):
+        self.assertIsNone(librenms_problem("http://x:8070", lambda url: 200))
+
+    def test_librenms_problem_reports_refused_connection(self):
+        def refuse(url):
+            raise ConnectionRefusedError("refused")
+        problem = librenms_problem("http://x:8070", refuse)
+        self.assertIn("http://x:8070", problem)
+        self.assertIn("refused", problem)
+
+    def test_librenms_problem_reports_error_status(self):
+        self.assertIn("502", librenms_problem("http://x:8070", lambda url: 502))
+
+    def test_librenms_problem_fetches_the_given_url(self):
+        asked = []
+        librenms_problem("http://x:8070", lambda url: asked.append(url) or 200)
+        self.assertEqual(["http://x:8070"], asked)
 
 
 if __name__ == "__main__":

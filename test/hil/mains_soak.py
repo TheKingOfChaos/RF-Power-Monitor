@@ -30,6 +30,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +55,7 @@ LOSS_REQUIRED_S = 5     # cuts at least this long must show mainsPowerStatus = 0
 DETECT_LIMIT_S = 5      # loss and restore must show within this time after the hub confirms
 IDLE_POLL_S = 60
 WEB_EVERY_S = 600
+LIBRENMS_URL = "http://localhost:8070"  # the LibreNMS in librenms/test (RFPOWER_LIBRENMS_URL overrides)
 
 
 # ---- pure parts (tested in test/tools/test_mains_soak.py) ----
@@ -73,6 +75,17 @@ def plan_cut(rng):
 def plan_gap(rng, min_minutes, max_minutes):
     """Seconds of normal mains before the next cut."""
     return rng.uniform(min_minutes, max_minutes) * 60
+
+
+def librenms_problem(url, fetch):
+    """None when LibreNMS's web page at url answers, else why not. fetch(url) -> HTTP status or raises."""
+    try:
+        status = fetch(url)
+    except Exception as e:
+        return "LibreNMS at %s does not answer (%s)" % (url, e)
+    if not 200 <= status < 400:
+        return "LibreNMS at %s answers HTTP %d" % (url, status)
+    return None
 
 
 def parse_mains(output):
@@ -498,6 +511,15 @@ class Soak:
                 last_summary = time.time()
 
 
+def http_status(url):
+    """HTTP status of a GET of url (redirects followed); raises when there is no answer."""
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
 def keep_pc_awake():
     """Stop Windows from sleeping while the script runs (released when the process ends)."""
     if sys.platform == "win32":
@@ -528,6 +550,9 @@ def main():
     p.add_argument("--seed", type=int, help="random seed, to repeat a run")
     p.add_argument("--out", help="output folder (default soak/<start time>)")
     p.add_argument("--report", metavar="FOLDER", help="only rebuild FOLDER/report.html from its events.csv")
+    p.add_argument("--librenms", default=os.environ.get("RFPOWER_LIBRENMS_URL", LIBRENMS_URL),
+                   help="LibreNMS checked at the start (default %s or RFPOWER_LIBRENMS_URL)" % LIBRENMS_URL)
+    p.add_argument("--no-librenms", action="store_true", help="run without LibreNMS (no traps or alerts recorded)")
     a = p.parse_args()
 
     if a.report:
@@ -537,6 +562,10 @@ def main():
     switch = get_switch()
     if switch is None or not switch.automatic:
         raise SystemExit("set RFPOWER_MAINS_SWITCH=dirigera and its variables (see test/hil/mains_switch.py)")
+    if not a.no_librenms:
+        problem = librenms_problem(a.librenms, http_status)
+        if problem:
+            raise SystemExit(problem + ": start Docker Desktop (and librenms/test), or run with --no-librenms")
     host, community = a.host, a.community
     if not host or not community:
         serial_host, serial_community = device_settings()
@@ -545,6 +574,7 @@ def main():
     out = a.out or os.path.join(ROOT, "soak", datetime.datetime.now().strftime("%Y-%m-%d_%H%M"))
     soak = Soak(host, community, switch, out, random.Random(seed))
     soak.log("seed %d (repeat with --seed %d)" % (seed, seed))
+    soak.log("LibreNMS not checked (--no-librenms)" if a.no_librenms else "LibreNMS up at %s" % a.librenms)
     keep_pc_awake()
     try:
         soak.run(a.days, a.min_gap, a.max_gap)
