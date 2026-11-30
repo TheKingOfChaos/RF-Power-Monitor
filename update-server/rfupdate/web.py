@@ -10,6 +10,7 @@ Routes:
   POST /admin/assign          fields "serial" (repeated) and "version"
   POST /admin/release/delete  field "version"
   POST /admin/key/new         a new shared key, shown once
+  POST /admin/web             fields "serial" and "web" (on/off): switch at the next check-in
   GET  /releases/<v>.upd      a release file (no login: the device checks the signature)
   POST /api/checkin           device check-in (api.py)
 Every admin POST needs the session cookie and the session's CSRF token.
@@ -53,6 +54,16 @@ code{font-size:15px;word-break:break-all}input,select,button{font-size:14px;marg
 
 def esc(value):
     return html.escape("" if value is None else str(value), quote=True)
+
+
+def web_text(d):
+    """A device's web interface state for the pages, escaped: "on", "off", with a request
+    still waiting for the next check-in, or "" from firmware that does not report it."""
+    if d["web"] is None:
+        return ""
+    if d["web_wanted"] and d["web_wanted"] != d["web"]:
+        return "%s (turning %s at the next check-in)" % (esc(d["web"]), esc(d["web_wanted"]))
+    return esc(d["web"])
 
 
 def ago(seconds):
@@ -212,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.login()
         if path == "/admin/upload":
             return self.upload()
-        if path in ("/logout", "/admin/assign", "/admin/release/delete", "/admin/key/new"):
+        if path in ("/logout", "/admin/assign", "/admin/release/delete", "/admin/key/new", "/admin/web"):
             return self.admin_form(path)
         self.send(404, "Not found", "text/plain")
 
@@ -237,15 +248,17 @@ class Handler(BaseHTTPRequestHandler):
                 upd_text = "%s: %s" % (esc(d["update_version"]), esc(d["update_status"]))
                 if d["update_detail"]:
                     upd_text += " (%s)" % esc(d["update_detail"])
-            rows.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s<br>%s</td><td>%s</td></tr>"
-                        % (esc(d["hostname"]), esc(d["serial"]), esc(d["ipv4"]),
-                           "<br>".join(esc(a) for a in d["ipv6"]), fw, state, ago(now - d["last_seen"]), upd_text))
-        table = ("<table><tr><th>Hostname</th><th>Serial</th><th>IPv4</th><th>IPv6</th><th>Firmware</th>"
-                 "<th>Last check-in</th><th>Update</th></tr>%s</table>" % "".join(rows)) if rows else \
-            "<p>No device has checked in yet.</p>"
+            rows.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
+                        "<td>%s<br>%s</td><td>%s</td></tr>"
+                        % (esc(d["hostname"]), esc(d["serial"]), esc(d["ipv4"]), esc(d["location"]),
+                           esc(d["lldp"]), web_text(d), fw, state, ago(now - d["last_seen"]), upd_text))
+        table = ("<table><tr><th>Hostname</th><th>Serial</th><th>IPv4</th><th>Location</th><th>Switch port</th>"
+                 "<th>Web</th><th>Firmware</th><th>Last check-in</th><th>Update</th></tr>%s</table>"
+                 % "".join(rows)) if rows else "<p>No device has checked in yet.</p>"
         self.page("Devices", "<h2>Devices</h2>" + table +
-                  '<p style="font-size:13px;color:#667">Devices check in every 30 minutes; offline after 65 '
-                  'minutes without one.</p>')
+                  '<p style="font-size:13px;color:#667">Devices check in every 5 minutes and are offline after 15 '
+                  'minutes without one. Location, switch port and web come from firmware 3.7.0 and later; older '
+                  'firmware checks in every 30 minutes (offline after 65).</p>')
 
     def login_page(self, message="", status=200):
         if not self.site.admin_password:
@@ -297,6 +310,14 @@ class Handler(BaseHTTPRequestHandler):
                "online" if d["online"] else "offline",
                esc("%s: %s" % (d["update_version"], d["update_status"])) if d["update_status"] else "")
             for d in store.device_rows(now))
+        web_rows = "".join(
+            '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+            % (esc(d["hostname"]), esc(d["serial"]), web_text(d) or "needs firmware 3.7.0",
+               "" if d["web"] is None else
+               '<form method="post" action="/admin/web" style="margin:0"><input type="hidden" name="csrf" '
+               'value="%s"><input type="hidden" name="serial" value="%s"><button name="web" value="on">Turn on'
+               '</button> <button name="web" value="off">Turn off</button></form>' % (esc(csrf), esc(d["serial"])))
+            for d in store.device_rows(now))
         msg = ('<div class="msg %s">%s</div>' % ("err" if error else "good", esc(message))) if message else ""
         key_state = "set" if store.site_key() else "not set"
         content = (
@@ -310,12 +331,17 @@ class Handler(BaseHTTPRequestHandler):
             '<input type="hidden" name="csrf" value="%s"><table><tr><th></th><th>Hostname</th><th>Serial</th>'
             '<th>Firmware</th><th>State</th><th>Update</th></tr>%s</table><p>Release <select name="version">%s'
             '</select> <button>Update ticked devices</button></p><p style="font-size:13px">Ticked devices '
-            'download it at their next check-in (within 30 minutes).</p></form></div>'
+            'download it at their next check-in (within 5 minutes; firmware before 3.7.0: 30 minutes).</p>'
+            '</form></div>'
+            '<h2>Web interface</h2><div class="box"><table><tr><th>Hostname</th><th>Serial</th><th>Web</th>'
+            '<th></th></tr>%s</table><p style="font-size:13px">The device switches its web page on or off at its '
+            'next check-in (within 5 minutes), as serial menu option 8 does. Someone at the device can still '
+            'change it afterwards.</p></div>'
             '<h2>Shared key</h2><div class="box"><p>Shared key: %s</p><form method="post" action="/admin/key/new">'
             '<input type="hidden" name="csrf" value="%s"><button>Generate new key</button></form>'
             '<p style="font-size:13px">Every device needs the key (serial menu option 10 or its Firmware page). '
             'A new key stops check-ins from devices that still have the old one.</p></div>'
-            % (esc(csrf), upd.MIN_VERSION, rel_rows, esc(csrf), dev_rows, options, key_state, esc(csrf)))
+            % (esc(csrf), upd.MIN_VERSION, rel_rows, esc(csrf), dev_rows, options, web_rows, key_state, esc(csrf)))
         self.page("Admin", content, status, logged_in=True, csrf=csrf)
 
     def form_session(self, fields):
@@ -343,6 +369,16 @@ class Handler(BaseHTTPRequestHandler):
             extra = ('<div class="box"><p>New shared key (shown only now; enter it on every device):</p>'
                      '<p><code>%s</code></p></div>' % key.hex())
             return self.admin_page("A new key was generated.", extra=extra)
+        if path == "/admin/web":
+            serial = (fields.get("serial") or [""])[0]
+            web = (fields.get("web") or [""])[0]
+            if web not in ("on", "off"):
+                return self.admin_page("Choose on or off.", error=True, status=400)
+            if store.set_web_wanted([serial], web == "on") == 0:
+                return self.admin_page("That device does not report its web interface (firmware 3.7.0 or later "
+                                       "does).", error=True, status=400)
+            return self.admin_page("The web interface of %s is switched %s at its next check-in, if it is not "
+                                   "already." % (serial, web))
         version = (fields.get("version") or [""])[0]
         try:
             if path == "/admin/assign":

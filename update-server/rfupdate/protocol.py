@@ -2,7 +2,10 @@
 
 Check-in body: LF-terminated key=value lines in a fixed order, authenticated by
 the X-RFPower-Auth header, a keyed BLAKE2b MAC (32 bytes, hex) over the body.
+Firmware 3.7.0 and later add location, lldp and web before the nonce.
 Reply: lines, then "auth=" MAC(key, nonce + "\\n" + every byte before the auth line).
+A "web=on" / "web=off" line before the auth line is only for a device whose
+check-in had web: older firmware refuses a reply with it.
 Both sides are tested against tests/vectors.json.
 """
 
@@ -15,9 +18,11 @@ IPV6_MAX = 4
 _NONCE = re.compile(r"[0-9a-f]{32}")
 _HEX64 = re.compile(r"[0-9a-fA-F]{64}")
 
-# Fixed field order; "ipv6" (0-4 lines) comes between ipv4 and mac
+# Fixed field order; "ipv6" (0-4 lines) comes between ipv4 and mac, the 3.7.0
+# fields (all three or none) between last and nonce
 _BEFORE = ("serial", "hostname", "ipv4")
-_AFTER = ("mac", "version", "slot", "trial", "update", "fail", "last", "nonce")
+_AFTER = ("mac", "version", "slot", "trial", "update", "fail", "last")
+_NEWER = ("location", "lldp", "web")
 
 
 def mac_hex(key: bytes, data: bytes) -> str:
@@ -35,7 +40,9 @@ def verify_mac(key: bytes, data: bytes, got) -> bool:
 def parse_checkin(body: bytes) -> dict:
     """Fields of a check-in body; raises ValueError for anything but the exact format.
 
-    The result has the keys of the format, "ipv6" as a list and "trial" as a bool.
+    The result has the keys of the format, "ipv6" as a list and "trial" as a bool;
+    "location", "lldp" and "web" are None from firmware older than 3.7.0, else
+    strings ("web" is "on" or "off").
     """
     if len(body) > BODY_MAX:
         raise ValueError("check-in too long")
@@ -56,7 +63,7 @@ def parse_checkin(body: bytes) -> dict:
             raise ValueError("not key=value: %r" % line)
         pairs.append((key, value))
 
-    fields = {"ipv6": []}
+    fields = {"ipv6": [], "location": None, "lldp": None, "web": None}
     i = 0
     for name in _BEFORE:
         if i >= len(pairs) or pairs[i][0] != name:
@@ -73,6 +80,18 @@ def parse_checkin(body: bytes) -> dict:
             raise ValueError("expected %s" % name)
         fields[name] = pairs[i][1]
         i += 1
+    if i < len(pairs) and pairs[i][0] == _NEWER[0]:
+        for name in _NEWER:
+            if i >= len(pairs) or pairs[i][0] != name:
+                raise ValueError("expected %s" % name)
+            fields[name] = pairs[i][1]
+            i += 1
+        if fields["web"] not in ("on", "off"):
+            raise ValueError("bad web state")
+    if i >= len(pairs) or pairs[i][0] != "nonce":
+        raise ValueError("expected nonce")
+    fields["nonce"] = pairs[i][1]
+    i += 1
     if i != len(pairs):
         raise ValueError("extra lines")
 

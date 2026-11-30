@@ -93,6 +93,57 @@ class WebTest(unittest.TestCase):
         self.assertIn(b"online", page)
         self.assertNotIn(b"/admin/upload", page)
 
+    def test_device_list_shows_location_switch_port_and_web_not_ipv6(self):
+        dev = FakeDevice().newer(location="Rack 3", lldp="r169, port ge-0/0/9", web="off")
+        self.checkin(dev)
+        _, _, page = self.request("GET", "/")
+        self.assertIn(b"<th>Location</th>", page)
+        self.assertIn(b"<th>Switch port</th>", page)
+        self.assertIn(b"<td>Rack 3</td>", page)
+        self.assertIn(b"<td>r169, port ge-0/0/9</td>", page)
+        self.assertIn(b"<td>off</td>", page)
+        self.assertNotIn(b"IPv6", page)
+        self.assertNotIn(b"2001:db8::5", page)
+
+    def test_device_list_escapes_location_and_lldp(self):
+        self.checkin(FakeDevice().newer(location="<b>x</b>", lldp="<script>y</script>"))
+        _, _, page = self.request("GET", "/")
+        self.assertNotIn(b"<b>x</b>", page)
+        self.assertNotIn(b"<script>y", page)
+        self.assertIn(b"&lt;b&gt;x&lt;/b&gt;", page)
+
+    def test_admin_web_switch_needs_login_and_csrf(self):
+        self.checkin(FakeDevice().newer(web="off"))
+        status, _, _ = self.form("/admin/web", {"serial": SERIAL, "web": "on"})
+        self.assertEqual(403, status)
+        sid, _ = self.login()
+        status, _, _ = self.form("/admin/web", {"serial": SERIAL, "web": "on", "csrf": "wrong"}, sid)
+        self.assertEqual(403, status)
+        self.assertIsNone(self.store.web_request(SERIAL))
+
+    def test_admin_web_switch_asks_and_list_shows_it_waiting(self):
+        dev = FakeDevice().newer(web="off")
+        self.checkin(dev)
+        sid, csrf = self.login()
+        status, _, page = self.form("/admin/web", {"serial": SERIAL, "web": "on", "csrf": csrf}, sid)
+        self.assertEqual(200, status)
+        self.assertIn(b"switched on at its next check-in", page)
+        _, _, page = self.request("GET", "/")
+        self.assertIn(b"off (turning on at the next check-in)", page)
+        status, reply, nonce = self.checkin(dev)
+        self.assertEqual(["status=ok", "web=on"], reply_lines(reply, nonce=nonce))
+
+    def test_admin_web_switch_refuses_older_firmware_and_bad_value(self):
+        self.checkin(FakeDevice())  # 3.4.0: no web field
+        sid, csrf = self.login()
+        _, _, page = self.request("GET", "/admin", cookie=sid)
+        self.assertIn(b"needs firmware 3.7.0", page)
+        status, _, page = self.form("/admin/web", {"serial": SERIAL, "web": "on", "csrf": csrf}, sid)
+        self.assertEqual(400, status)
+        self.assertIn(b"firmware 3.7.0 or later", page)
+        status, _, _ = self.form("/admin/web", {"serial": SERIAL, "web": "maybe", "csrf": csrf}, sid)
+        self.assertEqual(400, status)
+
     def test_device_list_escapes_device_fields(self):
         dev = FakeDevice()
         dev.hostname = "<script>alert(1)</script>"

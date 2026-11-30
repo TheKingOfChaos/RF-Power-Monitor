@@ -71,6 +71,11 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
             __builtin_trap();
         }
     }
+    // Only an authenticated, well-formed reply can switch the web interface; without
+    // the key (bit 0 clear) no input may get past the MAC at all
+    if (kind != ReplyKind::Ok && kind != ReplyKind::Update && reply.web != WebRequest::Keep) __builtin_trap();
+    if (!(mode & 1) && (kind == ReplyKind::Ok || kind == ReplyKind::Update)) __builtin_trap();
+    if (reply.web != WebRequest::Keep && reply.web != WebRequest::On && reply.web != WebRequest::Off) __builtin_trap();
     char word[24];
     replyStatusWord(b.data(), b.size(), word, sizeof(word));
     for (const char* p = word; *p; p++) {

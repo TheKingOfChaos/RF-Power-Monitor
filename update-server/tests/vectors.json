@@ -13,12 +13,25 @@
       "mac": "2a5998bd357cd8ab55faeaf25f51d680ed07eeed5bee6f55a6da9ec1b75ea6e2"
     },
     {
+      "name": "checkin_web",
+      "body": "serial=E6656438E739A527\nhostname=rf-power-3ba527\nipv4=10.132.0.98\nipv6=fe80::6438:e7ff:fe3b:a527\nmac=66:38:e7:3b:a5:27\nversion=3.7.0\nslot=A\ntrial=0\nupdate=idle\nfail=\nlast=none\nlocation=Rack 3, room 112\nlldp=r169, port ge-0/0/9\nweb=off\nnonce=00112233445566778899aabbccddeeff\n",
+      "mac": "5dd1fcae8bbcb5531d08b44b1340b172423a6ed137962e4782459580203919de"
+    },
+    {
       "name": "reply_ok",
       "reply": "status=ok\nauth=374a87119fe2a56013337b9e2284bdc58273ea9e92c1fd4c34e527cd03a93abc\n"
     },
     {
       "name": "reply_update",
       "reply": "status=update\nversion=3.4.1\npath=/releases/3.4.1.upd\nauth=281f3161e74d74b2f3c4d043110abf325d03e766142098c22594f46b17da1e3e\n"
+    },
+    {
+      "name": "reply_ok_web_on",
+      "reply": "status=ok\nweb=on\nauth=e9228aa074d4900476707e06eae0404354b7f970f63fffbea56d91fd4b920feb\n"
+    },
+    {
+      "name": "reply_update_web_off",
+      "reply": "status=update\nversion=3.7.1\npath=/releases/3.7.1.upd\nweb=off\nauth=4bedfbc47520bf4ed6a42171ca9fa9c488c1fd044598f0d2efa4c5797aa0cb58\n"
     }
   ]
 }

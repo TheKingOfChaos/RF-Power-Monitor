@@ -284,12 +284,12 @@ static void test_scheduler_first_checkin_60s_after_net_ready() {
     TEST_ASSERT_TRUE(s.due(1000 + 60000));
 }
 
-static void test_scheduler_next_after_30_min() {
+static void test_scheduler_next_after_5_min() {
     CheckinScheduler s;
     s.netReady(true, 0);
     s.checkinDone(true, 60000);
-    TEST_ASSERT_FALSE(s.due(60000 + 1800000 - 1));
-    TEST_ASSERT_TRUE(s.due(60000 + 1800000));
+    TEST_ASSERT_FALSE(s.due(60000 + 300000 - 1));
+    TEST_ASSERT_TRUE(s.due(60000 + 300000));
 }
 
 static void test_scheduler_retry_after_5_min_on_failure() {
@@ -357,8 +357,8 @@ static void test_scheduler_survives_millis_wrap() {
     TEST_ASSERT_FALSE(s.due(start + 59999));  // wrapped
     TEST_ASSERT_TRUE(s.due(start + 60000));
     s.checkinDone(true, start + 60000);
-    TEST_ASSERT_FALSE(s.due(start + 60000 + 1799999));
-    TEST_ASSERT_TRUE(s.due(start + 60000 + 1800000));
+    TEST_ASSERT_FALSE(s.due(start + 60000 + 299999));
+    TEST_ASSERT_TRUE(s.due(start + 60000 + 300000));
 }
 
 // --- update settings codec ---
@@ -772,7 +772,7 @@ int main(int, char**) {
     RUN_TEST(test_compare_versions_orders_3_10_0_after_3_9_0);
     RUN_TEST(test_compare_versions_prerelease_below_release);
     RUN_TEST(test_scheduler_first_checkin_60s_after_net_ready);
-    RUN_TEST(test_scheduler_next_after_30_min);
+    RUN_TEST(test_scheduler_next_after_5_min);
     RUN_TEST(test_scheduler_retry_after_5_min_on_failure);
     RUN_TEST(test_scheduler_report_soon_is_60s);
     RUN_TEST(test_scheduler_report_soon_never_delays);

@@ -103,9 +103,74 @@ class ApiTest(unittest.TestCase):
     # --- device list ---
 
     def test_device_offline_after_65_min(self):
-        self.checkin()
+        self.checkin()  # firmware before 3.7.0: check-ins every 30 minutes
         self.assertTrue(self.row(now=T0 + 3900)["online"])
         self.assertFalse(self.row(now=T0 + 3901)["online"])
+
+    def test_newer_device_offline_after_15_min(self):
+        self.checkin(dev=self.dev.newer())  # 3.7.0: check-ins every 5 minutes
+        self.assertTrue(self.row(now=T0 + 900)["online"])
+        self.assertFalse(self.row(now=T0 + 901)["online"])
+
+    # --- 3.7.0 fields and the web interface ---
+
+    def test_newer_checkin_stores_location_lldp_and_web(self):
+        self.assertEqual((200, ["status=ok"]), self.checkin(dev=self.dev.newer(web="off")))
+        r = self.row()
+        self.assertEqual(("Rack 3", "r169, port ge-0/0/9", "off"), (r["location"], r["lldp"], r["web"]))
+
+    def test_older_checkin_after_newer_clears_the_newer_fields(self):
+        # A downgrade to firmware before 3.7.0: it must not be sent a web line it would refuse
+        self.checkin(dev=self.dev.newer())
+        self.dev.location = self.dev.lldp = self.dev.web = None
+        self.checkin(now=T0 + 10)
+        r = self.row(now=T0 + 10)
+        self.assertEqual((None, None, None), (r["location"], r["lldp"], r["web"]))
+
+    def test_web_request_is_sent_until_the_device_reports_it(self):
+        self.checkin(dev=self.dev.newer(web="off"))
+        self.assertEqual(1, self.store.set_web_wanted([SERIAL], True))
+        self.assertEqual((200, ["status=ok", "web=on"]), self.checkin(now=T0 + 10))
+        self.assertEqual((200, ["status=ok", "web=on"]), self.checkin(now=T0 + 20))  # not switched yet: again
+        self.dev.web = "on"
+        self.assertEqual((200, ["status=ok"]), self.checkin(now=T0 + 30))
+        self.assertIsNone(self.row(now=T0 + 30)["web_wanted"])
+
+    def test_web_request_done_is_not_repeated_after_a_local_change(self):
+        # Someone at the device switches it back afterwards: the site does not fight them
+        self.checkin(dev=self.dev.newer(web="on"))
+        self.store.set_web_wanted([SERIAL], False)
+        self.dev.web = "off"
+        self.checkin(now=T0 + 10)
+        self.dev.web = "on"
+        self.assertEqual((200, ["status=ok"]), self.checkin(now=T0 + 20))
+
+    def test_web_request_goes_with_an_update_reply(self):
+        self.checkin(dev=self.dev.newer(web="on"))
+        self.assign("3.7.1")
+        self.store.set_web_wanted([SERIAL], False)
+        self.assertEqual(["status=update", "version=3.7.1", "path=/releases/3.7.1.upd", "web=off"],
+                         self.checkin(now=T0 + 10)[1])
+
+    def test_web_request_for_the_state_the_device_has_sends_nothing(self):
+        self.checkin(dev=self.dev.newer(web="on"))
+        self.assertEqual(1, self.store.set_web_wanted([SERIAL], True))
+        self.assertEqual((200, ["status=ok"]), self.checkin(now=T0 + 10))
+
+    def test_web_request_refused_for_older_firmware(self):
+        self.checkin()  # 3.4.0: reports no web
+        self.assertEqual(0, self.store.set_web_wanted([SERIAL], True))
+        self.assertEqual((200, ["status=ok"]), self.checkin(now=T0 + 10))
+
+    def test_web_request_never_reaches_a_device_downgraded_to_older_firmware(self):
+        self.checkin(dev=self.dev.newer(web="off"))
+        self.store.set_web_wanted([SERIAL], True)
+        self.dev.location = self.dev.lldp = self.dev.web = None
+        self.assertEqual((200, ["status=ok"]), self.checkin(now=T0 + 10))
+
+    def test_web_request_unknown_serial_is_skipped(self):
+        self.checkin(dev=self.dev.newer())
+        self.assertEqual(0, self.store.set_web_wanted(["FFFFFFFFFFFFFFFF"], False))
 
     # --- assignments ---
 

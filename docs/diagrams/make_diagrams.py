@@ -320,7 +320,7 @@ def system_overview():
         ("traps", 465, 70, "Trap receiver\nUDP 162 (v1 or v2c)", VIOLET, False),
         ("ntp", 560, 70, "NTP server\nUDP 123, every 15 min", VIOLET, True),
         ("syslog", 655, 70, "Syslog server, UDP 514\n(LibreNMS test: UDP 5140)", VIOLET, False),
-        ("updsite", 750, 100, "Update site (Docker)\nTCP 8071: check-ins every\n30 min, chosen releases",
+        ("updsite", 750, 100, "Update site (Docker)\nTCP 8071: check-ins every\n5 min, chosen releases",
          VIOLET, True),
     ]
     for eid, y, h, text, bg, both in servers:
@@ -602,7 +602,7 @@ def update_site_flow():
     d.arrow("store", "top", "decide", "top", "assignments", via=[(440, 120), (1000, 120)], size=14)
 
     d.zone("z-dev", 20, 480, 2210, 480,
-           "RF-Power-Monitor: first check-in 60 s after the network is up, then every 30 min", ZONE_BLUE,
+           "RF-Power-Monitor: first check-in 60 s after the network is up, then every 5 min", ZONE_BLUE,
            title_at="bottom")
     row1, row2 = 550, 790
     d.box("checkin", 40, row1, 270, 120, "Check-in: serial, hostname,\naddresses, version, last\nresult, nonce; MAC",

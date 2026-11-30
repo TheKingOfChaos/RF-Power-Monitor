@@ -443,7 +443,7 @@ Things to know while updating:
 
 ### From the update site
 
-From firmware 3.4.0 a device can check in with the **update site**, a small website in Docker (setup manual, [step 8](SETUP_MANUAL.md#8-update-site-optional)). Every 30 minutes it reports its serial number, hostname, IPv4 and IPv6 addresses and firmware. The site's **Devices** page lists them (no login needed) and shows a device as *offline* after 65 minutes without a check-in.
+From firmware 3.4.0 a device can check in with the **update site**, a small website in Docker (setup manual, [step 8](SETUP_MANUAL.md#8-update-site-optional)). Every 5 minutes (firmware before 3.7.0: every 30) it reports its serial number, hostname, IPv4 and IPv6 addresses and firmware, and from 3.7.0 also its SNMP location, the switch and port it is plugged into (LLDP) and whether its web interface is on. The site's **Devices** page lists them (no login needed; the IPv6 addresses are not shown) and shows a device as *offline* after 15 minutes without a check-in (older firmware: 65 minutes). Update the site before the devices: a site older than firmware 3.7.0 refuses its check-ins.
 
 ![Check-ins and updates from the update site: the reply MAC, the download, the checks before writing, trial and reporting](diagrams/update-site-flow.svg)
 
@@ -451,10 +451,12 @@ To update devices from the site:
 
 1. Log in to the site's **Admin** page and upload the release's `rf-power-monitor-<version>.upd`. The site refuses files older than 3.4.0 (they could never report back), a version it already has, and a file whose signed firmware is another version than its header says.
 2. Tick the devices, pick the release and press **Update ticked devices**.
-3. At its next check-in (within 30 minutes) each ticked device downloads the file and installs it exactly as an upload from the web page: the signature is checked, the other slot is written, the device restarts on trial and rolls back if the new firmware does not work. A check-in that the site answers confirms the trial, so no LibreNMS polling or login is needed.
+3. At its next check-in (within 5 minutes; firmware before 3.7.0: 30 minutes) each ticked device downloads the file and installs it exactly as an upload from the web page: the signature is checked, the other slot is written, the device restarts on trial and rolls back if the new firmware does not work. A check-in that the site answers confirms the trial, so no LibreNMS polling or login is needed.
 4. The Devices page follows each update: *waiting*, *told*, *on trial*, then **done**, **rolled back**, **refused** (bad signature, another signing key, on trial...), **failed** (three broken downloads) or **lost** (no report within 2 hours). A failed or refused release is not tried again until you assign it again.
 
 Only the site holding the **shared key** can tell a device to update: every check-in and every answer carries a keyed BLAKE2b code, and a device ignores an answer without the right one. A device without the key does not check in at all. Even with the key, a device installs only firmware signed with your firmware key. Check-ins are not encrypted: the hostname, addresses and versions they carry are readable on the network. There is no "update now": the site can only answer check-ins.
+
+**Web interface from the site** (firmware 3.7.0 and later): the Admin page's **Web interface** box has **Turn on** and **Turn off** for each device. At its next check-in (within 5 minutes) the device switches its web page on or off and saves it, exactly as serial menu option 8 does, then checks in again within a minute so the Devices page shows the new state. Until then the Web column reads e.g. *off (turning on at the next check-in)*. The site asks only once: if someone changes it again at the device afterwards (menu or web page), the site leaves it. The request is signed like an update, so only the site holding the shared key can send it. Devices with older firmware show *needs firmware 3.7.0*.
 
 While a device downloads from the site it serves SNMP and the web page as usual (the download is slower than the network allows, on purpose, so SNMP requests are never lost). The flash writes pause the device briefly, as for a web upload.
 

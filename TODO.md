@@ -237,9 +237,11 @@ An item is only ticked when it is implemented **and** its tests exist and pass (
 - [x] Design: RP2040 + W5500 on the board, WIZPoE-P1 plug-in PoE module, rev 1 mains detector, TMP1075 and factory reset; same pin map. KiCad 10, 2 layers, 100 x 64 mm; ERC 0, DRC 0 errors (2 silkscreen warnings); JLCPCB Gerbers, BOM and CPL (designed with Adom AI Flow, 2026-11-03)
 - [x] Human review of schematic, board, BOM and fab files before ordering (done before the order, 2026-11-07)
 - [x] Ordered (2026-11-07)
-- [ ] Assemble; bring-up measurements from `design/tests.json` (rails, crystals, W5500, mains sense, LEDs)
-- [ ] Check that the WIZPoE-P1 does not cycle at the board's ~134 mA load (module minimum 150 mA); add a bleed load if it does
-- [ ] Firmware on rev 2: flash over USB-C, then the full native, embedded and HIL suites, incl. mains loss/restore and the factory reset button
+- [ ] Assemble; bring-up measurements from `design/tests.json` (rails, crystals, W5500, mains sense, LEDs). First board arrived assembled (2026-11-23): it came up as a blank RP2040 in BOOTSEL and runs the firmware, so USB, 3V3, the 12 MHz crystal, the QSPI flash, the W5500 with its 25 MHz crystal, the link and mains sense on GP27 work. Still to measure: rails and ripple (`v3v3`, `fb`, `v1v1`, `v3v3a`, `vsys` at TP2), the LEDs
+- [ ] Check that the WIZPoE-P1 does not cycle at the board's ~134 mA load (module minimum 150 mA); add a bleed load if it does. With a WIZPoE-S1 (same pins and 150 mA minimum, but not isolated: for testing only) it does not cycle (2026-11-23): 5 minutes on PoE alone with SNMP every 10 s, no restart, switch r169 ge-0/0/9 ON at 1.2 W; no restart when USB was unplugged or plugged back in. The P1 itself not tried yet
+- [ ] Firmware on rev 2: flash over USB-C, then the full native, embedded and HIL suites, incl. mains loss/restore and the factory reset button. 2026-11-23, firmware 3.6.1 on COM46: native 1132/1132, embedded 46/46, HIL 121 passed, 53 skipped, 16 failed: 8 from the missing TMP1075 (with `RFPOWER_NO_TMP1075=1` the SNMP suite passes but for one walk timeout, which then passed 3 of 3 alone), 6 IPv6 (the PC had no IPv6 address, AnyConnect), the forged DHCP ACK (Windows HNS), the idle CPU load (below). Factory reset button not tested yet
+- [ ] TMP1075 (U8) on rev 2 does not answer at 0x48 ("Ambient temperature: no sensor"); the netlist is right (GP4/GP5, R40/R41 4.7k, A0-A2 to GND): check that U8 is fitted, its orientation and the solder, SDA at TP14 = 3.3 V
+- [ ] Core 0 load on rev 2 is 16-22 % idle (HIL `test_cpu_load_is_low_when_idle_and_rises_under_load` allows 5 %), on USB and on PoE; same firmware as rev 1. Compare rev 1 on the same network, then find where core 0 spends the time
 - [ ] `HARDWARE_REVISION` (entPhysicalHardwareRev) for rev 2 boards: the firmware cannot tell the boards apart, so decide on a build flag or a stored setting
 - [ ] Datasheet's pin table lists GP29 as VSYS/3, but GP29 is not connected on rev 2: fix it when the datasheet is regenerated
 - [ ] New case (the rev 1 case does not fit)
@@ -265,6 +267,10 @@ An item is only ticked when it is implemented **and** its tests exist and pass (
 - [x] Serial menu option 10, status line, Firmware page card — native `test_web_ui`, HIL `test_serial_menu.py`
 - [x] Site: store, assignment rules, check-in API, pages, login, Docker — `update-server/tests` (CI), container checked
 - [ ] Site over HTTPS (behind a reverse proxy) if check-ins must not be readable on the network
+- [x] 3.7.0: check-ins every 5 minutes; check-in carries location, LLDP switch port and web on/off; the site shows them (no IPv6 column), offline after 15 minutes (65 for older firmware), LibreNMS warning at 15 minutes — native `test_update_protocol`, `test_update_client`, `update-server/tests`, fuzz `update_client`, sanitizers, HIL `test_update_server.py` on rev 1 (2026-11-28)
+- [x] 3.7.0: web interface on/off from the site's admin page (signed `web=` reply line, only to devices that report web, ends once reported) — same tests, HIL `test_site_switches_web_interface_off_and_on` (port 80 closed and open again, core 0 stack headroom over 1024 bytes after the save)
+- [x] LibreNMS here rediscovered: "Minutes since update site check-in" warns at 15 (2026-11-28)
+- [ ] Update the rev 2 boards to 3.7.0 (they run 3.6.1; the site shows them offline only after 65 minutes until then)
 - [x] SNMP objects for the update server state: `updateSite` group (63050.8, 3.6.0), see section 23
 
 ## 22. Bench setup and device label (3.5.0, plan docs/superpowers/plans/2026-11-06-bench-provisioning.md)
@@ -287,7 +293,7 @@ An item is only ticked when it is implemented **and** its tests exist and pass (
 - [x] Syslog events: MAINS, BOOT, FIRMWARE, WEB, SNMP (access log), SETTINGS (no secrets), NETWORK, LLDP, UPDATE; queue sent before a planned restart; undated with `[uptime N s]` after 2 minutes without the time — HIL `test_time_syslog.py` `SyslogTest` (opt-in `RFPOWER_SYSLOG_TEST=1`; settings change without the community, throttled burst, dated BOOT line, mains loss with the mains switch)
 - [x] Serial menu option 11, `Time:` and `Syslog:` status lines, local time in the access log — HIL `test_serial_menu.py` (`test_option_11_*`, `test_access_log_lines_still_parse`)
 - [x] Web page: Time and Syslog rows, card *Time and syslog* (`/timelog`) — native `test_web_ui` (`test_timelog_*`), HIL `test_time_and_syslog_from_web_page_apply`
-- [x] SNMP `updateSite` group (63050.8: updCheckinResult, updMinutesSinceGood, updFailedInRow), LibreNMS sensors "Update site check-in" and "Minutes since update site check-in" (warning above 60) — native `test_snmp_agent` (`test_update_site_group_*`), net-snmp `host_agent_check.sh`, HIL `test_snmp.py` walks
+- [x] SNMP `updateSite` group (63050.8: updCheckinResult, updMinutesSinceGood, updFailedInRow), LibreNMS sensors "Update site check-in" and "Minutes since update site check-in" (warning above 60; 15 from 3.7.0) — native `test_snmp_agent` (`test_update_site_group_*`), net-snmp `host_agent_check.sh`, HIL `test_snmp.py` walks
 - [x] LibreNMS syslog receiver in the Docker test setup: `syslogng` sidecar, RFC 5424 source on UDP 5140 (`librenms/test/syslog-ng-rfc5424.conf`), `enable_syslog` — device messages on its Logs → Syslog tab (2026-11-07, docs/LIBRENMS.md)
 - [x] DHCPv6 option 31 (SNTP servers, RFC 4075) also on networks with only the M flag: the device's own DHCPv6 client asks for it and hands the servers to lwIP's SNTP (3.6.1) — native `test_dhcp6_message` (`test_build_asks_for_sntp_servers_*`, `test_parse_*sntp*`, truncation and corruption), `test_dhcp6_client` (`*sntp*`), sanitizers, HIL `test_dhcp6.py` `test_managed_flag_alone_gives_ntp_server_from_option_31`
 

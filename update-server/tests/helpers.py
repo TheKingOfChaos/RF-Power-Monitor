@@ -45,7 +45,16 @@ class FakeDevice:
         self.update = "idle"
         self.fail = ""
         self.last = "none"
+        self.location = None  # the 3.7.0 fields: None leaves all three out (older firmware)
+        self.lldp = None
+        self.web = None
         self.counter = 0
+
+    def newer(self, location="Rack 3", lldp="r169, port ge-0/0/9", web="on"):
+        """Check in as firmware 3.7.0 and later does: with location, lldp and web."""
+        self.version = "3.7.0"
+        self.location, self.lldp, self.web = location, lldp, web
+        return self
 
     def body(self, nonce=None):
         self.counter += 1
@@ -54,7 +63,10 @@ class FakeDevice:
         lines += ["ipv6=" + a for a in self.ipv6]
         lines += ["mac=28:cd:c1:00:00:01", "version=" + self.version, "slot=" + self.slot,
                   "trial=" + ("1" if self.trial else "0"), "update=" + self.update, "fail=" + self.fail,
-                  "last=" + self.last, "nonce=" + nonce]
+                  "last=" + self.last]
+        if self.web is not None:
+            lines += ["location=" + self.location, "lldp=" + self.lldp, "web=" + self.web]
+        lines += ["nonce=" + nonce]
         return "".join(line + "\n" for line in lines).encode("ascii"), nonce
 
     def signed(self, nonce=None):

@@ -3,6 +3,7 @@ Run: python -m unittest discover -s update-server/tests -v
 """
 
 import os
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -117,6 +118,41 @@ class StoreTest(unittest.TestCase):
         self.store = Store(self.tmp.name)
         self.assertEqual(key, self.store.site_key())
         self.assertNotEqual(key, self.store.new_site_key())
+
+
+class StoreUpgradeTest(unittest.TestCase):
+    """A database made before the location/lldp/web columns existed (site before 3.7.0)."""
+
+    OLD_DEVICES = ("CREATE TABLE devices (serial TEXT PRIMARY KEY, hostname TEXT, ipv4 TEXT, ipv6 TEXT, mac TEXT, "
+                   "version TEXT, slot TEXT, trial INTEGER, update_state TEXT, fail TEXT, last TEXT, "
+                   "first_seen REAL, last_seen REAL)")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        db = sqlite3.connect(os.path.join(self.tmp.name, "rfupdate.db"))
+        db.execute(self.OLD_DEVICES)
+        db.execute("INSERT INTO devices VALUES ('E6614103E7452D2F','old-host','10.132.0.58','[]','28:cd:c1:00:00:01',"
+                   "'3.6.1','A',0,'idle','','none',100.0,100.0)")
+        db.commit()
+        db.close()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_open_adds_new_columns_and_keeps_devices(self):
+        store = Store(self.tmp.name)
+        try:
+            rows = store.device_rows(200.0)
+            self.assertEqual(1, len(rows))
+            self.assertEqual("old-host", rows[0]["hostname"])
+            self.assertEqual((None, None, None, None),
+                             (rows[0]["location"], rows[0]["lldp"], rows[0]["web"], rows[0]["web_wanted"]))
+        finally:
+            store.close()
+
+    def test_open_twice_does_not_fail(self):
+        Store(self.tmp.name).close()
+        Store(self.tmp.name).close()
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ The device works in LibreNMS as a plain SNMP device out of the box: it answers S
 | State sensor "Firmware": normal (OK, fwState kept) / trial (warning) | `fwState` (`fwUpdate` group, `63050.7`, firmware 3.3.0) |
 | State sensor "Firmware last update": none, installed (OK); rolled back or fallback (critical, alerts) | `fwLastResult` (3.3.0) |
 | State sensor "Update site check-in": off, never, ok, failed (shown only, no alert) | `updCheckinResult` (`updateSite` group, `63050.8`, firmware 3.6.0) |
-| Count sensor "Minutes since update site check-in", warning above 60 | `updMinutesSinceGood` (3.6.0) |
+| Count sensor "Minutes since update site check-in", warning above 15 | `updMinutesSinceGood` (3.6.0) |
 | Uptime, reboot detection | sysUpTime |
 | Neighbours tab: the switch and port the device is plugged into | LLDP-MIB `lldpRemTable` (firmware 2.7.0) |
 | Location and contact on the device page (and the map, once the location has coordinates) | sysLocation, sysContact: set on the device's web page or menu option 4 |
@@ -149,7 +149,7 @@ The `updateSite` group (`63050.8`, see [MIB.md](MIB.md)) says whether the device
 | Sensor | Object | States or limits |
 |---|---|---|
 | Update site check-in | `updCheckinResult` (`63050.8.1`) | off (no URL or key; unknown), never, ok, failed. Shown only: one failed check-in is retried after 5 minutes, so it does not alert |
-| Minutes since update site check-in | `updMinutesSinceGood` (`63050.8.2`) | warning above 60 minutes (check-ins run every 30 minutes, a failed one is retried after 5) |
+| Minutes since update site check-in | `updMinutesSinceGood` (`63050.8.2`) | warning above 15 minutes (check-ins run every 5 minutes from firmware 3.7.0, a failed one is retried after 5; with older firmware, every 30 minutes, the sensor can reach 30 and warn: update it) |
 
 `updFailedInRow` (`63050.8.3`, check-ins failed since the last good one) is readable by any SNMP manager but is not a sensor. A device without an update site reads 0 minutes and *off*, so it never warns.
 

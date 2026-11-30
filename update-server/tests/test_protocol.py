@@ -21,7 +21,7 @@ CASES = {c["name"]: c for c in VECTORS["cases"]}
 
 class ProtocolTest(unittest.TestCase):
     def test_mac_matches_vectors(self):
-        for name in ("checkin0", "checkin4"):
+        for name in ("checkin0", "checkin4", "checkin_web"):
             c = CASES[name]
             self.assertEqual(c["mac"], protocol.mac_hex(KEY, c["body"].encode()))
 
@@ -44,6 +44,46 @@ class ProtocolTest(unittest.TestCase):
         self.assertEqual([], f["ipv6"])
         self.assertFalse(f["trial"])
         self.assertEqual("10.132.0.58", f["ipv4"])
+
+    def test_parse_checkin_older_firmware_has_no_location_lldp_web(self):
+        f = protocol.parse_checkin(CASES["checkin0"]["body"].encode())
+        self.assertEqual((None, None, None), (f["location"], f["lldp"], f["web"]))
+
+    def test_parse_checkin_web_vector_reads_location_lldp_web(self):
+        f = protocol.parse_checkin(CASES["checkin_web"]["body"].encode())
+        self.assertEqual("Rack 3, room 112", f["location"])
+        self.assertEqual("r169, port ge-0/0/9", f["lldp"])
+        self.assertEqual("off", f["web"])
+        self.assertEqual("3.7.0", f["version"])
+        self.assertEqual(NONCE, f["nonce"])
+
+    def test_parse_checkin_accepts_empty_location(self):
+        body = CASES["checkin_web"]["body"].replace("location=Rack 3, room 112\n", "location=\n")
+        self.assertEqual("", protocol.parse_checkin(body.encode())["location"])
+
+    def test_parse_checkin_rejects_bad_web_value(self):
+        for bad in ("web=ON\n", "web=\n", "web=1\n"):
+            body = CASES["checkin_web"]["body"].replace("web=off\n", bad)
+            with self.assertRaises(ValueError, msg=bad):
+                protocol.parse_checkin(body.encode())
+
+    def test_parse_checkin_rejects_part_of_the_newer_lines(self):
+        body = CASES["checkin_web"]["body"]
+        for drop in ("lldp=r169, port ge-0/0/9\n", "web=off\n", "location=Rack 3, room 112\nlldp=r169, port ge-0/0/9\n"):
+            with self.assertRaises(ValueError, msg=drop):
+                protocol.parse_checkin(body.replace(drop, "").encode())
+
+    def test_parse_checkin_rejects_newer_lines_out_of_order(self):
+        body = CASES["checkin_web"]["body"].replace("location=Rack 3, room 112\nlldp=r169, port ge-0/0/9\n",
+                                                    "lldp=r169, port ge-0/0/9\nlocation=Rack 3, room 112\n")
+        with self.assertRaises(ValueError):
+            protocol.parse_checkin(body.encode())
+
+    def test_parse_checkin_web_vector_rejects_every_truncation(self):
+        body = CASES["checkin_web"]["body"].encode()
+        for cut in range(len(body) - 1):
+            with self.assertRaises(ValueError, msg=str(cut)):
+                protocol.parse_checkin(body[:cut])
 
     def test_parse_checkin_rejects_missing_nonce(self):
         body = CASES["checkin0"]["body"].replace("nonce=" + NONCE + "\n", "")
@@ -87,6 +127,11 @@ class ProtocolTest(unittest.TestCase):
         self.assertEqual(CASES["reply_update"]["reply"].encode(),
                          protocol.build_reply(KEY, NONCE, ["status=update", "version=3.4.1",
                                                            "path=/releases/3.4.1.upd"]))
+        self.assertEqual(CASES["reply_ok_web_on"]["reply"].encode(),
+                         protocol.build_reply(KEY, NONCE, ["status=ok", "web=on"]))
+        self.assertEqual(CASES["reply_update_web_off"]["reply"].encode(),
+                         protocol.build_reply(KEY, NONCE, ["status=update", "version=3.7.1",
+                                                           "path=/releases/3.7.1.upd", "web=off"]))
 
     def test_verify_body_mac(self):
         c = CASES["checkin0"]

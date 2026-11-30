@@ -28,10 +28,22 @@ const char* CHECKIN4 =
     "nonce=ffeeddccbbaa99887766554433221100\n";
 const char* CHECKIN4_MAC = "2a5998bd357cd8ab55faeaf25f51d680ed07eeed5bee6f55a6da9ec1b75ea6e2";
 
+// 3.7.0: location, lldp and web before the nonce
+const char* CHECKIN_WEB =
+    "serial=E6656438E739A527\nhostname=rf-power-3ba527\nipv4=10.132.0.98\nipv6=fe80::6438:e7ff:fe3b:a527\n"
+    "mac=66:38:e7:3b:a5:27\nversion=3.7.0\nslot=A\ntrial=0\nupdate=idle\nfail=\nlast=none\n"
+    "location=Rack 3, room 112\nlldp=r169, port ge-0/0/9\nweb=off\nnonce=00112233445566778899aabbccddeeff\n";
+const char* CHECKIN_WEB_MAC = "5dd1fcae8bbcb5531d08b44b1340b172423a6ed137962e4782459580203919de";
+
 const char* REPLY_OK = "status=ok\nauth=374a87119fe2a56013337b9e2284bdc58273ea9e92c1fd4c34e527cd03a93abc\n";
 const char* REPLY_UPDATE =
     "status=update\nversion=3.4.1\npath=/releases/3.4.1.upd\n"
     "auth=281f3161e74d74b2f3c4d043110abf325d03e766142098c22594f46b17da1e3e\n";
+const char* REPLY_OK_WEB_ON =
+    "status=ok\nweb=on\nauth=e9228aa074d4900476707e06eae0404354b7f970f63fffbea56d91fd4b920feb\n";
+const char* REPLY_UPDATE_WEB_OFF =
+    "status=update\nversion=3.7.1\npath=/releases/3.7.1.upd\nweb=off\n"
+    "auth=4bedfbc47520bf4ed6a42171ca9fa9c488c1fd044598f0d2efa4c5797aa0cb58\n";
 
 void testKey(uint8_t key[UPDATE_KEY_LEN]) {
     for (size_t i = 0; i < UPDATE_KEY_LEN; i++) key[i] = (uint8_t)i;
@@ -58,18 +70,65 @@ void signedReply(const char* lines, char* out, size_t size) {
     snprintf(out, size, "%sauth=%s\n", lines, mac);
 }
 
-CheckinInfo info0() {
+/// The fields of CHECKIN_WEB
+CheckinInfo infoWeb() {
     CheckinInfo in;
     memset(&in, 0, sizeof(in));
-    strcpy(in.serial, "E6614103E7452D2F");
-    strcpy(in.hostname, "rf-power-monitor");
-    strcpy(in.ipv4, "10.132.0.58");
-    strcpy(in.mac, "28:cd:c1:00:00:01");
-    strcpy(in.version, "3.4.0");
+    strcpy(in.serial, "E6656438E739A527");
+    strcpy(in.hostname, "rf-power-3ba527");
+    strcpy(in.ipv4, "10.132.0.98");
+    strcpy(in.ipv6[0], "fe80::6438:e7ff:fe3b:a527");
+    in.ipv6Count = 1;
+    strcpy(in.mac, "66:38:e7:3b:a5:27");
+    strcpy(in.version, "3.7.0");
     in.slot = 'A';
     strcpy(in.last, "none");
+    strcpy(in.location, "Rack 3, room 112");
+    strcpy(in.lldp, "r169, port ge-0/0/9");
+    in.webOn = false;
     strcpy(in.nonce, NONCE);
     return in;
+}
+
+/// Fill a string field with 'x' to its longest
+template <size_t N>
+void longest(char (&field)[N]) {
+    memset(field, 'x', N - 1);
+    field[N - 1] = '\0';
+}
+
+/// Every string field at its longest
+CheckinInfo infoLongest() {
+    CheckinInfo in;
+    memset(&in, 0, sizeof(in));
+    longest(in.serial);
+    longest(in.hostname);
+    longest(in.ipv4);
+    for (auto& a : in.ipv6) longest(a);
+    in.ipv6Count = UPDATE_IPV6_MAX;
+    longest(in.mac);
+    longest(in.version);
+    in.slot = 'B';
+    in.trial = true;
+    in.downloading = true;
+    longest(in.fail);
+    longest(in.last);
+    longest(in.location);
+    longest(in.lldp);
+    in.webOn = true;
+    strcpy(in.nonce, NONCE);
+    return in;
+}
+
+/// Each signed reply made of these lines parses as Malformed
+void expectMalformed(const char* const* lines, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        char body[512];
+        CheckinReply r;
+        signedReply(lines[i], body, sizeof(body));
+        TEST_ASSERT_EQUAL_MESSAGE(ReplyKind::Malformed, parse(body, r), lines[i]);
+        TEST_ASSERT_EQUAL_MESSAGE(WebRequest::Keep, r.web, lines[i]);
+    }
 }
 
 }  // namespace
@@ -82,18 +141,22 @@ static void test_mac_matches_python_vectors() {
     TEST_ASSERT_EQUAL_STRING(CHECKIN0_MAC, mac);
     updateMacHex(key, (const uint8_t*)CHECKIN4, strlen(CHECKIN4), mac);
     TEST_ASSERT_EQUAL_STRING(CHECKIN4_MAC, mac);
+    updateMacHex(key, (const uint8_t*)CHECKIN_WEB, strlen(CHECKIN_WEB), mac);
+    TEST_ASSERT_EQUAL_STRING(CHECKIN_WEB_MAC, mac);
 }
 
 static void test_build_checkin_body_matches_vector() {
     char out[1024];
-    CheckinInfo in = info0();
+    CheckinInfo in = infoWeb();
     size_t n = buildCheckinBody(in, out, sizeof(out));
-    TEST_ASSERT_EQUAL(strlen(CHECKIN0), n);
-    TEST_ASSERT_EQUAL_STRING(CHECKIN0, out);
+    TEST_ASSERT_EQUAL(strlen(CHECKIN_WEB), n);
+    TEST_ASSERT_EQUAL_STRING(CHECKIN_WEB, out);
 }
 
-static void test_build_checkin_body_with_four_ipv6_matches_vector() {
-    CheckinInfo in = info0();
+static void test_build_checkin_body_with_four_ipv6_keeps_older_lines() {
+    // CHECKIN4 (3.4.0 layout) with the 3.7.0 lines before the nonce
+    CheckinInfo in = infoWeb();
+    strcpy(in.serial, "E6614103E7452D2F");
     strcpy(in.hostname, "rfpm-lab");
     in.ipv4[0] = '\0';
     strcpy(in.ipv6[0], "2001:db8::5");
@@ -101,35 +164,104 @@ static void test_build_checkin_body_with_four_ipv6_matches_vector() {
     strcpy(in.ipv6[2], "fd16:d833:4f0e:3ece::1");
     strcpy(in.ipv6[3], "fe80::2acd:c1ff:fe00:1");
     in.ipv6Count = 4;
+    strcpy(in.mac, "28:cd:c1:00:00:01");
     strcpy(in.version, "3.4.1-hil");
     in.slot = 'B';
     in.trial = true;
     in.downloading = true;
     strcpy(in.fail, "3.4.1 download connection closed");
     strcpy(in.last, "installed 3.4.0");
+    in.location[0] = '\0';
+    strcpy(in.lldp, "none seen");
+    in.webOn = true;
     strcpy(in.nonce, "ffeeddccbbaa99887766554433221100");
+    char want[1024];
+    const char* nonceLine = strstr(CHECKIN4, "nonce=");
+    snprintf(want, sizeof(want), "%.*slocation=\nlldp=none seen\nweb=on\n%s", (int)(nonceLine - CHECKIN4), CHECKIN4,
+             nonceLine);
     char out[1024];
-    TEST_ASSERT_EQUAL(strlen(CHECKIN4), buildCheckinBody(in, out, sizeof(out)));
-    TEST_ASSERT_EQUAL_STRING(CHECKIN4, out);
+    TEST_ASSERT_EQUAL(strlen(want), buildCheckinBody(in, out, sizeof(out)));
+    TEST_ASSERT_EQUAL_STRING(want, out);
+}
+
+static void test_build_checkin_body_longest_fields_fit_site_limit() {
+    // The device's buffer and the site's BODY_MAX are both 1024 bytes
+    CheckinInfo in = infoLongest();
+    char out[1100];
+    size_t n = buildCheckinBody(in, out, sizeof(out));
+    TEST_ASSERT_GREATER_THAN(0, n);
+    TEST_ASSERT_LESS_THAN(1024, n);
 }
 
 static void test_build_checkin_body_returns_zero_when_too_small() {
-    CheckinInfo in = info0();
+    CheckinInfo in = infoWeb();
     char out[1024];
-    TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, strlen(CHECKIN0)));  // no room for the NUL
-    TEST_ASSERT_EQUAL(strlen(CHECKIN0), buildCheckinBody(in, out, strlen(CHECKIN0) + 1));
+    TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, strlen(CHECKIN_WEB)));  // no room for the NUL
+    TEST_ASSERT_EQUAL(strlen(CHECKIN_WEB), buildCheckinBody(in, out, strlen(CHECKIN_WEB) + 1));
 }
 
 static void test_build_checkin_body_rejects_newline_in_field() {
-    CheckinInfo in = info0();
+    CheckinInfo in = infoWeb();
     strcpy(in.hostname, "evil\nupdate=x");
     char out[1024];
+    TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, sizeof(out)));
+}
+
+static void test_build_checkin_body_rejects_control_character_in_location_and_lldp() {
+    CheckinInfo in = infoWeb();
+    strcpy(in.location, "room\nweb=on");
+    char out[1024];
+    TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, sizeof(out)));
+    in = infoWeb();
+    strcpy(in.lldp, "r169\x7f");
     TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, sizeof(out)));
 }
 
 static void test_parse_reply_ok_with_valid_auth() {
     CheckinReply r;
     TEST_ASSERT_EQUAL(ReplyKind::Ok, parse(REPLY_OK, r));
+    TEST_ASSERT_EQUAL(WebRequest::Keep, r.web);
+}
+
+static void test_parse_reply_ok_with_web_on_vector() {
+    CheckinReply r;
+    TEST_ASSERT_EQUAL(ReplyKind::Ok, parse(REPLY_OK_WEB_ON, r));
+    TEST_ASSERT_EQUAL(WebRequest::On, r.web);
+}
+
+static void test_parse_reply_update_with_web_off_vector() {
+    CheckinReply r;
+    TEST_ASSERT_EQUAL(ReplyKind::Update, parse(REPLY_UPDATE_WEB_OFF, r));
+    TEST_ASSERT_EQUAL(WebRequest::Off, r.web);
+    TEST_ASSERT_EQUAL_STRING("3.7.1", r.version);
+    TEST_ASSERT_EQUAL_STRING("/releases/3.7.1.upd", r.path);
+}
+
+static void test_parse_reply_update_without_web_line_keeps_web() {
+    CheckinReply r;
+    TEST_ASSERT_EQUAL(ReplyKind::Update, parse(REPLY_UPDATE, r));
+    TEST_ASSERT_EQUAL(WebRequest::Keep, r.web);
+}
+
+static void test_parse_reply_rejects_unknown_web_value() {
+    const char* bad[] = {"status=ok\nweb=ON\n", "status=ok\nweb=\n", "status=ok\nweb=onn\n", "status=ok\nweb=1\n"};
+    expectMalformed(bad, sizeof(bad) / sizeof(bad[0]));
+}
+
+static void test_parse_reply_rejects_web_line_out_of_place() {
+    const char* bad[] = {"web=on\nstatus=ok\n", "status=ok\nweb=on\nweb=off\n", "web=on\n",
+                         "status=update\nweb=on\nversion=3.7.1\npath=/x.upd\n",
+                         "status=update\nversion=3.7.1\npath=/x.upd\nweb=on\nweb=on\n"};
+    expectMalformed(bad, sizeof(bad) / sizeof(bad[0]));
+}
+
+static void test_parse_reply_web_line_needs_auth() {
+    char body[256];
+    strcpy(body, REPLY_OK_WEB_ON);
+    body[strlen("status=ok\nweb=o")] = 'x';  // web=ox under the web=on MAC
+    CheckinReply r;
+    TEST_ASSERT_EQUAL(ReplyKind::BadAuth, parse(body, r));
+    TEST_ASSERT_EQUAL(WebRequest::Keep, r.web);
 }
 
 static void test_parse_reply_update_fills_version_and_path() {
@@ -179,7 +311,7 @@ static void test_parse_reply_rejects_malformed_nonce() {
 }
 
 static void test_parse_reply_rejects_truncated_at_every_length() {
-    const char* replies[] = {REPLY_OK, REPLY_UPDATE};
+    const char* replies[] = {REPLY_OK, REPLY_UPDATE, REPLY_OK_WEB_ON, REPLY_UPDATE_WEB_OFF};
     for (const char* full : replies) {
         size_t len = strlen(full);
         for (size_t cut = 0; cut + 1 < len; cut++) {  // len - 1 drops only the final "\n": still valid
@@ -294,10 +426,18 @@ int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_mac_matches_python_vectors);
     RUN_TEST(test_build_checkin_body_matches_vector);
-    RUN_TEST(test_build_checkin_body_with_four_ipv6_matches_vector);
+    RUN_TEST(test_build_checkin_body_with_four_ipv6_keeps_older_lines);
+    RUN_TEST(test_build_checkin_body_longest_fields_fit_site_limit);
     RUN_TEST(test_build_checkin_body_returns_zero_when_too_small);
     RUN_TEST(test_build_checkin_body_rejects_newline_in_field);
+    RUN_TEST(test_build_checkin_body_rejects_control_character_in_location_and_lldp);
     RUN_TEST(test_parse_reply_ok_with_valid_auth);
+    RUN_TEST(test_parse_reply_ok_with_web_on_vector);
+    RUN_TEST(test_parse_reply_update_with_web_off_vector);
+    RUN_TEST(test_parse_reply_update_without_web_line_keeps_web);
+    RUN_TEST(test_parse_reply_rejects_unknown_web_value);
+    RUN_TEST(test_parse_reply_rejects_web_line_out_of_place);
+    RUN_TEST(test_parse_reply_web_line_needs_auth);
     RUN_TEST(test_parse_reply_update_fills_version_and_path);
     RUN_TEST(test_parse_reply_accepts_missing_final_newline);
     RUN_TEST(test_parse_reply_rejects_wrong_auth);

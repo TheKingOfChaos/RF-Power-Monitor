@@ -13,7 +13,8 @@ import threading
 
 from . import upd
 
-OFFLINE_AFTER_S = 3900         # two missed 30-minute check-ins (65 min)
+OFFLINE_AFTER_S = 900          # three missed 5-minute check-ins (15 min), firmware 3.7.0 and later
+OFFLINE_AFTER_OLD_S = 3900     # two missed 30-minute check-ins (65 min), older firmware (reports no web)
 LOST_AFTER_S = 7200            # no report this long after the device was told
 NONCE_KEEP_S = 400 * 86400    # a nonce seen in the last 400 days is a replay (~19,000 rows per device)
 DOWNLOAD_FAILURES_MAX = 3      # then the assignment ends as failed
@@ -33,6 +34,11 @@ CREATE TABLE IF NOT EXISTS nonces (serial TEXT, nonce TEXT, seen REAL, PRIMARY K
 CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT);
 """
 
+# Device columns added after the first release; a database made before gets them on open.
+# location, lldp, web: what a 3.7.0+ check-in reports (NULL from older firmware);
+# web_wanted: "on"/"off" asked on the admin page, NULL once the device reports it
+_DEVICE_COLUMNS = ("location", "lldp", "web", "web_wanted")
+
 
 class Store:
     def __init__(self, data_dir: str):
@@ -43,6 +49,10 @@ class Store:
         self._db = sqlite3.connect(os.path.join(data_dir, "rfupdate.db"), check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(_SCHEMA)
+        have = {r["name"] for r in self._db.execute("PRAGMA table_info(devices)")}
+        for column in _DEVICE_COLUMNS:
+            if column not in have:
+                self._db.execute("ALTER TABLE devices ADD COLUMN %s TEXT" % column)
         self._db.commit()
 
     def close(self):
@@ -135,17 +145,49 @@ class Store:
             return False
 
     def upsert_checkin(self, f: dict, now: float):
-        """Store what a check-in reported (one row per serial number)."""
+        """Store what a check-in reported (one row per serial number). A web request
+        the device now reports done is cleared."""
         with self._lock:
             self._db.execute(
-                "INSERT INTO devices VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(serial) DO UPDATE SET "
+                "INSERT INTO devices (serial, hostname, ipv4, ipv6, mac, version, slot, trial, update_state, fail, "
+                "last, first_seen, last_seen, location, lldp, web) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(serial) DO UPDATE SET "
                 "hostname=excluded.hostname, ipv4=excluded.ipv4, ipv6=excluded.ipv6, mac=excluded.mac, "
                 "version=excluded.version, slot=excluded.slot, trial=excluded.trial, "
                 "update_state=excluded.update_state, fail=excluded.fail, last=excluded.last, "
-                "last_seen=excluded.last_seen",
+                "last_seen=excluded.last_seen, location=excluded.location, lldp=excluded.lldp, web=excluded.web",
                 (f["serial"], f["hostname"], f["ipv4"], json.dumps(f["ipv6"]), f["mac"], f["version"], f["slot"],
-                 int(f["trial"]), f["update"], f["fail"], f["last"], now, now))
+                 int(f["trial"]), f["update"], f["fail"], f["last"], now, now, f.get("location"), f.get("lldp"),
+                 f.get("web")))
+            self._db.execute("UPDATE devices SET web_wanted=NULL WHERE serial=? AND web_wanted=web", (f["serial"],))
             self._db.commit()
+
+    def web_request(self, serial: str):
+        """"on" / "off" to send this device in its reply, or None. Only a device whose last
+        check-in reported web (3.7.0+) gets one: older firmware refuses a reply with it."""
+        with self._lock:
+            row = self._db.execute("SELECT web, web_wanted FROM devices WHERE serial=?", (serial,)).fetchone()
+        if row is None or row["web"] is None or row["web_wanted"] in (None, row["web"]):
+            return None
+        return row["web_wanted"]
+
+    def set_web_wanted(self, serials, on: bool) -> int:
+        """Ask these devices to switch their web interface on or off at their next check-in
+        (replaces an earlier request; one for the state a device already has is cleared).
+        Returns how many were asked: devices that do not report web (older firmware) and
+        unknown serial numbers are skipped."""
+        want = "on" if on else "off"
+        count = 0
+        with self._lock:
+            for serial in serials:
+                row = self._db.execute("SELECT web FROM devices WHERE serial=?", (serial,)).fetchone()
+                if row is None or row["web"] is None:
+                    continue
+                count += 1
+                self._db.execute("UPDATE devices SET web_wanted=? WHERE serial=?",
+                                 (None if row["web"] == want else want, serial))
+            self._db.commit()
+        return count
 
     def assign(self, serials, version: str, now: float) -> int:
         """Give these devices this release at their next check-in (replaces earlier assignments).
@@ -230,6 +272,6 @@ class Store:
             d = dict(r)
             d["ipv6"] = json.loads(d["ipv6"] or "[]")
             d["trial"] = bool(d["trial"])
-            d["online"] = now - d["last_seen"] <= OFFLINE_AFTER_S
+            d["online"] = now - d["last_seen"] <= (OFFLINE_AFTER_S if d["web"] is not None else OFFLINE_AFTER_OLD_S)
             out.append(d)
         return out

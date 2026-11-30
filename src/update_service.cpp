@@ -12,6 +12,7 @@
 #include <lwip/netif.h>
 #include <monocypher.h>
 
+#include <settings.h>
 #include <update_job.h>
 #include <update_protocol.h>
 #include <update_schedule.h>
@@ -22,8 +23,10 @@
 #include "host_stats.h"
 #include "hostname.h"
 #include "http_fetch.h"
+#include "lldp_service.h"
 #include "net_stats.h"
 #include "version.h"
+#include "web_service.h"
 
 namespace {
 
@@ -142,6 +145,9 @@ void startCheckin(uint32_t now) {
     char resultVersion[17];
     fwUpdateLastRecord(result, resultVersion);
     checkinLastText(result, resultVersion, in.last, sizeof(in.last));
+    snprintf(in.location, sizeof(in.location), "%s", currentSettings.sysLocation);
+    lldpServiceSwitchText(in.lldp, sizeof(in.lldp));
+    in.webOn = webEnabled();
     randomNonce();
     snprintf(in.nonce, sizeof(in.nonce), "%s", nonce);
 
@@ -190,6 +196,18 @@ void startDownload(const CheckinReply& r, uint32_t now) {
     Serial.printf("\r\nUpdate server: downloading %s\r\n", r.version);
 }
 
+/// The site asked to switch the web interface on or off (admin page): do it as menu option 8 does
+void applyWebRequest(WebRequest web, uint32_t now) {
+    if (web == WebRequest::Keep || (web == WebRequest::On) == webEnabled()) return;
+    bool on = web == WebRequest::On;
+    if (!webSetEnabled(on)) {
+        Serial.println("\r\nUpdate server: could not save the web interface setting");
+        return;
+    }
+    Serial.printf("\r\nUpdate server: web interface turned %s by the update site\r\n", on ? "on" : "off");
+    scheduler.reportSoon(now);  // the site sees the new state within a minute
+}
+
 /// The check-in's reply is in: act on it
 void finishCheckin(uint32_t now) {
     int status = httpFetchStatus();
@@ -217,6 +235,7 @@ void finishCheckin(uint32_t now) {
     FwSnmpState fw;
     fwUpdateSnmpState(fw);
     if (fw.trial) scheduler.reportSoon(now);  // report the kept firmware soon
+    applyWebRequest(r.web, now);
 
     if (kind == ReplyKind::Update && job.begin(r.version, FIRMWARE_VERSION)) {
         char text[48];

@@ -242,6 +242,49 @@ class UpdateServerTest(unittest.TestCase):
         self.assertTrue(r["hostname"])
         self.assertRegex(r["serial"], r"^[0-9A-F]{16}$")
 
+    def test_checkin_reports_location_switch_port_and_web(self):
+        st = self.dev.status()
+        self.checkin(r"^ok$")
+        r = self.row()
+        self.assertEqual(st["sysLocation"] or "", r["location"])
+        self.assertEqual(st["switch"], r["lldp"])  # the status screen's "Switch:" line, or "none seen"
+        self.assertEqual("on" if st["webEnabled"] else "off", r["web"])
+
+    def want_web(self, on):
+        store = self.store()
+        try:
+            self.assertEqual(1, store.set_web_wanted([self.row()["serial"]], on))
+        finally:
+            store.close()
+
+    def test_site_switches_web_interface_off_and_on(self):
+        start = self.dev.status()["webEnabled"]
+        self.addCleanup(self.dev.set_web_enabled, start)
+        self.dev.set_web_enabled(True)
+        self.checkin(r"^ok$")  # the site knows it is on
+        # Runs before the menu restore above: no request may stay on the site for later check-ins
+        self.addCleanup(self.want_web, start)
+
+        # The device's "turned off by the update site" line can arrive with the menu's echo
+        # (a local site answers in milliseconds), so the state decides, not the line
+        self.want_web(False)
+        self.checkin(r"^ok$")
+        self.assertFalse(self.dev.status()["webEnabled"])
+        with self.assertRaises(OSError):  # TCP port 80 is closed
+            socket.create_connection((self.ip, 80), timeout=3).close()
+        self.checkin(r"^ok$")  # reports off: the request is done
+        self.assertEqual(("off", None), (self.row()["web"], self.row()["web_wanted"]))
+
+        self.want_web(True)
+        self.checkin(r"^ok$")
+        st = self.dev.status()
+        self.assertTrue(st["webEnabled"])
+        self.assertIn("by the update site", self.dev.log)  # the device said so on the serial console
+        # The setting is saved from the update service (loop() on core 0): stack headroom stays
+        self.assertGreater(st["stackNeverUsed"], 1024, "core 0 stack headroom only %s bytes" % st["stackNeverUsed"])
+        self.checkin(r"^ok$")
+        self.assertEqual(("on", None), (self.row()["web"], self.row()["web_wanted"]))
+
     def test_wrong_key_shows_badauth(self):
         try:
             self.assertIn("saved", self.dev.set_update_server("", "00" * 32))

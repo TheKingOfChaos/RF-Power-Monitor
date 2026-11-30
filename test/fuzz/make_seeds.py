@@ -279,6 +279,8 @@ def update_client_seeds():
     return {
         "ok": bytes([3, 0]) + resp("status=ok\n"),
         "update": bytes([3, 16]) + resp("status=update\nversion=3.6.2\npath=/fw/3.6.2.upd\n"),
+        "ok_web": bytes([3, 0]) + resp("status=ok\nweb=on\n"),
+        "update_web": bytes([3, 7]) + resp("status=update\nversion=3.7.1\npath=/fw/3.7.1.upd\nweb=off\n"),
         "badauth": bytes([2, 0]) + resp("status=badauth\n", "403 Forbidden"),
         "download": bytes([0, 1]) + b"HTTP/1.0 200 OK\r\ncontent-length: 4\r\n\r\nRFUP",
         "url_ipv6": bytes([0, 0]) + b"http://[fd00::45]:8074/site",

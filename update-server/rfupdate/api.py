@@ -25,4 +25,7 @@ def handle_checkin(store, body: bytes, auth_header, now: float):
         lines = ["status=ok"]
     else:
         lines = ["status=update", "version=" + version, "path=/releases/%s.upd" % version]
+    web = store.web_request(fields["serial"])
+    if web is not None:
+        lines.append("web=" + web)
     return 200, protocol.build_reply(key, fields["nonce"], lines)

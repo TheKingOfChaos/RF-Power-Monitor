@@ -92,6 +92,9 @@ size_t buildCheckinBody(const CheckinInfo& in, char* out, size_t size) {
     w.line("update", in.downloading ? "downloading" : "idle");
     w.line("fail", in.fail);
     w.line("last", in.last);
+    w.line("location", in.location);
+    w.line("lldp", in.lldp);
+    w.line("web", in.webOn ? "on" : "off");
     w.line("nonce", in.nonce);
     if (!w.ok) {
         out[0] = '\0';
@@ -147,24 +150,41 @@ ReplyKind parseCheckinReply(const char* body, size_t len, const char* nonce, con
     for (size_t i = 0; i < authStart; i++) {
         if (body[i] == '\r' || body[i] == '\0') return ReplyKind::Malformed;
     }
-    const char* lines[4];
-    const char* ends[4];
+    const char* lines[5];
+    const char* ends[5];
     size_t count = 0;
     const char* p = body;
     const char* stop = body + authStart;
     while (p < stop) {
         const char* nl = (const char*)memchr(p, '\n', (size_t)(stop - p));  // always found: stop follows an LF
-        if (count == 4) return ReplyKind::Malformed;
+        if (count == 5) return ReplyKind::Malformed;
         lines[count] = p;
         ends[count] = nl;
         count++;
         p = nl + 1;
     }
 
+    // An optional last line "web=on" / "web=off"; then the status lines as before
     const char* v;
     size_t vLen;
+    WebRequest web = WebRequest::Keep;
+    if (count > 1 && lineValue(lines[count - 1], ends[count - 1], "web", v, vLen)) {
+        if (vLen == 2 && memcmp(v, "on", 2) == 0) {
+            web = WebRequest::On;
+        } else if (vLen == 3 && memcmp(v, "off", 3) == 0) {
+            web = WebRequest::Off;
+        } else {
+            return ReplyKind::Malformed;
+        }
+        count--;
+    }
+
     if (count == 0 || !lineValue(lines[0], ends[0], "status", v, vLen)) return ReplyKind::Malformed;
-    if (vLen == 2 && memcmp(v, "ok", 2) == 0) return count == 1 ? ReplyKind::Ok : ReplyKind::Malformed;
+    if (vLen == 2 && memcmp(v, "ok", 2) == 0) {
+        if (count != 1) return ReplyKind::Malformed;
+        out.web = web;
+        return ReplyKind::Ok;
+    }
     if (vLen != 6 || memcmp(v, "update", 6) != 0 || count != 3) return ReplyKind::Malformed;
 
     if (!lineValue(lines[1], ends[1], "version", v, vLen) || !tokenOk(v, vLen, UPDATE_VERSION_MAX)) {
@@ -176,6 +196,7 @@ ReplyKind parseCheckinReply(const char* body, size_t len, const char* nonce, con
         return ReplyKind::Malformed;
     }
     memcpy(out.path, v, vLen);
+    out.web = web;
     return ReplyKind::Update;
 }
 

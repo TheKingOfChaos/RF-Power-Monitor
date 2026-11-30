@@ -14,7 +14,7 @@
 #include <stdint.h>
 
 static const uint32_t CHECKIN_FIRST_MS = 60000;
-static const uint32_t CHECKIN_INTERVAL_MS = 1800000;
+static const uint32_t CHECKIN_INTERVAL_MS = 300000;
 static const uint32_t CHECKIN_RETRY_MS = 300000;
 static const uint32_t CHECKIN_SOON_MS = 60000;
 

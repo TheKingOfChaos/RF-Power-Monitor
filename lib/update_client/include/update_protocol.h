@@ -34,6 +34,8 @@ static const size_t UPDATE_VERSION_MAX = 16;
 static const size_t UPDATE_PATH_MAX = 127;
 /// IPv6 addresses a check-in reports at most
 static const size_t UPDATE_IPV6_MAX = 4;
+/// Longest LLDP text in a check-in ("<switch>, port <port>", lib/lldp lldpSwitchText)
+static const size_t UPDATE_LLDP_MAX = 143;
 
 /// What a check-in reports (all strings NUL terminated)
 struct CheckinInfo {
@@ -49,6 +51,9 @@ struct CheckinInfo {
     bool downloading;                                ///< A download from the site is in progress
     char fail[96];                                   ///< "<v> refused <why>" / "<v> download <why>", empty = none
     char last[48];                                   ///< "none", "installed <v>", "rolledback-crash <v>", ...
+    char location[64];                               ///< SNMP sysLocation, may be empty
+    char lldp[UPDATE_LLDP_MAX + 1];                  ///< Switch and port from LLDP, "none seen" without one
+    bool webOn;                                      ///< The web interface is switched on
     char nonce[UPDATE_NONCE_HEX + 1];                ///< Fresh random nonce, lowercase hex
 };
 
@@ -73,10 +78,18 @@ enum class ReplyKind : uint8_t {
     BadAuth     ///< No auth line, a wrong MAC, or a bad nonce: not from the site holding the key
 };
 
-/// The fields of an Update reply
+/// What the site asks for the web interface (reply line "web=on" / "web=off")
+enum class WebRequest : uint8_t {
+    Keep,  ///< No web line: leave it as it is
+    On,
+    Off
+};
+
+/// The fields of an Ok or Update reply
 struct CheckinReply {
-    char version[UPDATE_VERSION_MAX + 1];
-    char path[UPDATE_PATH_MAX + 1];
+    char version[UPDATE_VERSION_MAX + 1];  ///< Update only
+    char path[UPDATE_PATH_MAX + 1];        ///< Update only
+    WebRequest web;                        ///< Ok and Update
 };
 
 /**
