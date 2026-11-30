@@ -1,0 +1,150 @@
+ref,value,function,mpn,manufacturer,package,source,lcsc,stock_checked_2026-11-28,mpn_url,note
+J1,USB-C,power,TYPE-C-31-M-12,Korean Hroparts,USB_C_Receptacle_HRO_TYPE-C-31-M-12,LCSC,C165948,391672,https://www.lcsc.com/product-detail/C165948.html,"USB 2.0 device: serial menu, flashing, bench power"
+R1,5.1k,power,0402WGF5101TCE,,R_0402_1005Metric,LCSC,C25905,5141316,https://www.lcsc.com/product-detail/C25905.html,UFP Rd
+R2,5.1k,power,0402WGF5101TCE,,R_0402_1005Metric,LCSC,C25905,5141316,https://www.lcsc.com/product-detail/C25905.html,UFP Rd
+D1,B5819W,power,B5819W SL,Slkor,D_SOD-123,LCSC,C8598,1030937,https://www.lcsc.com/product-detail/C8598.html,VBUS to VSYS OR-ing: PoE 5 V never back-feeds USB
+R3,5.6k,power,0402WGF5601TCE,,R_0402_1005Metric,LCSC,C25908,236432,https://www.lcsc.com/product-detail/C25908.html,VBUS sense to GP24 (as on the Pico)
+R4,10k,power,RC0402FR-0710KL,,R_0402_1005Metric,LCSC,C60490,5255440,https://www.lcsc.com/product-detail/C60490.html,
+C1,22uF,power,CL21A226MAQNNNE,,C_0805_2012Metric,LCSC,C45783,4308298,https://www.lcsc.com/product-detail/C45783.html,VSYS bulk
+C2,22uF,power,CL21A226MAQNNNE,,C_0805_2012Metric,LCSC,C45783,4308298,https://www.lcsc.com/product-detail/C45783.html,VSYS bulk
+U1,TLV62569DBVR,power,TLV62569DBVR,Texas Instruments,SOT-23-5,LCSC,C141836,438173,https://www.lcsc.com/product-detail/C141836.html,"2 A sync buck, 1.5 MHz: VSYS 4.4-5.25 V to 3V3"
+C3,10uF,power,CL21A106KAYNNNE,,C_0805_2012Metric,LCSC,C15850,9217979,https://www.lcsc.com/product-detail/C15850.html,"buck input, at U1 pin 4"
+L1,2.2uH,power,SWPA3015S2R2MT,Sunlord,IND-SMD_L3.0-W3.0,LCSC,C43389,75174,https://www.lcsc.com/product-detail/C43389.html,2.2 uH 2 A (TI table 4 standard LC)
+C4,22uF,power,CL21A226MAQNNNE,,C_0805_2012Metric,LCSC,C45783,4308298,https://www.lcsc.com/product-detail/C45783.html,buck output (TI table 4: 10-47 uF)
+R5,100k,power,0402WGF1003TCE,,R_0402_1005Metric,LCSC,C25741,10809342,https://www.lcsc.com/product-detail/C25741.html,FB top: 0.6 V x (1 + 100k/22k) = 3.327 V
+R6,22k,power,RC0402FR-0722KL,,R_0402_1005Metric,LCSC,C82868,3961589,https://www.lcsc.com/product-detail/C82868.html,FB bottom
+J2,RJ45,poe,KH-RJ45-56-8P8C-D,Kinghelm,RJ45-TH_KH-RJ45-56-8P8C-D,LCSC,C2828082,8784,https://www.lcsc.com/product-detail/C2828082.html,"shielded, LEDs, no magnetics; MDI (W5500 has no auto-MDIX)"
+T1,HR601680,poe,HR601680,HanRun,SMD-16_L12.7-W7.2-P1.27-LS9.5-BL,LCSC,C242560,12990,https://www.lcsc.com/product-detail/C242560.html,"10/100 1CT:1CT 350 uH, 1500 Vrms; line CTs carry PoE (about 30 mA here)"
+D101,MB10S,poe,MB10S-50MIL,MDD,MBS_MDD_MB10S,LCSC,C2488,374561,https://www.lcsc.com/product-detail/C2488.html,"mode A (centre taps), Basic; MDD pinout 1 +, 2 -, 3/4 AC (KiCad MB6S differs); footprint pad order to verify"
+D102,MB10S,poe,MB10S-50MIL,MDD,MBS_MDD_MB10S,LCSC,C2488,374561,https://www.lcsc.com/product-detail/C2488.html,"mode B (spare pairs), Basic; MDD pinout 1 +, 2 -, 3/4 AC"
+D103,SMAJ58A,poe,SMAJ58A,,D_SMA,LCSC,C19077554,37259,https://www.lcsc.com/product-detail/C19077554.html,"unidirectional TVS, cathode (pad 1) to BR_P; clamps 93.6 V < 100 V abs max (Preferred)"
+FB101,600R@100MHz,poe,GZ1608D601TF,Sunlord,L_0603_1608Metric,LCSC,C1002,1233505,https://www.lcsc.com/product-detail/C1002.html,UG485 L1
+FB102,600R@100MHz,poe,GZ1608D601TF,Sunlord,L_0603_1608Metric,LCSC,C1002,1233505,https://www.lcsc.com/product-detail/C1002.html,UG485 L3
+R101,4.7R,poe,0603WAF470KT5E,,R_0603_1608Metric,LCSC,C23164,726520,https://www.lcsc.com/product-detail/C23164.html,in series with CDET (UG485 checklist 2a)
+C101,100nF 100V,poe,CL21B104KCFNNNE,,C_0805_2012Metric,LCSC,C28233,3768563,https://www.lcsc.com/product-detail/C28233.html,CDET 0.05-0.12 uF
+R102,22k,poe,0402WGF2202TCE,,R_0402_1005Metric,LCSC,C25768,1222915,https://www.lcsc.com/product-detail/C25768.html,RDET 22k + 2.2k = 24.2k
+R103,2.2k,poe,0402WGF2201TCE,,R_0402_1005Metric,LCSC,C25879,3883509,https://www.lcsc.com/product-detail/C25879.html,RDET
+R104,100R,poe,0402WGF1000TCE,,R_0402_1005Metric,LCSC,C25076,8939644,https://www.lcsc.com/product-detail/C25076.html,"RCLASS 100 + 33 = 133 ohm, Class 1"
+R105,33R,poe,0402WGF330JTCE,,R_0402_1005Metric,LCSC,C25105,3738812,https://www.lcsc.com/product-detail/C25105.html,RCLASS
+R106,100k,poe,0402WGF1003TCE,,R_0402_1005Metric,LCSC,C25741,10809342,https://www.lcsc.com/product-detail/C25741.html,"RFREQ, ~195 kHz"
+U101,Si3404-A-GMR,poe,Si3404-A-GMR,Skyworks,Si3404_QFN-20-1EP_4x4mm,LCSC,C461934,3223,https://www.lcsc.com/product-detail/C461934.html,"PD + flyback; FBH (2) to VPOS, FBL (4) to VSS, HSO (8) to ISNS, VT15 (16) open, NC pins and ePad to VNEG (kit netlist)"
+R107,1R,poe,0805W8F100KT5E,,R_0805_2012Metric,LCSC,C25271,284891,https://www.lcsc.com/product-detail/C25271.html,RSENSE: 270 mA trip
+C102,100nF,poe,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,CREG 82-220 nF
+C103,10uF 100V,poe,FS32X106K101EGG,,C_1210_3225Metric,LCSC,C5156756,573263,https://www.lcsc.com/product-detail/C5156756.html,input bulk + hot loop
+C104,10uF 100V,poe,FS32X106K101EGG,,C_1210_3225Metric,LCSC,C5156756,573263,https://www.lcsc.com/product-detail/C5156756.html,input bulk + hot loop
+C105,100nF 100V,poe,CL21B104KCFNNNE,,C_0805_2012Metric,LCSC,C28233,3768563,https://www.lcsc.com/product-detail/C28233.html,HF decoupling at T101/U101
+T101,PA1260NLT,poe,PA1260NLT,Pulse,PA1260NLT,LCSC,C6730248,0,https://www.lcsc.com/product-detail/C6730248.html,"77.4 uH, Np:Ns 3.67, 1500 Vrms; JLCPCB stock 0 on 2026-11-28: consign ~30 from Mouser; aux 2-1 unused"
+D104,SMAJ30A,poe,SMAJ30A,,D_SMA,LCSC,C19077547,18197,https://www.lcsc.com/product-detail/C19077547.html,"unidirectional TVS clamp: cathode (pad 1) on POE_CLAMP, anode on POE_VPOS (conducts in breakdown only); drain peak ~95 V (Preferred)"
+D105,M7,poe,M7,,D_SMA,LCSC,C95872,5429311,https://www.lcsc.com/product-detail/C95872.html,"clamp diode (UG485 S1B), Basic"
+D106,SS34,poe,SS34,,D_SMA,LCSC,C8678,2155578,https://www.lcsc.com/product-detail/C8678.html,"output rectifier, 40 V 3 A, Basic"
+C106,1nF,poe,CL10B102KB8NNNC,,C_0603_1608Metric,LCSC,C1588,6193179,https://www.lcsc.com/product-detail/C1588.html,RC snubber across D106 (UG485 C3)
+R108,10R,poe,0805W8F100JT5E,,R_0805_2012Metric,LCSC,C17415,4323316,https://www.lcsc.com/product-detail/C17415.html,"RC snubber (UG485 R4), ~0.08 W"
+C107,100uF,poe,CL31A107MQHNNNE,,C_1206_3216Metric,LCSC,C15008,2002794,https://www.lcsc.com/product-detail/C15008.html,flyback output
+C108,100uF,poe,CL31A107MQHNNNE,,C_1206_3216Metric,LCSC,C15008,2002794,https://www.lcsc.com/product-detail/C15008.html,flyback output
+C109,22uF 25V,poe,CL31A226KAHNNNE,,C_1206_3216Metric,LCSC,C12891,3626411,https://www.lcsc.com/product-detail/C12891.html,flyback output HF
+R109,10R,poe,0402WGF100JTCE,,R_0402_1005Metric,LCSC,C25077,3007780,https://www.lcsc.com/product-detail/C25077.html,loop injection point (kit R9); Bode test between VSYS and FB_INJ
+R110,1k,poe,0402WGF1001TCE,,R_0402_1005Metric,LCSC,C11702,24959272,https://www.lcsc.com/product-detail/C11702.html,opto LED resistor
+R111,100k,poe,0402WGF1003TCE,,R_0402_1005Metric,LCSC,C25741,10809342,https://www.lcsc.com/product-detail/C25741.html,divider top: 1.24 V x (1 + 100k/33k) = 5.0 V
+R112,33k,poe,0402WGF3302TCE,,R_0402_1005Metric,LCSC,C25779,1922003,https://www.lcsc.com/product-detail/C25779.html,divider bottom
+U103,TLV431AIDBZR,poe,TLV431AIDBZR,Texas Instruments,SOT-23,LCSC,C56765,33768,https://www.lcsc.com/product-detail/C56765.html,"1.24 V shunt; DBZ pinout REF 1, CATHODE 2, ANODE 3 (TI SLVS139Z table 4-1; KiCad TL431DBZ differs)"
+C110,10nF,poe,CL05B103KB5NNNC,,C_0402_1005Metric,LCSC,C15195,3646485,https://www.lcsc.com/product-detail/C15195.html,type II comp C26
+R113,10k,poe,0402WGF1002TCE,,R_0402_1005Metric,LCSC,C25744,30781823,https://www.lcsc.com/product-detail/C25744.html,type II comp R16
+U102,LTV-817S-TA1-C,poe,LTV-817S-TA1-C,Lite-On,SMDIP-4_W9.53mm,LCSC,C109227,287649,https://www.lcsc.com/product-detail/C109227.html,"5 kVrms, CTR 200-400 %, Basic (PC817-C-F-AW is DIP-4); collector on EROUT, emitter on VSS (kit U2)"
+R114,4.7k,poe,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,EROUT pull-up (kit R10)
+C112,1nF 2kV,poe,1206B102K202NT,,C_1206_3216Metric,LCSC,C9196,1952393,https://www.lcsc.com/product-detail/C9196.html,Y-cap VPOS-VSYS (series pair)
+C113,1nF 2kV,poe,1206B102K202NT,,C_1206_3216Metric,LCSC,C9196,1952393,https://www.lcsc.com/product-detail/C9196.html,Y-cap VPOS-VSYS (series pair)
+C114,1nF 2kV,poe,1206B102K202NT,,C_1206_3216Metric,LCSC,C9196,1952393,https://www.lcsc.com/product-detail/C9196.html,Y-cap VSS-GND (series pair)
+C115,1nF 2kV,poe,1206B102K202NT,,C_1206_3216Metric,LCSC,C9196,1952393,https://www.lcsc.com/product-detail/C9196.html,Y-cap VSS-GND (series pair)
+R7,75R,poe,RC0402FR-0775RL,,R_0402_1005Metric,LCSC,C114757,50956,https://www.lcsc.com/product-detail/C114757.html,
+R8,75R,poe,RC0402FR-0775RL,,R_0402_1005Metric,LCSC,C114757,50956,https://www.lcsc.com/product-detail/C114757.html,
+R9,75R,poe,RC0402FR-0775RL,,R_0402_1005Metric,LCSC,C114757,50956,https://www.lcsc.com/product-detail/C114757.html,
+R10,75R,poe,RC0402FR-0775RL,,R_0402_1005Metric,LCSC,C114757,50956,https://www.lcsc.com/product-detail/C114757.html,
+C5,10nF 100V,poe,CC0603KRX7R0BB103,,C_0603_1608Metric,LCSC,C107059,318584,https://www.lcsc.com/product-detail/C107059.html,
+C6,10nF 100V,poe,CC0603KRX7R0BB103,,C_0603_1608Metric,LCSC,C107059,318584,https://www.lcsc.com/product-detail/C107059.html,
+C7,10nF 100V,poe,CC0603KRX7R0BB103,,C_0603_1608Metric,LCSC,C107059,318584,https://www.lcsc.com/product-detail/C107059.html,
+C8,10nF 100V,poe,CC0603KRX7R0BB103,,C_0603_1608Metric,LCSC,C107059,318584,https://www.lcsc.com/product-detail/C107059.html,
+C9,1nF 2kV,poe,1808B102K202NT,,C_1808_4520Metric,LCSC,C81332,65732,https://www.lcsc.com/product-detail/C81332.html,Bob Smith to chassis
+C10,1nF 2kV,poe,1808B102K202NT,,C_1808_4520Metric,LCSC,C81332,65732,https://www.lcsc.com/product-detail/C81332.html,chassis to logic GND (as WIZnet C3)
+U3,W5500,eth,W5500,WIZnet,LQFP-48_7x7mm_P0.5mm,LCSC,C32843,20111,https://www.lcsc.com/product-detail/C32843.html,"PMODE 111: all capable, auto-negotiation"
+FB1,120R@100MHz,eth,GZ1608D121TF,Sunlord,L_0603_1608Metric,LCSC,C12391,109854,https://www.lcsc.com/product-detail/C12391.html,3V3 to W5500 analog supply
+C11,4.7uF,eth,CL10A475KO8NNNC,,C_0603_1608Metric,LCSC,C19666,2800682,https://www.lcsc.com/product-detail/C19666.html,AVDD bulk
+C12,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,"AVDD, one per pin 4/8/11/15/17/21"
+C13,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,"AVDD, one per pin 4/8/11/15/17/21"
+C14,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,"AVDD, one per pin 4/8/11/15/17/21"
+C15,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,"AVDD, one per pin 4/8/11/15/17/21"
+C16,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,"AVDD, one per pin 4/8/11/15/17/21"
+C17,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,"AVDD, one per pin 4/8/11/15/17/21"
+C18,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,VDD pin 28
+C19,4.7uF,eth,CL10A475KO8NNNC,,C_0603_1608Metric,LCSC,C19666,2800682,https://www.lcsc.com/product-detail/C19666.html,"TOCAP: datasheet 4.7 uF, short trace"
+C20,10nF,eth,CL05B103KB5NNNC,,C_0402_1005Metric,LCSC,C15195,3646485,https://www.lcsc.com/product-detail/C15195.html,1V2O: datasheet 10 nF
+R11,12.4k 1%,eth,0402WGF1242TCE,,R_0402_1005Metric,LCSC,C11692,362403,https://www.lcsc.com/product-detail/C11692.html,"EXRES1 to AGND, datasheet"
+Y1,25MHz,eth,X322525MOB4SI,YXC,Crystal_SMD_3225-4Pin_3.2x2.5mm,LCSC,C9006,443944,https://www.lcsc.com/product-detail/C9006.html,"CL 12 pF, +-10 ppm: 2 x 18 pF + ~3 pF stray"
+R12,1M,eth,0402WGF1004TCE,,R_0402_1005Metric,LCSC,C26083,3026516,https://www.lcsc.com/product-detail/C26083.html,crystal bias (WIZnet R24)
+R13,0R,eth,0402WGF0000TCE,,R_0402_1005Metric,LCSC,C17168,11846080,https://www.lcsc.com/product-detail/C17168.html,drive-level option (WIZnet R23)
+C21,18pF,eth,0402CG180J500NT,,C_0402_1005Metric,LCSC,C1549,913336,https://www.lcsc.com/product-detail/C1549.html,
+C22,18pF,eth,0402CG180J500NT,,C_0402_1005Metric,LCSC,C1549,913336,https://www.lcsc.com/product-detail/C1549.html,
+R14,4.7k,eth,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,SCSn idle high while RP2040 boots
+R15,4.7k,eth,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,
+R16,4.7k,eth,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,
+R17,3.3R,eth,RC0402FR-073R3L,,R_0402_1005Metric,LCSC,C137986,1730,https://www.lcsc.com/product-detail/C137986.html,
+R18,3.3R,eth,RC0402FR-073R3L,,R_0402_1005Metric,LCSC,C137986,1730,https://www.lcsc.com/product-detail/C137986.html,
+R19,49.9R,eth,0402WGF499JTCE,,R_0402_1005Metric,LCSC,C25120,1033095,https://www.lcsc.com/product-detail/C25120.html,
+R20,49.9R,eth,0402WGF499JTCE,,R_0402_1005Metric,LCSC,C25120,1033095,https://www.lcsc.com/product-detail/C25120.html,
+C23,6.8nF,eth,0402B682K500NT,,C_0402_1005Metric,LCSC,C1542,131596,https://www.lcsc.com/product-detail/C1542.html,
+C24,6.8nF,eth,0402B682K500NT,,C_0402_1005Metric,LCSC,C1542,131596,https://www.lcsc.com/product-detail/C1542.html,
+R21,3.3R,eth,RC0402FR-073R3L,,R_0402_1005Metric,LCSC,C137986,1730,https://www.lcsc.com/product-detail/C137986.html,
+R22,3.3R,eth,RC0402FR-073R3L,,R_0402_1005Metric,LCSC,C137986,1730,https://www.lcsc.com/product-detail/C137986.html,
+R23,49.9R,eth,0402WGF499JTCE,,R_0402_1005Metric,LCSC,C25120,1033095,https://www.lcsc.com/product-detail/C25120.html,
+R24,49.9R,eth,0402WGF499JTCE,,R_0402_1005Metric,LCSC,C25120,1033095,https://www.lcsc.com/product-detail/C25120.html,
+C25,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,
+C26,100nF,eth,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,transformer centre taps
+R25,330R,eth,0402WGF3300TCE,,R_0402_1005Metric,LCSC,C25104,1924046,https://www.lcsc.com/product-detail/C25104.html,link LED (RJ45 left)
+R26,330R,eth,0402WGF3300TCE,,R_0402_1005Metric,LCSC,C25104,1924046,https://www.lcsc.com/product-detail/C25104.html,activity LED (RJ45 right)
+U4,RP2040,mcu,RP2040,Raspberry Pi,QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm,LCSC,C2040,89452,https://www.lcsc.com/product-detail/C2040.html,firmware board = pico
+C27,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,IOVDD
+C28,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,
+C29,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,
+C30,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,
+C31,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,
+C32,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,
+C33,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,ADC_AVDD
+C34,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,USB_VDD
+C35,1uF,mcu,CL05A105KA5NQNC,,C_0402_1005Metric,LCSC,C52923,10805079,https://www.lcsc.com/product-detail/C52923.html,VREG_VIN
+C36,1uF,mcu,CL05A105KA5NQNC,,C_0402_1005Metric,LCSC,C52923,10805079,https://www.lcsc.com/product-detail/C52923.html,VREG_VOUT
+C37,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,DVDD pin 23
+C38,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,DVDD pin 50
+C39,10uF,mcu,CL21A106KAYNNNE,,C_0805_2012Metric,LCSC,C15850,9217979,https://www.lcsc.com/product-detail/C15850.html,3V3 bulk near RP2040
+R27,27R,mcu,RC0402FR-0727RL,,R_0402_1005Metric,LCSC,C138021,35865,https://www.lcsc.com/product-detail/C138021.html,USB series (Pico)
+R28,27R,mcu,RC0402FR-0727RL,,R_0402_1005Metric,LCSC,C138021,35865,https://www.lcsc.com/product-detail/C138021.html,USB series (Pico)
+Y2,12MHz,mcu,ABM8-272-T3,Abracon,Crystal_SMD_3225-4Pin_3.2x2.5mm,LCSC,C20625731,6134,https://www.lcsc.com/product-detail/C20625731.html,"as on the Pico (CL 10 pF, 2 x 15 pF, 1k series)"
+R29,1k,mcu,0402WGF1001TCE,,R_0402_1005Metric,LCSC,C11702,24959272,https://www.lcsc.com/product-detail/C11702.html,"XOUT series, Pico"
+C40,15pF,mcu,0402CG150J500NT,,C_0402_1005Metric,LCSC,C1548,1268174,https://www.lcsc.com/product-detail/C1548.html,
+C41,15pF,mcu,0402CG150J500NT,,C_0402_1005Metric,LCSC,C1548,1268174,https://www.lcsc.com/product-detail/C1548.html,
+U5,W25Q16JVSNIQ,mcu,W25Q16JVSNIQ,Winbond,SOIC-8_3.9x4.9mm_P1.27mm,LCSC,C2456211,20354,https://www.lcsc.com/product-detail/C2456211.html,"2 MB, matches board = pico; SN = 150 mil SOIC-8 (the board's pads). Was W25Q16JVSSIQ (SS = 208 mil), refused by JLCPCB assembly 2026-11-05"
+C42,100nF,mcu,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,flash
+R30,1k,mcu,0402WGF1001TCE,,R_0402_1005Metric,LCSC,C11702,24959272,https://www.lcsc.com/product-detail/C11702.html,BOOTSEL: hold at reset for USB boot (Pico)
+SW1,BOOTSEL,mcu,TS-1187A-B-A-B,XKB,SW_Push_1P1T_XKB_TS-1187A,LCSC,C318884,620598,https://www.lcsc.com/product-detail/C318884.html,
+R31,1k,mcu,0402WGF1001TCE,,R_0402_1005Metric,LCSC,C11702,24959272,https://www.lcsc.com/product-detail/C11702.html,RUN: internal pull-up in RP2040
+SW2,RESET,mcu,TS-1187A-B-A-B,XKB,SW_Push_1P1T_XKB_TS-1187A,LCSC,C318884,620598,https://www.lcsc.com/product-detail/C318884.html,
+R32,470R,mcu,RC0402FR-07470RL,,R_0402_1005Metric,LCSC,C114877,714947,https://www.lcsc.com/product-detail/C114877.html,GP25 status (LED_BUILTIN)
+D2,Blue,mcu,19-217/BHC-ZL1M2RY/6T,Everlight,LED_0603_1608Metric,LCSC,C2986058,1675827,https://www.lcsc.com/product-detail/C2986058.html,"status, GP25"
+J4,230VAC L/N,mains,WJ500V-5.08-2P,Kangnex,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",LCSC,C8465,229247,https://www.lcsc.com/product-detail/C8465.html,
+F1,T1A 250VAC,mains,SCT1032T1A250V,SETfuse,Fuse_Schurter_UMT250,LCSC,C19712559,1377,https://www.lcsc.com/product-detail/C19712559.html,
+R33,68k 1206 200V,mains,1206W4F6802T5E,,R_1206_3216Metric,LCSC,C25834,48926,https://www.lcsc.com/product-detail/C25834.html,"four in series: 1.2 mA peak, 50 mW each"
+R34,68k 1206 200V,mains,1206W4F6802T5E,,R_1206_3216Metric,LCSC,C25834,48926,https://www.lcsc.com/product-detail/C25834.html,"four in series: 1.2 mA peak, 50 mW each"
+R35,68k 1206 200V,mains,1206W4F6802T5E,,R_1206_3216Metric,LCSC,C25834,48926,https://www.lcsc.com/product-detail/C25834.html,"four in series: 1.2 mA peak, 50 mW each"
+R36,68k 1206 200V,mains,1206W4F6802T5E,,R_1206_3216Metric,LCSC,C25834,48926,https://www.lcsc.com/product-detail/C25834.html,"four in series: 1.2 mA peak, 50 mW each"
+U6,LTV-814S,mains,LTV-814S-TA1,Lite-On,SMDIP-4_W9.53mm,LCSC,C125118,29762,https://www.lcsc.com/product-detail/C125118.html,"AC input optocoupler, 5 kVrms"
+C43,1uF,mains,CL10B105KB8NQNC,,C_0603_1608Metric,LCSC,C5199872,2665597,https://www.lcsc.com/product-detail/C5199872.html,bridges zero crossings with R37
+R37,47k,mains,0603WAF4702T5E,,R_0603_1608Metric,LCSC,C25819,2627470,https://www.lcsc.com/product-detail/C25819.html,
+U7,SN74LVC1G14DBVR,mains,SN74LVC1G14DBVR,Texas Instruments,SOT-23-5,LCSC,C7835,153044,https://www.lcsc.com/product-detail/C7835.html,Schmitt inverter: HIGH = mains present
+C44,100nF,mains,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,U7
+R38,100R,mains,0603WAF1000T5E,,R_0603_1608Metric,LCSC,C22775,12652058,https://www.lcsc.com/product-detail/C22775.html,
+D3,Green,mains,KT-0805G,,LED_0805_2012Metric,LCSC,C2297,2817615,https://www.lcsc.com/product-detail/C2297.html,mains ON
+D4,Red,mains,NCD0805R1,,LED_0805_2012Metric,LCSC,C84256,3408947,https://www.lcsc.com/product-detail/C84256.html,mains OFF
+R39,330R,mains,RC0603FR-07330RL,,R_0603_1608Metric,LCSC,C105881,7280532,https://www.lcsc.com/product-detail/C105881.html,
+U8,TMP1075DR,sensor,TMP1075DR,Texas Instruments,SOIC-8_3.9x4.9mm_P1.27mm,LCSC,C2878381,100,https://www.lcsc.com/product-detail/C2878381.html,"I2C0 0x48, away from U1/U3/U4 heat"
+C45,100nF,sensor,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,U8
+R40,4.7k,sensor,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,
+R41,4.7k,sensor,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,
+SW3,FACTORY RESET,sensor,TS-1187A-B-A-B,XKB,SW_Push_1P1T_XKB_TS-1187A,LCSC,C318884,620598,https://www.lcsc.com/product-detail/C318884.html,"GP22 to GND, hold 10 s (internal pull-up)"

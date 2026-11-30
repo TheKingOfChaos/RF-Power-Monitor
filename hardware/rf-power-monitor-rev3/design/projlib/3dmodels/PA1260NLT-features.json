@@ -1,0 +1,26 @@
+{
+  "extracted_by": "service-step2glb 0.2.0",
+  "extracted_at": "2026-11-28T14:39:49Z",
+  "bbox_mm": {
+    "x": [
+      -7.0,
+      7.0
+    ],
+    "y": [
+      -9.08,
+      9.08
+    ],
+    "z": [
+      -0.0,
+      12.32
+    ]
+  },
+  "floor_z_mm": -0.0,
+  "top_z_mm": 12.32,
+  "longest_axis": "y",
+  "pin1": {
+    "source": "unknown"
+  },
+  "duration_ms": 49,
+  "warnings": []
+}

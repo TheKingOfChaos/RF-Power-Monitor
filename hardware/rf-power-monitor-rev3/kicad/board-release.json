@@ -1,0 +1,30 @@
+{
+ "programming": {
+  "interface": "swd",
+  "access": "header",
+  "connector": "J3",
+  "targetRef": "U4",
+  "target": "RP2040",
+  "connectorPins": {
+   "SWCLK": {
+    "pads": [
+     "1"
+    ],
+    "net": "/SWCLK"
+   },
+   "GND": {
+    "pads": [
+     "2"
+    ],
+    "net": "GND"
+   },
+   "SWDIO": {
+    "pads": [
+     "3"
+    ],
+    "net": "/SWDIO"
+   }
+  },
+  "boot": "SWD on J3 (Pico order SWCLK/GND/SWDIO; header not fitted by default). No NRST on J3: RUN is reset through SW2 (RESET, R31 1k). Alternative: USB mass-storage boot by holding SW1 (BOOTSEL) while plugging in J1 (USB-C), then copy a -usb.uf2."
+ }
+}

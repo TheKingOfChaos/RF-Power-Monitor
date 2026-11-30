@@ -1,0 +1,1579 @@
+{
+ "checks": [
+  {
+   "name": "Calibration matches UG485 table 13",
+   "value": 55.7,
+   "limit": "PM 55.9 deg +-3, fc 3.2 kHz +-10 %",
+   "pass": true
+  },
+  {
+   "name": "Chosen comp: phase margin, nominal, all loads",
+   "value": 57.4,
+   "limit": ">= 45 deg",
+   "pass": true
+  },
+  {
+   "name": "Chosen comp: phase margin, worst corner (K x0.5..2, fe x0.5..2)",
+   "value": 32.0,
+   "limit": ">= 30 deg",
+   "pass": true
+  },
+  {
+   "name": "Chosen comp: highest nominal crossover",
+   "value": 7124,
+   "limit": "<= fsw/10 = 19.5 kHz",
+   "pass": true
+  }
+ ],
+ "model": "Loop gain calibrated on Skyworks' own measurement, then applied to the rev3 circuit.",
+ "calibration": {
+  "source": "UG485 207263A table 13 (5 V, 20 ohm, 50 V)",
+  "K": 0.8659643233600653,
+  "fe_Hz": 11547.819846894581,
+  "fc_fit": 3179.9264090722463,
+  "pm_fit": 55.720000393135564
+ },
+ "variants": {
+  "A: as in calcs (R16 100k, C26 1 nF, R_LED 1k, ceramic only)": {
+   "label": "A: as in calcs (R16 100k, C26 1 nF, R_LED 1k, ceramic only)",
+   "nominal": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6823,
+     "pm": 53.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6823,
+     "pm": 53.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 11028,
+     "pm": 43.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 11028,
+     "pm": 42.6,
+     "gm": 60.0
+    }
+   ],
+   "worst_pm": {
+    "io": 0.5,
+    "load": "constant-power",
+    "Kx": 2,
+    "fex": 0.5,
+    "fc": 12662,
+    "pm": 21.4,
+    "gm": 60.0
+   },
+   "worst_gm": {
+    "io": 0.134,
+    "load": "resistive",
+    "Kx": 0.5,
+    "fex": 0.5,
+    "fc": 3467,
+    "pm": 47.2,
+    "gm": 60.0
+   },
+   "rows": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 3467,
+     "pm": 47.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 3819,
+     "pm": 61.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 3960,
+     "pm": 69.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 5672,
+     "pm": 38.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6823,
+     "pm": 53.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 7529,
+     "pm": 66.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 8719,
+     "pm": 29.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 11298,
+     "pm": 42.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 13592,
+     "pm": 56.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 3467,
+     "pm": 46.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 3819,
+     "pm": 60.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 3960,
+     "pm": 69.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 5672,
+     "pm": 37.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6823,
+     "pm": 53.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 7529,
+     "pm": 66.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 8719,
+     "pm": 28.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 11298,
+     "pm": 42.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 13592,
+     "pm": 56.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 5536,
+     "pm": 40.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 6637,
+     "pm": 55.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 7298,
+     "pm": 68.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 8555,
+     "pm": 30.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 11028,
+     "pm": 43.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 13221,
+     "pm": 58.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 12662,
+     "pm": 22.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 17072,
+     "pm": 32.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 22045,
+     "pm": 45.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 5546,
+     "pm": 38.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 6637,
+     "pm": 53.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 7298,
+     "pm": 66.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 8555,
+     "pm": 29.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 11028,
+     "pm": 42.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 13221,
+     "pm": 57.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 12662,
+     "pm": 21.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 17072,
+     "pm": 32.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 22045,
+     "pm": 45.1,
+     "gm": 60.0
+    }
+   ]
+  },
+  "B: UG485 type I (R16 0, C26 1.5 nF), R_LED 1k, ceramic only": {
+   "label": "B: UG485 type I (R16 0, C26 1.5 nF), R_LED 1k, ceramic only",
+   "nominal": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 3872,
+     "pm": 57.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 3872,
+     "pm": 56.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6671,
+     "pm": 53.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6671,
+     "pm": 51.2,
+     "gm": 60.0
+    }
+   ],
+   "worst_pm": {
+    "io": 0.5,
+    "load": "constant-power",
+    "Kx": 2,
+    "fex": 0.5,
+    "fc": 8570,
+    "pm": 27.2,
+    "gm": 60.0
+   },
+   "worst_gm": {
+    "io": 0.134,
+    "load": "resistive",
+    "Kx": 0.5,
+    "fex": 0.5,
+    "fc": 2079,
+    "pm": 44.9,
+    "gm": 60.0
+   },
+   "rows": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 2079,
+     "pm": 44.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 2156,
+     "pm": 54.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 2178,
+     "pm": 60.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 3515,
+     "pm": 43.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 3872,
+     "pm": 57.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 4015,
+     "pm": 66.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 5701,
+     "pm": 35.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 6858,
+     "pm": 51.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 7555,
+     "pm": 64.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 2079,
+     "pm": 43.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 2156,
+     "pm": 53.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 2182,
+     "pm": 58.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 3515,
+     "pm": 42.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 3872,
+     "pm": 56.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 4015,
+     "pm": 65.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 5701,
+     "pm": 35.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 6858,
+     "pm": 50.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 7555,
+     "pm": 64.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 3419,
+     "pm": 46.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 3753,
+     "pm": 59.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 3885,
+     "pm": 68.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 5565,
+     "pm": 37.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6671,
+     "pm": 53.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 7324,
+     "pm": 66.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 8570,
+     "pm": 28.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 11047,
+     "pm": 42.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 13244,
+     "pm": 57.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 3425,
+     "pm": 42.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 3760,
+     "pm": 56.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 3892,
+     "pm": 65.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 5575,
+     "pm": 35.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 6671,
+     "pm": 51.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 7324,
+     "pm": 64.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 8570,
+     "pm": 27.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 11047,
+     "pm": 41.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 13244,
+     "pm": 56.1,
+     "gm": 60.0
+    }
+   ]
+  },
+  "C: R16 10k, C26 10 nF, R_LED 1k, ceramic only": {
+   "label": "C: R16 10k, C26 10 nF, R_LED 1k, ceramic only",
+   "nominal": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 4085,
+     "pm": 69.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 4085,
+     "pm": 68.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 7124,
+     "pm": 59.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 7124,
+     "pm": 57.4,
+     "gm": 60.0
+    }
+   ],
+   "worst_pm": {
+    "io": 0.5,
+    "load": "constant-power",
+    "Kx": 2,
+    "fex": 0.5,
+    "fc": 9026,
+    "pm": 32.0,
+    "gm": 60.0
+   },
+   "worst_gm": {
+    "io": 0.134,
+    "load": "resistive",
+    "Kx": 0.5,
+    "fex": 0.5,
+    "fc": 2047,
+    "pm": 68.2,
+    "gm": 60.0
+   },
+   "rows": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 2047,
+     "pm": 68.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 2134,
+     "pm": 77.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 2160,
+     "pm": 82.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 3664,
+     "pm": 56.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 4085,
+     "pm": 69.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 4265,
+     "pm": 78.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 6004,
+     "pm": 43.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 7324,
+     "pm": 57.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 8166,
+     "pm": 70.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 2047,
+     "pm": 66.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 2137,
+     "pm": 75.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 2163,
+     "pm": 80.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 3664,
+     "pm": 55.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 4085,
+     "pm": 68.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 4265,
+     "pm": 77.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 6004,
+     "pm": 42.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 7324,
+     "pm": 56.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 8166,
+     "pm": 69.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 3558,
+     "pm": 59.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 3953,
+     "pm": 72.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 4120,
+     "pm": 81.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 5871,
+     "pm": 45.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 7124,
+     "pm": 59.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 7916,
+     "pm": 72.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 9026,
+     "pm": 33.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 11736,
+     "pm": 45.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 14241,
+     "pm": 59.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 3564,
+     "pm": 56.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 3960,
+     "pm": 69.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 4120,
+     "pm": 78.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 5871,
+     "pm": 43.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 7124,
+     "pm": 57.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 7916,
+     "pm": 70.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 9026,
+     "pm": 32.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 11736,
+     "pm": 44.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 14241,
+     "pm": 58.3,
+     "gm": 60.0
+    }
+   ]
+  },
+  "D: R16 0, C26 1.5 nF + 330 uF polymer (ESR 25 mohm)": {
+   "label": "D: R16 0, C26 1.5 nF + 330 uF polymer (ESR 25 mohm)",
+   "nominal": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 1449,
+     "pm": 51.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 1449,
+     "pm": 50.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 2437,
+     "pm": 63.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 2441,
+     "pm": 61.8,
+     "gm": 60.0
+    }
+   ],
+   "worst_pm": {
+    "io": 0.134,
+    "load": "constant-power",
+    "Kx": 0.5,
+    "fex": 0.5,
+    "fc": 898,
+    "pm": 34.1,
+    "gm": 60.0
+   },
+   "worst_gm": {
+    "io": 0.134,
+    "load": "resistive",
+    "Kx": 0.5,
+    "fex": 0.5,
+    "fc": 898,
+    "pm": 35.2,
+    "gm": 60.0
+   },
+   "rows": [
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 898,
+     "pm": 35.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 903,
+     "pm": 39.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 904,
+     "pm": 42.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 1424,
+     "pm": 44.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 1449,
+     "pm": 51.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 1454,
+     "pm": 55.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 2391,
+     "pm": 51.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 2514,
+     "pm": 62.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 2549,
+     "pm": 69.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 898,
+     "pm": 34.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 904,
+     "pm": 38.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 904,
+     "pm": 40.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 1424,
+     "pm": 43.7,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 1449,
+     "pm": 50.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 1454,
+     "pm": 54.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 2391,
+     "pm": 50.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 2514,
+     "pm": 62.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.134,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 2549,
+     "pm": 68.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 1390,
+     "pm": 46.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 1410,
+     "pm": 53.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 1417,
+     "pm": 56.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 2326,
+     "pm": 52.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 2437,
+     "pm": 63.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 2475,
+     "pm": 69.6,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 3953,
+     "pm": 53.1,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 4461,
+     "pm": 69.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "resistive",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 4690,
+     "pm": 80.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 0.5,
+     "fc": 1390,
+     "pm": 43.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 1,
+     "fc": 1412,
+     "pm": 50.3,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 0.5,
+     "fex": 2,
+     "fc": 1417,
+     "pm": 53.9,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 0.5,
+     "fc": 2330,
+     "pm": 50.4,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 1,
+     "fc": 2441,
+     "pm": 61.8,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 1,
+     "fex": 2,
+     "fc": 2475,
+     "pm": 68.0,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 0.5,
+     "fc": 3953,
+     "pm": 52.2,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 1,
+     "fc": 4469,
+     "pm": 68.5,
+     "gm": 60.0
+    },
+    {
+     "io": 0.5,
+     "load": "constant-power",
+     "Kx": 2,
+     "fex": 2,
+     "fc": 4690,
+     "pm": 79.4,
+     "gm": 60.0
+    }
+   ]
+  }
+ },
+ "pass": true
+}

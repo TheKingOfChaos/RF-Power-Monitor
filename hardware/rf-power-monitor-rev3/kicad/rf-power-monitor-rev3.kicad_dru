@@ -1,0 +1,79 @@
+# adom-aiflow rules: jlcpcb 4L (from adom/pcb-design-rules)
+(version 1)
+
+# JLCPCB 4-layer design rules (standard process)
+# 
+# Min trace width: 0.09 mm (3.5 mil) - 1 oz copper outer layer, 3 mil acceptable in BGA fan-outs
+# Min spacing: 0.09 mm (3.5 mil) - 1 oz copper, different nets
+# Min drill: 0.15 mm (5.91 mil)
+# Min via: 0.15 mm hole / 0.25 mm pad
+# Annular ring: via 0.15 mm
+# Copper to board edge: 0.2 mm
+# Hole to hole: 0.2 mm
+# Board thickness options: 0.4 mm, 0.6 mm, 0.8 mm, 1.0 mm, 1.2 mm, 1.6 mm, 2.0 mm
+# Copper weight options: 1 oz, 2 oz
+# Surface finishes: HASL leaded, HASL lead-free, ENIG
+# Max board size: 663 x 593 mm
+# 
+# Same source page as 2 layer, multilayer column. Inner layer copper 0.5/1/2 oz, 0.5 oz default. Inner layer via hole to copper clearance 0.2 mm, inner PTH pad hole to copper clearance 0.3 mm. 2 oz outer: min trace/spacing 0.15/0.15 mm (6/6 mil). Min plated slot width 0.35 mm multilayer. Controlled impedance available. Blind/buried vias not supported, through holes only.
+# 
+# Sources:
+# - https://jlcpcb.com/capabilities/pcb-capabilities (read 2026-09-03)
+
+(rule "min-track-width"
+  (constraint track_width (min 0.09mm))
+  (layer "*.Cu")
+  (condition "A.type == 'track'"))
+
+(rule "min-clearance"
+  (constraint clearance (min 0.09mm))
+  )
+
+(rule "min-hole"
+  (constraint hole (min 0.15mm))
+  (condition "A.type == 'pad' || A.type == 'via'"))
+
+(rule "min-via-diameter"
+  (constraint via_diameter (min 0.25mm))
+  (condition "A.type == 'via'"))
+
+(rule "min-edge-clearance"
+  (constraint edge_clearance (min 0.2mm))
+  (condition "A.type == 'track'"))
+
+(rule "min-silk-thickness"
+  (constraint text_thickness (min 0.15mm))
+  (layer "*.SilkS")
+  (condition "A.type == 'text' || A.type == 'graphic'"))
+
+# Reinforced isolation between 230VAC and the SELV side (IEC 62368-1, 250 Vrms, PD2), as rev1:
+# >= 6.5 mm clearance and >= 6.4 mm creepage from any mains copper to anything else.
+(rule "Mains to SELV clearance"
+	(condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
+	(constraint clearance (min 6.5mm)))
+(rule "Mains to SELV creepage"
+	(condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
+	(constraint creepage (min 6.4mm)))
+(rule "Mains internal"
+	(condition "A.NetClass == 'Mains' && B.NetClass == 'Mains'")
+	(constraint clearance (min 0.7mm)))
+# PoE / MDI side (RJ45 contacts, transformer line side, VC nets, Bob Smith network, chassis) to the
+# logic side: 1500 Vrms hipot (IEEE 802.3, HR601680), 2 mm. Written with hasNetclass(): AI Flow's router reads
+# `A.NetClass == 'X'` as "X keeps this from every net" (also from its own class), which blocks the dense PD primary;
+# KiCad's DRC enforces this form exactly the same (adom/adom-aiflow issue: class-to-class clearance).
+(rule "PoE to logic clearance"
+	(condition "A.hasNetclass('PoE') && !B.hasNetclass('PoE') && !B.hasNetclass('Mains') && B.NetName != ''")
+	(constraint clearance (min 2.0mm)))
+
+# Y-capacitor mid-nodes (two 1 nF 2 kV 1206 in series per path across the PoE barrier): each node sits
+# between a PoE pad and a logic pad of the same capacitor pair, 1.8 mm apart inside a 1206; the pair as a
+# whole spans the 2 mm barrier twice. Evaluated after the PoE rule, so it wins for these nets.
+(rule "Y-cap mid-node"
+	(condition "A.NetName == '/YC1' || A.NetName == '/YC2'")
+	(constraint clearance (min 0.5mm)))
+
+# CHASSIS (the RJ45 shield, C9/C10) to the cable side and the PD primary: IEEE 802.3 1500 Vrms isolation from the
+# MDI to chassis; C9 and C10 (1 nF 2 kV) are the only parts across it.
+(rule "Chassis to cable side"
+	(condition "A.NetName == 'CHASSIS' && (B.NetName == '/MDI_*' || B.NetName == '/BS*' || B.NetName == '/POE_*')")
+	(constraint clearance (min 2.0mm)))

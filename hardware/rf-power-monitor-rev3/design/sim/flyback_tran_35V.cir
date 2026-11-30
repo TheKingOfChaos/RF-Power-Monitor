@@ -1,0 +1,73 @@
+* flyback 35.5 V
+VIN vin_s 0 35.5
+RVIN vin_s vpos 0.2
+CIN vpos 0 8u
+COSS swo isns_n 100p
+CWP vpos swo 20p
+* switch and controller
+S1 swo isns_n qd 0 SWM
+* gate drive edge ~10 ns via RQ/CQ
+.model SWM SW(Ron=1.2 Roff=1Meg Vt=0.5 Vh=0.02)
+VSENSE isns_n 0 0
+VCLK clk 0 PULSE(0 1 0 5n 5n 40n 5.128205128205128e-06)
+VRAMP ramp 0 PULSE(0 1 0 5.123076923076923e-06 1n 1n 5.128205128205128e-06)
+VBLANK blank 0 PULSE(0 1 0 5n 5n 200n 5.128205128205128e-06)
+BQ q 0 V = max(u(V(clk)-0.5), u(V(qd)-0.5)*max(u(V(ipk)-I(VSENSE)), u(V(blank)-0.5))*u(0.75-V(ramp)))
+RQ q qd 10
+CQ qd 0 30p
+BIPK ipk 0 V = min(max(0.866*(V(erout)-1.0), 0), 2.4)
+* transformer
+LP1 vpos swo 7.74e-05
+LS1 0 vsec 5.746571731915747e-06
+KT LP1 LS1 0.99482
+* primary clamp: D105 then SMAJ30A (cathode at VPOS)
+DCL swo clamp DM7
+DTVS vpos clamp DZ30
+.model DM7 D(Is=1e-9 N=1.8 Rs=0.05 Cjo=10p tt=1u)
+.model DZ30 D(Is=1e-12 Rs=0.3 BV=34 IBV=1m Cjo=200p)
+* secondary
+DOUT vsec vsys DSS34
+.model DSS34 D(Is=5e-6 N=1.1 Rs=0.03 Cjo=200p)
+CSN vsec snub 1n
+RSN snub vsys 10
+COUT vsys 0 0.00014020000000000002
+RESR vsys 0 1e6
+* load: 0.134 A, 0.5 A from 3 ms to 5.5 ms
+RL vsys 0 37.31343283582089
+SLOAD vsys lstep lsw 0 SWL
+RSTEP lstep 0 13.66120218579235
+VLSW lsw 0 PWL(0 0 6m 0 6.001m 1 8.5m 1 8.501m 0)
+.model SWL SW(Ron=0.001 Roff=1e9 Vt=0.5)
+* feedback across the isolation
+R109 vsys fbinj 10
+R110 fbinj optoa 1k
+DLED optoa optok_x DLEDM
+.model DLEDM D(Is=1e-18 N=1.6 Rs=5)
+R111 fbinj fbref 100k
+R112 fbref 0 33k
+R113 fbref fbcomp 10k
+C110 fbcomp optok 10n
+BTLV optok 0 I = u(V(optok)-1.3)*min(max(20*(V(fbref)-1.24), 0), 0.015)
+* opto transistor (CTR 1) into EROUT, pull-up 4.7k to VDD, lumped pole 2.9 nF
+BOPTO erout 0 I = 1.0 * max(I(VLED), 0)
+VLED optok_x optok 0
+R114 vdd erout 4.7k
+VDD vdd 0 5.2
+CER erout 0 2.9n
+.options method=gear reltol=1e-3 abstol=1e-9 vntol=1e-5
+.tran 20n 11m 0 20n
+.meas tran vswo_max MAX v(swo) from=1m to=11m
+.meas tran vout_lo_min MIN v(vsys) from=5m to=6m
+.meas tran vout_lo_max MAX v(vsys) from=5m to=6m
+.meas tran vout_lo_avg AVG v(vsys) from=5m to=6m
+.meas tran vout_1ms AVG v(vsys) from=0.9m to=1m
+.meas tran vout_start_max MAX v(vsys) from=0 to=6m
+.meas tran vout_step_min MIN v(vsys) from=6m to=8.5m
+.meas tran vout_hi_avg AVG v(vsys) from=8m to=8.5m
+.meas tran vout_back_max MAX v(vsys) from=8.5m to=11m
+.meas tran vout_hi_pp PP v(vsys) from=8.2m to=8.5m
+.meas tran vout_lo_pp PP v(vsys) from=5.5m to=6m
+.meas tran verout_hi AVG v(erout) from=8m to=8.5m
+.meas tran ipk_max MAX i(LP1) from=1m to=11m
+.meas tran vsec_min MIN v(vsec) from=1m to=11m
+.end

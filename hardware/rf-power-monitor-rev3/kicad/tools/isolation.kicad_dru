@@ -1,0 +1,24 @@
+# Reinforced isolation between 230VAC and the SELV side (IEC 62368-1, 250 Vrms, PD2), as rev1:
+# >= 6.5 mm clearance and >= 6.4 mm creepage from any mains copper to anything else.
+(rule "Mains to SELV clearance"
+	(condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
+	(constraint clearance (min 6.5mm)))
+(rule "Mains to SELV creepage"
+	(condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
+	(constraint creepage (min 6.4mm)))
+(rule "Mains internal"
+	(condition "A.NetClass == 'Mains' && B.NetClass == 'Mains'")
+	(constraint clearance (min 0.7mm)))
+# PoE / MDI side (RJ45 contacts, transformer line side, VC nets, Bob Smith network, chassis) to the
+# logic side: 1500 Vrms hipot (IEEE 802.3, HR601680), 2 mm. Written with hasNetclass(): AI Flow's router reads
+# `A.NetClass == 'X'` as "X keeps this from every net" (also from its own class), which blocks the dense PD primary;
+# KiCad's DRC enforces this form exactly the same (adom/adom-aiflow issue: class-to-class clearance).
+(rule "PoE to logic clearance"
+	(condition "A.hasNetclass('PoE') && !B.hasNetclass('PoE') && !B.hasNetclass('Mains') && B.NetName != ''")
+	(constraint clearance (min 2.0mm)))
+
+# CHASSIS (the RJ45 shield, C9/C10) to the cable side and the PD primary: IEEE 802.3 1500 Vrms isolation from the
+# MDI to chassis; C9 and C10 (1 nF 2 kV) are the only parts across it.
+(rule "Chassis to cable side"
+	(condition "A.NetName == 'CHASSIS' && (B.NetName == '/MDI_*' || B.NetName == '/BS*' || B.NetName == '/POE_*')")
+	(constraint clearance (min 2.0mm)))

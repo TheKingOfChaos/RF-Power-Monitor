@@ -1,0 +1,102 @@
+{
+ "model": "own behavioural cycle-by-cycle model (ngspice), assumptions in flyback_tran.py",
+ "results": {
+  "57.0": {
+   "vswo_max": 91.88614,
+   "vout_lo_min": 4.989106,
+   "vout_lo_max": 5.002438,
+   "vout_lo_avg": 4.996687,
+   "vout_1ms": 4.390435,
+   "vout_start_max": 5.002438,
+   "vout_step_min": 4.918518,
+   "vout_hi_avg": 4.995469,
+   "vout_back_max": 5.071408,
+   "vout_hi_pp": 0.01334875,
+   "vout_lo_pp": 0.007479339,
+   "verout_hi": 1.698811,
+   "ipk_max": 0.6131199,
+   "vsec_min": -20.95539,
+   "Stack": 0.0
+  },
+  "35.5": {
+   "vswo_max": 70.42027,
+   "vout_lo_min": 4.98961,
+   "vout_lo_max": 5.002437,
+   "vout_lo_avg": 4.996909,
+   "vout_1ms": 4.392622,
+   "vout_start_max": 5.002437,
+   "vout_step_min": 4.917893,
+   "vout_hi_avg": 4.995655,
+   "vout_back_max": 5.071015,
+   "vout_hi_pp": 0.0137242,
+   "vout_lo_pp": 0.007447729,
+   "verout_hi": 1.699175,
+   "ipk_max": 0.627446,
+   "vsec_min": -13.62572,
+   "Stack": 0.0
+  }
+ },
+ "checks": [
+  {
+   "name": "SWO drain peak at 57 V",
+   "value": 91.9,
+   "limit": "<= 102 V (85 % of 120 V)",
+   "pass": true
+  },
+  {
+   "name": "VSYS regulation at 0.134 A (57 V / 35.5 V)",
+   "value": [
+    4.989,
+    5.002
+   ],
+   "limit": "4.85..5.15 V",
+   "pass": true
+  },
+  {
+   "name": "Load step 0.134 -> 0.5 A dip",
+   "value": 4.918,
+   "limit": ">= 4.75 V",
+   "pass": true
+  },
+  {
+   "name": "Load release 0.5 -> 0.134 A overshoot",
+   "value": 5.071,
+   "limit": "<= 5.40 V (TLV62569 VIN 5.5 V)",
+   "pass": true
+  },
+  {
+   "name": "Start-up overshoot",
+   "value": 5.002,
+   "limit": "<= 5.40 V",
+   "pass": true
+  },
+  {
+   "name": "Ripple at 0.5 A",
+   "value": 0.014,
+   "limit": "<= 0.1 V p-p",
+   "pass": true
+  },
+  {
+   "name": "EROUT in its 1-4 V range at 0.5 A",
+   "value": [
+    1.7,
+    1.7
+   ],
+   "limit": "1..4 V",
+   "pass": true
+  },
+  {
+   "name": "Peak switch current",
+   "value": 0.627,
+   "limit": "< 2.1 A (ISWOPEAK min)",
+   "pass": true
+  },
+  {
+   "name": "SS34 reverse voltage",
+   "value": 21.0,
+   "limit": "<= 32 V (0.8 x 40 V)",
+   "pass": true
+  }
+ ],
+ "pass": true
+}

@@ -1,0 +1,258 @@
+[
+ {
+  "id": "vbus",
+  "what": "USB 5 V arriving",
+  "net": "VBUS",
+  "why": "USB power path",
+  "kind": "dc",
+  "expect": "4.75 to 5.25 V with USB"
+ },
+ {
+  "id": "vsys",
+  "what": "VSYS from PoE or USB",
+  "net": "VSYS",
+  "why": "on-board Si3404 flyback output / USB OR-ing diode",
+  "kind": "dc",
+  "expect": "4.89-5.12 V on PoE (calcs), ~4.3-4.6 V USB only"
+ },
+ {
+  "id": "v3v3",
+  "what": "3V3 rail and ripple",
+  "net": "+3V3",
+  "why": "buck regulation (calcs 3.21-3.45 V)",
+  "kind": "ripple",
+  "expect": "3.33 V, under 30 mV p-p"
+ },
+ {
+  "id": "sw",
+  "what": "buck switch node",
+  "net": "BUCK_SW",
+  "why": "1.5 MHz, ringing",
+  "kind": "waveform",
+  "expect": "0 to VSYS square, 1.5 MHz (PFM at light load)"
+ },
+ {
+  "id": "fb",
+  "what": "buck feedback",
+  "net": "BUCK_FB",
+  "why": "0.6 V reference",
+  "kind": "dc",
+  "expect": "0.588-0.612 V"
+ },
+ {
+  "id": "v1v1",
+  "what": "RP2040 core 1.1 V",
+  "net": "+1V1",
+  "why": "internal regulator up",
+  "kind": "dc",
+  "expect": "1.1 V"
+ },
+ {
+  "id": "v3v3a",
+  "what": "W5500 analog supply",
+  "net": "3V3A",
+  "why": "ferrite drop, noise",
+  "kind": "ripple",
+  "expect": "3.3 V, under 30 mV p-p"
+ },
+ {
+  "id": "xin",
+  "what": "RP2040 12 MHz crystal",
+  "net": "XIN",
+  "why": "oscillator starts",
+  "kind": "waveform",
+  "expect": "12 MHz sine"
+ },
+ {
+  "id": "wxi",
+  "what": "W5500 25 MHz crystal",
+  "net": "W_XI",
+  "why": "oscillator starts",
+  "kind": "waveform",
+  "expect": "25 MHz"
+ },
+ {
+  "id": "wrst",
+  "what": "W5500 reset released",
+  "net": "W_RST",
+  "why": "GP20 drives it high after boot",
+  "kind": "dc",
+  "expect": "3.3 V when running"
+ },
+ {
+  "id": "spisck",
+  "what": "W5500 SPI clock",
+  "net": "SPI_SCK",
+  "why": "firmware talks to the W5500",
+  "kind": "waveform",
+  "expect": "bursts, 0-3.3 V"
+ },
+ {
+  "id": "sense",
+  "what": "optocoupler output",
+  "net": "SENSE",
+  "why": "low with mains, high 30-50 ms after loss",
+  "kind": "dc",
+  "expect": "< 0.8 V mains on, 3.3 V off"
+ },
+ {
+  "id": "mainsok",
+  "what": "MAINS_OK to GP27",
+  "net": "MAINS_OK",
+  "why": "HIGH = mains present",
+  "kind": "dc",
+  "expect": "3.3 V mains on, 0 V off"
+ },
+ {
+  "id": "sda",
+  "what": "I2C SDA to TMP1075",
+  "net": "I2C_SDA",
+  "why": "sensor answers at 0x48",
+  "kind": "waveform",
+  "expect": "0-3.3 V, 2 s period reads"
+ },
+ {
+  "id": "scl",
+  "what": "I2C SCL to TMP1075 (with TP14 SDA: the whole bus)",
+  "net": "I2C_SCL",
+  "kind": "waveform",
+  "expect": "0-3.3 V clock bursts, 100-400 kHz, every 2 s read"
+ },
+ {
+  "id": "spimosi",
+  "what": "W5500 SPI MOSI (RP2040 GP19 to W5500)",
+  "net": "SPI_MOSI",
+  "kind": "waveform",
+  "expect": "bursts with SCK, 0-3.3 V"
+ },
+ {
+  "id": "spimiso",
+  "what": "W5500 SPI MISO (W5500 to RP2040 GP16)",
+  "net": "SPI_MISO",
+  "kind": "waveform",
+  "expect": "bursts with SCK, 0-3.3 V (high-Z when CS is high)"
+ },
+ {
+  "id": "spics",
+  "what": "W5500 SPI chip select",
+  "net": "SPI_CS",
+  "kind": "waveform",
+  "expect": "low during each transfer, 3.3 V idle"
+ },
+ {
+  "id": "ledg",
+  "what": "mains ON LED",
+  "net": "LED_G",
+  "why": "hardware indication",
+  "kind": "camera",
+  "expect": "green with mains"
+ },
+ {
+  "id": "ledr",
+  "what": "mains OFF LED",
+  "net": "LED_R",
+  "why": "hardware indication",
+  "kind": "camera",
+  "expect": "red without mains"
+ },
+ {
+  "id": "ledstat",
+  "what": "status LED GP25",
+  "net": "LED_STATUS_A",
+  "why": "firmware alive",
+  "kind": "camera",
+  "expect": "blue per firmware"
+ },
+ {
+  "id": "ledlink",
+  "what": "RJ45 link LED",
+  "net": "LED_LINK_A",
+  "why": "PHY link up",
+  "kind": "camera",
+  "expect": "on with a link"
+ },
+ {
+  "id": "poe_class",
+  "what": "PoE detection and class at the switch",
+  "net": "POE_VPOS",
+  "why": "RDET 24.2k, RCLASS 133 ohm (Class 1, ~10.8 mA)",
+  "kind": "bench",
+  "expect": "EX2200-C 'show poe interface ge-0/0/9': powered, class 1, about 1.2-1.4 W"
+ },
+ {
+  "id": "poe_vpos",
+  "what": "Rectified PoE input",
+  "net": "POE_VPOS",
+  "ref": "POE_VNEG",
+  "why": "bridges + TVS; Si3404 UVLO 34-40 V on / 30-34 V off",
+  "kind": "dc",
+  "expect": "port voltage minus ~1.5 V (about 46-55 V on the EX2200-C)",
+  "note": "PRIMARY SIDE: referenced to POE_VSS, which is at PoE potential. Use a differential probe or a battery-powered meter, never the scope's earth clip"
+ },
+ {
+  "id": "poe_vdd",
+  "what": "Si3404 internal 5 V regulator",
+  "net": "POE_VDD",
+  "ref": "POE_VSS",
+  "why": "feeds the EROUT pull-up; VT15 unused",
+  "kind": "dc",
+  "expect": "4.9-5.5 V (ds table 4.3)",
+  "note": "PRIMARY SIDE: referenced to POE_VSS, which is at PoE potential. Use a differential probe or a battery-powered meter, never the scope's earth clip"
+ },
+ {
+  "id": "poe_swo",
+  "what": "Switch node: frequency, drain peak, DCM ringing (probe on T101 pin 4's pad: no separate test pad on the switch node, TP23 not fitted)",
+  "net": "POE_SWO",
+  "ref": "POE_VSS",
+  "why": "RFREQ 100k, SMAJ30A clamp, calcs drain peak 95 V",
+  "kind": "scope",
+  "expect": "168-222 kHz (pulse skipping at light load is normal), peak below 102 V at 57 V in, DCM ringing after each pulse",
+  "note": "PRIMARY SIDE: referenced to POE_VSS, which is at PoE potential. Use a differential probe or a battery-powered meter, never the scope's earth clip; short ground spring",
+  "probe": "T101.4"
+ },
+ {
+  "id": "poe_erout",
+  "what": "Control voltage",
+  "net": "POE_EROUT",
+  "ref": "POE_VSS",
+  "why": "EROUT 1-4 V proportional to peak current",
+  "kind": "dc",
+  "expect": "between 1 and 4 V, steady; near 4 V for more than 1 ms means overload/short",
+  "note": "PRIMARY SIDE: referenced to POE_VSS, which is at PoE potential. Use a differential probe or a battery-powered meter, never the scope's earth clip"
+ },
+ {
+  "id": "poe_loop",
+  "what": "Loop gain (Bode) at the R109 injection point (inject across R109, FB_INJ against VSYS)",
+  "net": "FB_INJ",
+  "ref": "VSYS",
+  "why": "sim/flyback_loop_cal: PM 69 deg at 0.13 A, 57 deg at 0.5 A",
+  "kind": "bode",
+  "expect": "phase margin >= 45 deg, crossover 3-12 kHz, at 0.13 A and 0.5 A load; tune R113/C110 (type II) or fit R115/C111 on EROUT if it falls short"
+ },
+ {
+  "id": "poe_step",
+  "what": "Load step 0.1 <-> 0.5 A on VSYS",
+  "net": "VSYS",
+  "why": "transient check of the same loop",
+  "kind": "scope",
+  "expect": "dip/overshoot under ~150 mV, settles without ringing"
+ },
+ {
+  "id": "poe_vsec",
+  "what": "Secondary rectifier voltage (probe on D106's anode pad, GND on TP27 beside it: no separate test pad on the switch node, TP26 not fitted)",
+  "net": "VSEC",
+  "ref": "GND",
+  "why": "SS34 reverse voltage, calcs 20.6 V",
+  "kind": "scope",
+  "expect": "reverse peak below 24 V at 57 V in",
+  "probe": "D106.2"
+ },
+ {
+  "id": "poe_isns",
+  "what": "PD input current on RSENSE (R107, 1 ohm, VSS to ISNS)",
+  "net": "POE_ISNS",
+  "ref": "POE_VSS",
+  "kind": "dc",
+  "expect": "-0.03 to -0.11 V (input current x 1 ohm, below VSS: 0.03 A idle to 0.107 A at full load from 30 V, calcs); overcurrent trips at -0.255 to -0.305 V (ds table 4.3)"
+ }
+]

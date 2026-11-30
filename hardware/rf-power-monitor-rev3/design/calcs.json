@@ -1,0 +1,515 @@
+{
+ "items": [
+  {
+   "name": "I W5500 100M transmitting",
+   "value": 0.132,
+   "unit": "A",
+   "note": "W5500 ds 5.4 power dissipation",
+   "source": "W5500 ds v1.1.0",
+   "kind": "typ"
+  },
+  {
+   "name": "I RP2040 + flash, 125 MHz both cores",
+   "value": 0.03,
+   "unit": "A",
+   "note": "RP2040 ds ~25 mA typ + flash active",
+   "source": "RP2040 datasheet",
+   "kind": "typ"
+  },
+  {
+   "name": "I LEDs, TMP1075, pull-ups",
+   "value": 0.015,
+   "unit": "A",
+   "note": "3 LEDs ~3-4 mA each + small loads",
+   "kind": "typ"
+  },
+  {
+   "name": "I 3V3 design load",
+   "value": 0.3,
+   "unit": "A",
+   "note": "about 1.7x the typical sum, margin for firmware/LED changes"
+  },
+  {
+   "name": "VFB TLV62569",
+   "value": 0.6,
+   "unit": "V",
+   "source": "TLV62569 ds 6.5",
+   "kind": "typ"
+  },
+  {
+   "name": "VFB min",
+   "value": 0.588,
+   "unit": "V",
+   "source": "TLV62569 ds 6.5",
+   "kind": "min",
+   "worstCase": true
+  },
+  {
+   "name": "VFB max",
+   "value": 0.612,
+   "unit": "V",
+   "source": "TLV62569 ds 6.5",
+   "kind": "max",
+   "worstCase": true
+  },
+  {
+   "name": "VOUT nominal",
+   "value": 3.3273,
+   "unit": "V",
+   "note": "0.6 V x (1 + R5/R6), R5 100k, R6 22k (ds eq. 2; R2 <= 200k)"
+  },
+  {
+   "name": "VSYS min (USB)",
+   "value": 4.3,
+   "unit": "V",
+   "note": "USB 4.75 V min minus B5819W ~0.45 V at 0.2 A",
+   "kind": "min",
+   "worstCase": true,
+   "source": "B5819W ds Vf 0.45 V @ 0.2 A"
+  },
+  {
+   "name": "VSYS max (PoE)",
+   "value": 5.13,
+   "unit": "V",
+   "note": "flyback TLV431A max with 1 % divider (rev3 PoE block)",
+   "kind": "max",
+   "worstCase": true
+  },
+  {
+   "name": "Inductor ripple worst (L -30 %, VIN 5.25)",
+   "value": 0.506,
+   "unit": "A",
+   "note": "dI = VOUT (1-D) / (L f)"
+  },
+  {
+   "name": "Buck loss at typical load",
+   "value": 0.08,
+   "unit": "W",
+   "note": "~88 % at 0.18 A (ds fig. efficiency at 5 V in)"
+  },
+  {
+   "name": "LDO alternative loss",
+   "value": 0.319,
+   "unit": "W",
+   "note": "why a buck: 4x less heat next to the TMP1075"
+  },
+  {
+   "name": "VSYS load typical (5 V)",
+   "value": 0.134,
+   "unit": "A",
+   "note": "3V3 load through the buck",
+   "kind": "typ"
+  },
+  {
+   "name": "Flyback design output current",
+   "value": 0.5,
+   "unit": "A",
+   "note": "self-set: 3.7x typical; 3V3 design load 0.3 A through the buck is 0.23 A",
+   "selfSet": true
+  },
+  {
+   "name": "RDET",
+   "value": 24200.0,
+   "unit": "ohm",
+   "note": "22k + 2.2k in series (JLCPCB Basic C25768 + C25879) for UG485 table 4 24.3k (silicon bridge); 802.3af signature 23.75-26.25 k (Si3404 table 4.3)",
+   "source": "UG485 table 4"
+  },
+  {
+   "name": "CDET",
+   "value": 1e-07,
+   "unit": "F",
+   "note": "100 nF 100 V X7R 0805 (Basic C28233) in series with 4.7 ohm 0603 (Basic C23164; UG485 C20 + R7 3 ohm, checklist 2a); 802.3af 0.05-0.12 uF"
+  },
+  {
+   "name": "RCLASS (Class 1)",
+   "value": 133,
+   "unit": "ohm",
+   "note": "100 + 33 ohm 1 % (Basic C25076 + C25105) for 140 ohm: Iclass ~1.37 V/133 + 0.5 mA = 10.8 mA, Class 1 window 9-12 mA (scaled from UG485 Class 3: 48.7 ohm -> 28.3-28.7 mA measured)",
+   "source": "Si3404 ds 4.3, UG485 tables 30-33"
+  },
+  {
+   "name": "RFREQ",
+   "value": 100000.0,
+   "unit": "ohm",
+   "note": "Basic C25741 (UG485 uses 88.7k = 220 kHz): ~195 kHz from UG485 fig. 55, the PA1260NLT rating is 200 kHz"
+  },
+  {
+   "name": "Converter VIN min",
+   "value": 30.0,
+   "unit": "V",
+   "note": "Si3404 UVLO falling 30 V min (table 4.3): worst duty and peak current",
+   "kind": "min",
+   "worstCase": true,
+   "source": "Si3404 ds 4.3"
+  },
+  {
+   "name": "Converter VIN nominal",
+   "value": 46.5,
+   "unit": "V",
+   "note": "48 V port minus two bridge diodes",
+   "kind": "typ"
+  },
+  {
+   "name": "Converter VIN max",
+   "value": 57.0,
+   "unit": "V",
+   "note": "802.3af 57 V max (bridge drop ignored: worst case)",
+   "kind": "max",
+   "worstCase": true
+  },
+  {
+   "name": "PA1260NLT Lp",
+   "value": 7.74e-05,
+   "unit": "H",
+   "note": "77.4 uH +-10 %, leakage 0.8 uH max, Np:Ns 3.67, Np:Naux 2.5, 1500 Vrms, rated 5 V 13.5 W at 33-57 V 200 kHz",
+   "source": "Pulse PA1260NL ds",
+   "kind": "typ"
+  },
+  {
+   "name": "Flyback VOUT nominal",
+   "value": 4.998,
+   "unit": "V",
+   "note": "TLV431 1.24 V x (1 + 36.5k/12.1k), UG485 5 V values"
+  },
+  {
+   "name": "Reflected voltage VOR",
+   "value": 20.27,
+   "unit": "V",
+   "note": "Np/Ns x (VOUT max + Vf SS34 0.4 V)"
+  },
+  {
+   "name": "Primary peak current, full load, VIN 30 V, Lp -10 %, fsw min",
+   "value": 0.74,
+   "unit": "A",
+   "note": "DCM: Ipk = sqrt(2 Pin / (Lp f)), Pin = 2.5 W / 0.78"
+  },
+  {
+   "name": "Secondary peak current",
+   "value": 2.72,
+   "unit": "A",
+   "note": "Ipk x Np/Ns; SS34 3 A"
+  },
+  {
+   "name": "RCD clamp (UG485 82k) voltage, worst case",
+   "value": 70.2,
+   "unit": "V",
+   "note": "Vc^2/R = 0.5 Llk Ipk^2 f Vc/(Vc-VOR): 57 V + this exceeds 102 V, so a TVS clamp is used instead (SMAJ30A Preferred C19077547 + M7 Basic C95872, standard recovery like UG485's S1B)"
+  },
+  {
+   "name": "Clamp voltage (SMAJ30A, ~1 A)",
+   "value": 37.0,
+   "unit": "V",
+   "note": "SMAJ30A VBR 33.3-36.8 V, Vc 48.4 V at 8.3 A; at the ~0.6 A leakage current about 37 V",
+   "kind": "max",
+   "worstCase": true,
+   "source": "SMAJ series ds"
+  },
+  {
+   "name": "Clamp dissipation, full load",
+   "value": 0.108,
+   "unit": "W",
+   "note": "0.5 Llk Ipk^2 f Vcl/(Vcl-VOR)"
+  },
+  {
+   "name": "RSENSE",
+   "value": 1.0,
+   "unit": "ohm",
+   "note": "1 %, VSS to ISNS: trip 270 mA nominal (UG485 uses 0.62 ohm = 435 mA for Class 3); VISNS_OVC 255-305 mV (table 4.3)"
+  },
+  {
+   "name": "Converter input current, full load, 30 V",
+   "value": 0.107,
+   "unit": "A",
+   "note": "Pin / VIN min"
+  },
+  {
+   "name": "PD input power, typical",
+   "value": 1.265,
+   "unit": "W",
+   "note": "~62 % at 0.13 A out: Si3404 runs its own 11 V/5 V regulators from VPOS (VT15 unused)",
+   "kind": "typ"
+  },
+  {
+   "name": "Si3404 dissipation, full load (estimate)",
+   "value": 0.417,
+   "unit": "W",
+   "note": "switch Irms^2 x 1.2 ohm + hotswap x 2.9 ohm + Coss ~100 pF + 5 mA x 57 V"
+  },
+  {
+   "name": "CIN (converter input)",
+   "value": 2e-05,
+   "unit": "F",
+   "note": "2 x 10 uF 100 V X7R 1210 (C5156756; ~8 uF at 48 V >= 802.3af 5 uF) serve bulk and hot loop, + 100 nF 100 V 0805 (Basic C28233) at SWO/VSS; ferrite beads 600 ohm @ 100 MHz 0603 in VPOS and VNEG (Basic C1002; UG485 L1/L3 700 ohm). UG485 used 12 uF electrolytic + 2 x 1 uF + 10 nF"
+  },
+  {
+   "name": "Output ripple estimate",
+   "value": 0.04,
+   "unit": "V",
+   "note": "2 x 100 uF 6.3 V 1206 (Basic C15008, x0.5 bias) + 22 uF 25 V 1206 (Basic C12891); no electrolytic (UG485 560 uF); secondary snubber 1 nF 0603 + 10 ohm 0805 (Basic C1588, C17415; UG485 1.5 nF + 8.2 ohm, 0805 for the ~0.08 W)"
+  },
+  {
+   "name": "Opto collector current needed",
+   "value": 0.89,
+   "unit": "mA",
+   "note": "pull-up 4.7k from VDD 5.2 V to EROUT at 1 V (bottom of VEROUT)"
+  },
+  {
+   "name": "Feedback wiring",
+   "value": "VDD-4.7k-EROUT; opto C-E EROUT to VSS; FBL to VSS; FBH to VPOS",
+   "unit": "",
+   "note": "UG485 fig. 22 (resolves the AN1130 assumption)",
+   "source": "UG485 fig. 22"
+  },
+  {
+   "name": "Compensation",
+   "value": "R16 10k + C26 10 nF (Basic C25744, C15195) TLV431 cathode to REF; EROUT cap footprint not fitted",
+   "unit": "",
+   "note": "type II (UG485: type I 1.5 nF with a 560 uF electrolytic). Chosen with sim/flyback_loop_cal.py, calibrated on UG485 table 13 (3.2 kHz / 55.9 deg): PM 69 deg at 0.13 A, 57 deg at 0.5 A (constant-power load), worst 32 deg with the opto/internal gain x2 and pole x0.5; 100k + 1 nF gave only 43 deg at full load",
+   "source": "sim/flyback_loop_cal.json"
+  },
+  {
+   "name": "PoE primary to logic isolation",
+   "value": 1500,
+   "unit": "Vrms",
+   "note": "802.3 clause 33.4.1 (or 2250 V DC); PA1260NLT 1500 Vrms; PC817 5 kVrms; Y-caps at UG485 C1 (VPOS-VSYS) and C28 (VSS-GND), each 2 x 1 nF 2 kV 1206 in series (Basic C9196): 0.5 nF, 4 kV DC"
+  },
+  {
+   "name": "Netlist check against the kit",
+   "value": "EROUT = U1.3 + R10 (VDD) + opto C + R13/C27 (NF); FBL and opto E on VSS; LED fed VOUT-R9-R11; TLV431 K = opto K = C26; R16 in series with C26 to REF",
+   "unit": "",
+   "note": "parsed from Skyworks Si3404-ISO-FB-EVB 2.0.1 PADS file (SI3404FB5V3KIT.zip, layout .asc): matches the rev3 wiring",
+   "source": "SI3404FB5V3KIT design files"
+  },
+  {
+   "name": "Loop injection point",
+   "value": "R9 10 ohm 0402 (Basic C25077) between VOUT and the R11/R12 node, test points either side",
+   "unit": "",
+   "note": "as kit R9/TP12/TP13: lets the first board's loop be measured with a Bode injector"
+  },
+  {
+   "name": "EROUT RC footprint",
+   "value": "R13 + C27 0402, not fitted",
+   "unit": "",
+   "note": "as kit R13/C27: room to tune the loop on the bench"
+  },
+  {
+   "name": "JLCPCB Extended types added by the PoE stage",
+   "value": 5,
+   "unit": "",
+   "note": "Si3404-A-GMR C461934, PA1260NLT C6730248 (0 stock 2026-11-28: consign from Mouser), PC817 C50380040, TLV431AIDBZR C56765, 10 uF 100 V 1210 C5156756; SMAJ58A/SMAJ30A are Preferred; everything else Basic. About $3 each per order",
+   "kind": "typ"
+  },
+  {
+   "name": "PoE stage parts per board (estimate)",
+   "value": 4.2,
+   "unit": "EUR",
+   "note": "transformer at JLCPCB price; about 5.5 EUR with the Mouser transformer; plus ~13 EUR Extended fees per order",
+   "kind": "typ"
+  },
+  {
+   "name": "W5500 crystal caps",
+   "value": 18.0,
+   "unit": "pF",
+   "note": "X322525MOB4SI CL 12 pF: C = 2 (CL - Cstray 3 pF) = 18 pF"
+  },
+  {
+   "name": "RP2040 crystal caps",
+   "value": 15,
+   "unit": "pF",
+   "note": "ABM8-272-T3 CL 10 pF with 15 pF and 1k series, as on the Pico (RP2040 HW design guide)"
+  },
+  {
+   "name": "I RJ45 link/act LED",
+   "value": 3.94,
+   "unit": "mA",
+   "note": "(3.3 - Vf 2.0) / 330"
+  },
+  {
+   "name": "I status LED blue GP25",
+   "value": 1.06,
+   "unit": "mA",
+   "note": "(3.3 - Vf 2.8) / 470"
+  },
+  {
+   "name": "Mains loop peak current",
+   "value": 1.19,
+   "unit": "mA",
+   "note": "325 V peak / 272k; rev1, about 50 mW per 1206"
+  },
+  {
+   "name": "Mains isolation",
+   "value": 6.5,
+   "unit": "mm",
+   "note": "clearance and 6.4 mm creepage to all other copper (rev1 .kicad_dru)"
+  },
+  {
+   "name": "MDI (PoE side) isolation",
+   "value": 2.0,
+   "unit": "mm",
+   "note": "RJ45 contacts, line windings, VC nets, Bob Smith network to GND/SELV copper: 1500 Vrms (802.3 / HR601680 hipot)"
+  }
+ ],
+ "checks": [
+  {
+   "name": "3V3 min (VFB min, 1 % resistors)",
+   "value": 3.2078,
+   "limit": ">= 3.0 V (RP2040 IOVDD 1.62-3.63, W5500 2.97-3.63)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "3V3 max",
+   "value": 3.45,
+   "limit": "<= 3.6 V (W5500 3.63 V max)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "VSYS max within TLV62569 VIN 5.5 V",
+   "value": 5.13,
+   "limit": "<= 5.5 V",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Inductor peak current vs SWPA3015S2R2MT Isat",
+   "value": 0.5531,
+   "limit": "< 2.0 A (Isat, Sunlord)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "VSYS max (TLV431 max, 1 % resistors) within TLV62569 VIN",
+   "value": 5.1226,
+   "limit": "<= 5.5 V",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "VSYS min above USB path (4.75 V - B5819W)",
+   "value": 4.8755,
+   "limit": ">= 4.4 V so PoE carries the load when both are present",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Primary peak vs Si3404 switch current limit",
+   "value": 0.7399,
+   "limit": "< 2.1 A ISWOPEAK min (x0.6 margin)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Duty at full load, VIN 30 V",
+   "value": 0.2886,
+   "limit": "< 75 % DUC max",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "DCM at full load (on-duty below CCM boundary)",
+   "value": 0.2886,
+   "limit": "< 0.403 (VOR/(VIN+VOR))",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "SS34 peak/average",
+   "value": 0.5,
+   "limit": "<= 3 A avg (SS34)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Clamp above VOR (no clamp conduction in normal ringing)",
+   "value": 33.3,
+   "limit": "> 1.3 x VOR = 26.3 V (SMAJ30A VBR min)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "SWO drain peak",
+   "value": 95.0,
+   "limit": "<= 102 V (85 % of SWO abs max 120 V, Si3404 table 4.1)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "SS34 reverse voltage",
+   "value": 20.6539,
+   "limit": "<= 0.6 x 40 V (ringing margin)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Overcurrent trip above full-load input current",
+   "value": 0.2525,
+   "limit": ">= 2 x 0.107 A",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Overcurrent trip below hotswap continuous limit",
+   "value": 0.3081,
+   "limit": "<= 0.6 A IMAXHSSW",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "PD input power, full design load, in Class 1",
+   "value": 3.6488,
+   "limit": "<= 3.84 W (802.3af Class 1)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Maintain power signature at typical load",
+   "value": 0.0264,
+   "limit": ">= 10 mA (802.3af IHold)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "VT15 left open (aux winding below VT15 min, internal regulator used)",
+   "value": 7.9236,
+   "limit": "aux < 12.5 V VT15 min: VT15 undriven, allowed by ds table 4.2 note 1",
+   "pass": true,
+   "note": "No: aux gives about 7.9 V, below 12.5 V, so VT15 is left open and the internal regulator runs (ds note: may be left undriven). Costs about 0.2 W.",
+   "result": "aux not used"
+  },
+  {
+   "name": "Si3404 dissipation",
+   "value": 0.4173,
+   "limit": "<= 0.9 W PINTMAX (ds)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Output ripple",
+   "value": 0.0399,
+   "limit": "<= 0.1 V (TLV62569 after it)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Opto LED current available x CTR 100 %",
+   "value": 0.0024,
+   "limit": ">= 0.89 mA (PC817C CTR 200-400 % at 5 mA, 100 % assumed at 1 mA)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "Transformer centre-tap DC (HR601680, not PoE-rated)",
+   "value": 0.0395,
+   "limit": "<< 350 mA (802.3af per pair)",
+   "pass": true,
+   "note": ""
+  }
+ ],
+ "fsw": 195000.0,
+ "fsw_kHz": 195.0,
+ "topology": "flyback",
+ "VIN": 46.5,
+ "VOUT": 4.998,
+ "pass": true
+}

@@ -1,0 +1,36 @@
+{"parts": [
+ {"mpn": "PA1260NLT", "risk": "medium",
+  "why": "one maker (Pulse) for this winding; distributor stock is 30x the build of 25 but JLCPCB has none (consigned), lead time 112 days if stock runs out; land pattern not published (own footprint from the lead drawing)",
+  "lifecycle": {"value": "active (stocked at Mouser and DigiKey, no NRND flag)", "source": "adom-parts-search PA1260NLT (Mouser 673-PA1260NLT, DigiKey 553-2079-1-ND)", "date": "2026-11-28"},
+  "distributors": [
+   {"name": "Mouser", "stock": 939, "source": "https://www.mouser.com/en/ProductDetail/Pulse-Electronics/PA1260NLT?qs=1CGoW%2F3pMwoitXKJ01hbEQ%3D%3D", "date": "2026-11-28"},
+   {"name": "DigiKey", "stock": 799, "source": "https://www.digikey.com/en/products/detail/pulse-electronics/PA1260NLT/2265845", "date": "2026-11-28"},
+   {"name": "JLCPCB/LCSC C6730248", "stock": 0, "source": "https://www.lcsc.com/product-detail/C6730248.html (design/sourcing/lcsc_2026-11-28.json)", "date": "2026-11-28"}],
+  "buildQty": 25, "productLifeYears": 5,
+  "leadTime": {"value": "112 days (Mouser factory lead time)", "source": "adom-parts-search PA1260NLT (Mouser)", "date": "2026-11-28"},
+  "secondSources": [],
+  "package": {"value": "Pulse EP13 SMT, 10 leads, 2.50 mm pitch, 14 x 17.65 x 12.32 mm max", "source": "Pulse P675.C (09/21) p.14", "date": "2026-11-28"},
+  "datasheetPublished": {"value": "yes", "source": "https://www.mouser.com/datasheet/3/508/1/P675.pdf", "date": "2026-11-28"},
+  "landPatternPublished": {"value": "no (lead dimensions only; footprint is own, design/projlib/tools/gen_pa1260nlt.py)", "source": "Pulse P675.C (09/21) p.14", "date": "2026-11-28"},
+  "alternatives": [
+   {"mpn": "POE13P-50LD", "maker": "Coilcraft", "lifecycle": "active", "stock": 886, "source": "adom-parts-search POE13P-50L (Mouser: POE13P Flyback PoE 127uH 5.0 V 2.6 A, lead 70 days)", "date": "2026-11-28",
+    "wikiPage": null,
+    "boardChanges": "different footprint and pinout (new project-library part); Lp 127 uH instead of 77.4 uH, the same value as the Skyworks 5 V EVB in UG485, so the loop calibration point matches it directly; recheck calcs (duty, peak current, clamp) and rerun both simulations; larger and dearer than the PA1260NLT; not on JLCPCB either (consigned)"}]},
+ {"mpn": "MB10S-50MIL", "risk": "low",
+  "why": "JLCPCB Basic part with 374k in stock; the MBS bridge is made by many makers with the same package and pinout; refused only because the factory could not confirm the pinout from MDD's datasheet (confirmed by us: pin 1 +, 2 -, 3/4 AC, MDD C2488 datasheet p.3)",
+  "lifecycle": {"value": "active", "source": "https://www.lcsc.com/product-detail/C2488.html", "date": "2026-11-28"},
+  "distributors": [
+   {"name": "JLCPCB/LCSC C2488 (Basic)", "stock": 374561, "source": "https://www.lcsc.com/product-detail/C2488.html (design/sourcing/lcsc_2026-11-28.json)", "date": "2026-11-28"}],
+  "buildQty": 50, "productLifeYears": 5,
+  "leadTime": {"value": "in stock", "source": "https://www.lcsc.com/product-detail/C2488.html", "date": "2026-11-28"},
+  "secondSources": [
+   {"mpn": "MB10S-13", "maker": "Diodes Incorporated", "compatible": "pin", "source": "adom-parts-search MB10S-13 (Mouser 75056, DigiKey 105522, JLCPCB 5235)", "date": "2026-11-28"},
+   {"mpn": "MB10S", "maker": "Diotec Semiconductor", "compatible": "pin", "source": "adom-parts-search MB10S (Mouser 637-MB10S, 13903)", "date": "2026-11-28"},
+   {"mpn": "MB10S", "maker": "onsemi", "compatible": "pin", "source": "adom-parts-search MB10S (Mouser 512-MB10S, 4622)", "date": "2026-11-28"}],
+  "package": {"value": "MBS (TO-269AA), 4 leads", "source": "MDD MB1S-MB10S datasheet (LCSC C2488) p.3", "date": "2026-11-28"},
+  "datasheetPublished": {"value": "yes", "source": "https://www.lcsc.com/product-detail/C2488.html", "date": "2026-11-28"},
+  "landPatternPublished": {"value": "yes (suggested pad layout P1 6.00, P2 2.40, pads 1.84 x 1.20 mm)", "source": "MDD MB1S-MB10S datasheet p.3", "date": "2026-11-28"},
+  "alternatives": [
+   {"mpn": "MB10S-13", "maker": "Diodes Incorporated", "lifecycle": "active", "stock": 105522, "source": "adom-parts-search MB10S-13 (DigiKey)", "date": "2026-11-28", "wikiPage": null,
+    "boardChanges": "none (same MBS package and pinout); Extended at JLCPCB (C-number differs), so keeping MDD's Basic part is cheaper"}]}
+]}

@@ -1,0 +1,156 @@
+{
+  "title": "RF-Power-Monitor rev3",
+  "prompt": {
+    "utc": "2026-11-28T11:40:00Z",
+    "approximate": true,
+    "text": "can we build it on board (the PoE stage like the WIZPoE-P1, on board, under 6.55 euro)"
+  },
+  "brief": {
+    "source": "design/brief.md",
+    "kind": "message",
+    "quotes": [
+      "can we add the poe to the board like the WIZPoE-P1 on board for under 6.55 euro",
+      "can we build it on board"
+    ],
+    "reproduce": {
+      "of": "hardware/rf-power-monitor-rev2",
+      "rule": "rev2 unchanged except U2 (WIZPoE-P1) replaced by an on-board isolated 802.3af PD with the Si3404 and PA1260NLT"
+    }
+  },
+  "inputs": [
+    {
+      "name": "PoE",
+      "nominal_V": 48,
+      "range_V": [
+        37,
+        57
+      ],
+      "why": "IEEE 802.3af PD on board (Si3404 PD interface, UVLO and detection per 802.3af), mode A centre taps and mode B spare pairs"
+    },
+    {
+      "name": "VBUS",
+      "nominal_V": 5,
+      "range_V": [
+        4.5,
+        5.5
+      ],
+      "why": "USB-C, for the serial menu and flashing; powers the board without PoE (as on the Pico)"
+    },
+    {
+      "name": "AC_L/AC_N",
+      "nominal_V": 230,
+      "range_V": [
+        0,
+        264
+      ],
+      "why": "mains presence sense only, ~1.2 mA, rev1 circuit unchanged"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "VSYS",
+      "V": 5.0,
+      "tol_pct": 5,
+      "I_A": 0.6,
+      "why": "isolated flyback output into VSYS; board draws ~0.134 A typ (rev2 calcs), 0.6 A design limit as rev2's VSYS load"
+    },
+    {
+      "name": "+3V3",
+      "V": 3.3,
+      "tol_pct": 3,
+      "I_A": 0.3,
+      "why": "RP2040 ~30 mA + W5500 ~132 mA max + flash, LEDs, TMP1075; 0.3 A design margin"
+    }
+  ],
+  "interfaces": {
+    "firmware": "unchanged: Arduino-Pico 'pico' board; W5500 SPI0 GP16 MISO, GP17 CS, GP18 SCK, GP19 MOSI, GP20 RST, GP21 INT; GP27 MAINS_OK; GP22 factory reset; GP4/GP5 I2C0 TMP1075 0x48; GP25 status LED; GP24 VBUS sense, GP29 VSYS/3 as on the Pico",
+    "connectors": [
+      "RJ45 10/100 with discrete magnetics and PoE centre taps to the on-board PD",
+      "USB-C (USB 2.0 device)",
+      "230 VAC 2-pole 5.08 mm screw terminal",
+      "SWD 3-pin"
+    ],
+    "user": [
+      "BOOTSEL button",
+      "RUN/reset button",
+      "factory reset button (GP22)",
+      "mains ON/OFF LEDs (hardware)",
+      "status LED GP25",
+      "power LED"
+    ]
+  },
+  "isolation": {
+    "mains_clearance_mm": 6.5,
+    "mains_creepage_mm": 6.4,
+    "why": "rev1 rules (.kicad_dru), reinforced-style spacing for 230 VAC to SELV",
+    "poe_to_logic": {
+      "Vrms": 1500,
+      "clearance_mm": 2.0,
+      "why": "IEEE 802.3 clause 33 isolation: PD power interface to all accessible conductors (USB-C ground)"
+    }
+  },
+  "formFactor": {
+    "kind": "board",
+    "outline": "free, new 3D-printed case later",
+    "assumed": true,
+    "why": "product board in an enclosure, not an Adom molecule"
+  },
+  "fab": {
+    "target": "jlcpcb",
+    "layers": 4,
+    "stackup": "JLC04161H-7628",
+    "thickness_mm": 1.6,
+    "design_copper_oz": 1,
+    "quantity": 25,
+    "why": "user 2026-11-28: '4 layers' for the EMC margin of the on-board flyback (UG485 passed radiated with 1.8-2.7 dB on 4 layers); 25 boards"
+  },
+  "sourcing": {
+    "profile": "jlcpcb"
+  },
+  "deliverables": [
+    "calcs (flyback design)",
+    "simulation",
+    "schematic",
+    "board",
+    "3D models",
+    "Gerbers/BOM/CPL for JLCPCB",
+    "README in hardware/rf-power-monitor-rev3",
+    "firmware unchanged (verify pin map)"
+  ],
+  "assumptions": [
+    {
+      "what": "Same 100 x 64 mm outline and placement as rev2 where possible; the PD goes where U2 was",
+      "assumed": true
+    },
+    {
+      "what": "USB VBUS and PoE 5 V OR-ed into VSYS as on rev2 (B5819W on VBUS)",
+      "assumed": true
+    },
+    {
+      "what": "802.3af Class 1 (0.44-3.84 W) advertised",
+      "assumed": true
+    },
+    {
+      "what": "Desktop for KiCad: PIT-HomePC-KFJ (this PC, where the project lives)",
+      "assumed": true
+    },
+    {
+      "what": "About 30 PA1260NLT bought from Mouser and consigned to JLCPCB (JLCPCB stock 0 on 2026-11-28)",
+      "assumed": false,
+      "by": "user agreed 2026-11-28"
+    },
+    {
+      "what": "Inner layers: L2 ground, L3 power; split at the 2 mm PoE-primary / logic gap; no copper on any layer in the mains area",
+      "assumed": true
+    }
+  ],
+  "preBoard": [
+    "design approved 2026-11-28 (hands-on check-in)"
+  ],
+  "budget": {
+    "poe_stage_parts_eur_max": 6.55,
+    "why": "user: under 6.55 euro, the WIZPoE-P1 price",
+    "per_board_at_25_eur": "PoE stage about 4.7 (JLCPCB transformer) to 5.5 (Mouser transformer) incl. Extended fees; 4 layers about +0.7-1.2"
+  },
+  "projectLib": "design/projlib"
+}

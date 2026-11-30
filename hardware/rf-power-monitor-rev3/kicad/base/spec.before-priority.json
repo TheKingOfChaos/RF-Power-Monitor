@@ -1,0 +1,583 @@
+{
+  "board": "RF-Power-Monitor rev3: RP2040 + W5500 + on-board isolated 802.3af PD (Si3404 flyback, PA1260NLT), isolated 230 VAC mains detector, TMP1075; 100 x 64 mm, 4 layers, JLCPCB",
+  "title": "RF-Power-Monitor rev3",
+  "copperUm": 35,
+  "clearance": 0.1,
+  "edgeClearance": 0.3,
+  "fab": {
+    "rules": "jlcpcb"
+  },
+  "sourcing": {
+    "profile": "jlcpcb"
+  },
+  "requireEvidence": [
+    "calcs",
+    "simulation"
+  ],
+  "viaSignal": 0.6,
+  "drillSignal": 0.3,
+  "wideNets": {
+    "VSYS": [
+      0.6,
+      0.4,
+      0.25
+    ],
+    "VBUS": [
+      0.5,
+      0.3,
+      0.25
+    ],
+    "+3V3": [
+      0.5,
+      0.3,
+      0.2
+    ],
+    "/BUCK_SW": [
+      0.6,
+      0.4
+    ],
+    "/POE_SWO": [
+      0.6,
+      0.4,
+      0.25
+    ],
+    "/POE_VPOS": [
+      0.6,
+      0.4,
+      0.25
+    ],
+    "/POE_VSS": [
+      0.6,
+      0.4,
+      0.25
+    ],
+    "/POE_VNEG": [
+      0.6,
+      0.4,
+      0.25
+    ],
+    "/POE_ISNS": [
+      0.5,
+      0.3,
+      0.25
+    ],
+    "/POE_CLAMP": [
+      0.5,
+      0.3,
+      0.25
+    ],
+    "/POE_BR_P": [
+      0.5,
+      0.3,
+      0.25
+    ],
+    "/POE_BR_N": [
+      0.5,
+      0.3,
+      0.25
+    ],
+    "/VSEC": [
+      0.8,
+      0.5
+    ],
+    "/SNUB": [
+      0.3,
+      0.25
+    ]
+  },
+  "midNets": {
+    "3V3A": [
+      0.4,
+      0.25
+    ],
+    "+1V1": [
+      0.4,
+      0.25
+    ],
+    "GND": [
+      0.4,
+      0.25
+    ]
+  },
+  "loads": {
+    "VSYS": {
+      "amps": 0.6
+    },
+    "VBUS": {
+      "amps": 0.5
+    },
+    "+3V3": {
+      "amps": 0.3
+    },
+    "/BUCK_SW": {
+      "amps": 0.6
+    },
+    "/VSEC": {
+      "amps": 1.2
+    },
+    "/POE_SWO": {
+      "amps": 0.35
+    },
+    "/POE_VPOS": {
+      "amps": 0.15
+    },
+    "/POE_VSS": {
+      "amps": 0.35
+    },
+    "/POE_VNEG": {
+      "amps": 0.15
+    },
+    "/POE_ISNS": {
+      "amps": 0.35
+    },
+    "/POE_BR_P": {
+      "amps": 0.15
+    },
+    "/POE_BR_N": {
+      "amps": 0.15
+    }
+  },
+  "loadsNote": "VSYS 0.6 A covers USB-powered bench use with margin (calcs: 0.13 A typical, flyback designed for 0.5 A); 3V3 design load 0.3 A; flyback: VSEC 1.2 A rms at 0.5 A out (secondary peak 2.72 A, calcs), primary SWO/ISNS/VSS 0.35 A rms (peak 0.74 A), PD input 0.107 A at 30 V full load",
+  "hot": {
+    "U3": {
+      "watts": 0.45,
+      "note": "W5500 at 100 Mbit/s transmitting: 132 mA x 3.3 V (datasheet 5.4); LQFP-48, no exposed pad",
+      "maxRiseC": 70
+    },
+    "U4": {
+      "watts": 0.1,
+      "tabNet": "GND",
+      "note": "RP2040 ~30 mA x 3.3 V; exposed pad is GND",
+      "maxRiseC": 45
+    },
+    "U1": {
+      "watts": 0.08,
+      "note": "TLV62569 loss at 0.18 A (calcs)",
+      "maxRiseC": 60
+    },
+    "U101": {
+      "watts": 0.42,
+      "tabNet": "/POE_VNEG",
+      "note": "Si3404 at full load (calcs estimate 0.417 W: hotswap + switch conduction + switching); ePad is VNEG",
+      "maxRiseC": 60
+    },
+    "D106": {
+      "watts": 0.23,
+      "note": "SS34 at 0.5 A out, ~0.45 V",
+      "maxRiseC": 60
+    },
+    "T101": {
+      "watts": 0.15,
+      "note": "PA1260NLT core + copper at full load (estimate)",
+      "maxRiseC": 40
+    },
+    "D104": {
+      "watts": 0.11,
+      "note": "SMAJ30A clamp at full load (calcs 0.108 W)",
+      "maxRiseC": 60
+    }
+  },
+  "voltages": {
+    "VSYS": 5.0,
+    "+3V3": 3.33,
+    "VBUS": 5.0,
+    "/POE_VPOS": 48.0,
+    "/VSEC": 5.4
+  },
+  "sources": {
+    "+3V3": [
+      "L1"
+    ],
+    "/BUCK_SW": [
+      "U1"
+    ],
+    "VSYS": [
+      "D106",
+      "D1"
+    ],
+    "/VSEC": [
+      "T101"
+    ],
+    "/POE_SWO": [
+      "U101"
+    ]
+  },
+  "switching": {
+    "/BUCK_SW": {
+      "highV": 5.25,
+      "lowV": 0,
+      "freqHz": 1500000,
+      "riseNs": 8
+    },
+    "/POE_SWO": {
+      "highV": 92,
+      "lowV": 0,
+      "freqHz": 195000,
+      "riseNs": 20
+    },
+    "/VSEC": {
+      "highV": 5.5,
+      "lowV": -21,
+      "freqHz": 195000,
+      "riseNs": 20
+    }
+  },
+  "switchNodes": [
+    "/BUCK_SW",
+    "/POE_SWO",
+    "/VSEC"
+  ],
+  "chains": [
+    {
+      "refs": [
+        "R5",
+        "R6"
+      ],
+      "direction": "down"
+    }
+  ],
+  "pours": [
+    {
+      "net": "GND",
+      "outline": true,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "priority": 0,
+      "connection": "thermal",
+      "thermalGap": 0.3,
+      "thermalBridge": 0.35,
+      "name": "GND pour, outer layers (net-class rules keep it 6.5 mm off mains and 2 mm off the PoE side)"
+    },
+    {
+      "net": "GND",
+      "outline": true,
+      "layers": [
+        "In1.Cu"
+      ],
+      "priority": 0,
+      "connection": "solid",
+      "name": "GND plane In1 (logic side)"
+    },
+    {
+      "net": "+3V3",
+      "outline": true,
+      "layers": [
+        "In2.Cu"
+      ],
+      "priority": 0,
+      "connection": "solid",
+      "name": "+3V3 plane In2 (logic side)"
+    },
+    {
+      "net": "/POE_VSS",
+      "polygon": [
+        [
+          113.4,
+          123.3
+        ],
+        [
+          135.2,
+          123.3
+        ],
+        [
+          135.2,
+          134.6
+        ],
+        [
+          124.9,
+          134.6
+        ],
+        [
+          124.9,
+          150.4
+        ],
+        [
+          121.5,
+          152.4
+        ],
+        [
+          113.4,
+          152.4
+        ],
+        [
+          113.4,
+          145.4
+        ],
+        [
+          109.6,
+          145.4
+        ],
+        [
+          109.6,
+          139.8
+        ],
+        [
+          113.4,
+          139.8
+        ]
+      ],
+      "layers": [
+        "In1.Cu"
+      ],
+      "priority": 1,
+      "connection": "solid",
+      "name": "POE_VSS plane In1 (PD primary)"
+    },
+    {
+      "net": "/POE_VNEG",
+      "polygon": [
+        [
+          113.4,
+          123.3
+        ],
+        [
+          135.2,
+          123.3
+        ],
+        [
+          135.2,
+          134.6
+        ],
+        [
+          124.9,
+          134.6
+        ],
+        [
+          124.9,
+          150.4
+        ],
+        [
+          121.5,
+          152.4
+        ],
+        [
+          113.4,
+          152.4
+        ],
+        [
+          113.4,
+          145.4
+        ],
+        [
+          109.6,
+          145.4
+        ],
+        [
+          109.6,
+          139.8
+        ],
+        [
+          113.4,
+          139.8
+        ]
+      ],
+      "layers": [
+        "In2.Cu"
+      ],
+      "priority": 1,
+      "connection": "solid",
+      "name": "POE_VNEG plane In2 (PD primary, Si3404 heat)"
+    },
+    {
+      "net": "/POE_VPOS",
+      "polygon": [
+        [
+          113.4,
+          123.3
+        ],
+        [
+          135.2,
+          123.3
+        ],
+        [
+          135.2,
+          134.6
+        ],
+        [
+          124.9,
+          134.6
+        ],
+        [
+          124.9,
+          150.4
+        ],
+        [
+          121.5,
+          152.4
+        ],
+        [
+          113.4,
+          152.4
+        ],
+        [
+          113.4,
+          145.4
+        ],
+        [
+          109.6,
+          145.4
+        ],
+        [
+          109.6,
+          139.8
+        ],
+        [
+          113.4,
+          139.8
+        ]
+      ],
+      "layers": [
+        "B.Cu"
+      ],
+      "priority": 1,
+      "connection": "thermal",
+      "thermalGap": 0.3,
+      "thermalBridge": 0.4,
+      "name": "POE_VPOS pour B.Cu (PD primary)"
+    }
+  ],
+  "notPoured": [
+    "/AC_L",
+    "/AC_N",
+    "/L_FUSED",
+    "/N_MID1",
+    "/N_MID2",
+    "/OPTO_A",
+    "/OPTO_K",
+    "CHASSIS",
+    "/POE_VC1A",
+    "/POE_VC1B",
+    "/POE_SP45",
+    "/POE_SP78"
+  ],
+  "notPouredNote": "mains and PoE line-side (MDI, centre taps, spare pairs, Bob Smith) nets: tracks only; the PD primary has its own VSS/VNEG/VPOS pours inside its polygon",
+  "track": 0.2,
+  "stub": 0.15,
+  "minTrackWidth": 0.15,
+  "netClearance": {
+    "/AC_L": 0.8,
+    "/AC_N": 0.8,
+    "/L_FUSED": 0.8,
+    "/N_MID1": 0.8,
+    "/N_MID2": 0.8,
+    "/OPTO_A": 0.8,
+    "/OPTO_K": 0.8,
+    "/MDI_TX_P": 0.15,
+    "/MDI_TX_N": 0.15,
+    "/MDI_RX_P": 0.15,
+    "/MDI_RX_N": 0.15,
+    "/POE_VC1A": 0.15,
+    "/POE_VC1B": 0.15,
+    "/POE_SP45": 0.15,
+    "/POE_SP78": 0.15,
+    "/BS1": 0.15,
+    "/BS2": 0.15,
+    "/BS3": 0.15,
+    "/BS4": 0.15,
+    "/BS_COM": 0.15,
+    "CHASSIS": 0.15,
+    "/POE_BR_P": 0.15,
+    "/POE_BR_N": 0.15,
+    "/POE_VPOS": 0.15,
+    "/POE_VNEG": 0.15,
+    "/POE_CDET": 0.15,
+    "/POE_RDETM": 0.15,
+    "/POE_RDET": 0.15,
+    "/POE_RCLM": 0.15,
+    "/POE_RCL": 0.15,
+    "/POE_RFREQ": 0.15,
+    "/POE_ISNS": 0.15,
+    "/POE_EROUT": 0.15,
+    "/POE_VSS": 0.15,
+    "/POE_VDD": 0.15,
+    "/POE_SWO": 0.15,
+    "/POE_CLAMP": 0.15,
+    "/POE_ERC": 0.15
+  },
+  "isolationDomains": [
+    {
+      "name": "mains",
+      "nets": [
+        "/AC_L",
+        "/AC_N",
+        "/L_FUSED",
+        "/N_MID1",
+        "/N_MID2",
+        "/OPTO_A",
+        "/OPTO_K"
+      ],
+      "clearance": 6.6
+    },
+    {
+      "name": "PoE / MDI / PD primary",
+      "nets": [
+        "/MDI_TX_P",
+        "/MDI_TX_N",
+        "/MDI_RX_P",
+        "/MDI_RX_N",
+        "/POE_VC1A",
+        "/POE_VC1B",
+        "/POE_SP45",
+        "/POE_SP78",
+        "/BS1",
+        "/BS2",
+        "/BS3",
+        "/BS4",
+        "/BS_COM",
+        "/POE_BR_P",
+        "/POE_BR_N",
+        "/POE_VPOS",
+        "/POE_VNEG",
+        "/POE_CDET",
+        "/POE_RDETM",
+        "/POE_RDET",
+        "/POE_RCLM",
+        "/POE_RCL",
+        "/POE_RFREQ",
+        "/POE_ISNS",
+        "/POE_EROUT",
+        "/POE_VSS",
+        "/POE_VDD",
+        "/POE_SWO",
+        "/POE_CLAMP",
+        "/POE_ERC"
+      ],
+      "clearance": 2.1
+    }
+  ],
+  "isolationDomainsNote": "KiCad rules: mains 6.5 mm clearance / 6.4 mm creepage, PoE (line side and the PD primary) 2.0 mm to logic, the PA1260NLT's 1500 Vrms barrier; Y-capacitor mid-nodes YC1/YC2 0.5 mm (each sits inside a series pair); +0.1 mm for the router's grid",
+  "hotNote": "Rise budgets from each part's ratings at up to 40 C enclosure ambient: W5500 Tj 125 C max (datasheet 5.1) -> 85 C rise, budget 70; TLV62569 Tj 125 C operating -> budget 60; RP2040 85 C ambient rating -> budget 45",
+  "placement": {
+    "edgeConnectors": {
+      "J2": {
+        "footprint": "PCM_rf-power-monitor-rev2:RJ45-TH_KH-RJ45-56-8P8C-D",
+        "edge": "minX",
+        "maxCourtyardOverhangMm": 3.35,
+        "reason": "Reviewed with the owner 2026-11-03: the RJ45 sticks out over the left edge to pass through the case wall, as rev1's module jack did (4.8 mm). This jack's 3.2 mm board-lock holes allow 3.37 mm (0.5 mm of board beside them): the jack front is 3.1 mm and its courtyard 3.30 mm past the straight edge x=100, every pad inside the board. Rev 3 keeps rev 2's jack position."
+      }
+    }
+  },
+  "layers": 4,
+  "stackup": "JLC04161H-7628",
+  "projectLib": "design/projlib",
+  "planes": {
+    "GND": "In1.Cu",
+    "/POE_VSS": "In1.Cu",
+    "/POE_VNEG": "In2.Cu",
+    "+3V3": "In2.Cu"
+  },
+  "planesNote": "In1.Cu: logic GND everywhere the rules allow, POE_VSS under the PD primary; In2.Cu: +3V3 over the logic side, POE_VNEG under the primary (Si3404 ePad thermal vias). The net-class rules keep every logic pour 2 mm from PoE copper and 6.5 mm from mains copper on every layer. +3V3 is a plane net too (2026-11-28): a +3V3 pad not already joined gets a stub and a via to In2, so no +3V3 track has to pass the PoE side (the 2 mm barrier leaves no path between BS_COM and CHASSIS).",
+  "poursNote": "polygons in the board file's coordinates (board origin at 100, 100)",
+  "netClearanceNote": "PoE side (line side and PD primary, 57 V max): 0.15 mm (IPC-2221B B4, coated outer 51-100 V: 0.13 mm; JLCPCB min 0.09). The Si3404's 0.5 mm-pitch pads are 0.25 mm apart: on the router's 0.1 mm grid 0.2 mm chokes the escapes (aiflow-router lib.rs slop note). Barrier to logic 2.0 mm, chassis to cable side 2.0 mm, mains 6.5 mm (KiCad rules).",
+  "viaPower": [
+    0.6,
+    0.3
+  ],
+  "viaNote": "plane-net stubs: 0.6/0.3 mm vias (were the router's 0.8/0.4 default), so they fit beside the Si3404's 0.5 mm-pitch pins",
+  "isolationExempt": [
+    "/YC1",
+    "/YC2"
+  ]
+}

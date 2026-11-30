@@ -1,0 +1,64 @@
+{
+ "parts": [
+  {
+   "mpn": "RP2040",
+   "symbol": "RP2040",
+   "footprint": "QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm",
+   "model": "3dmodels/rp2040.step",
+   "prefer": true,
+   "source": "copy of the wiki page adom/rp2040 as packaged into rev2's KiCad PCM library on 2026-11-03 (kicad/lib/pcm of rf-power-monitor-rev2); the live page's symbol does not load in KiCad 10 (project-page check 2026-11-28)"
+  },
+  {
+   "mpn": "0402WGF2202TCE",
+   "symbol": "0402wgf2202tce",
+   "footprint": "0402wgf2202tce",
+   "model": "3dmodels/0402wgf2202tce-mpn.step",
+   "prefer": true,
+   "source": "copy of the wiki page adom/0402wgf2202tce as packaged into rev2's KiCad PCM library on 2026-11-03 (kicad/lib/pcm of rf-power-monitor-rev2); the live page's symbol does not load in KiCad 10 (project-page check 2026-11-28)"
+  },
+  {
+   "mpn": "KH-RJ45-56-8P8C-D",
+   "symbol": "KH-RJ45-56-8P8C-D",
+   "footprint": "RJ45-TH_KH-RJ45-56-8P8C-D",
+   "model": "3dmodels/RJ45-TH_KH-RJ45-56-8P8C-D.step",
+   "source": "rev2 project library (rf-power-monitor-rev2 kicad/lib, built 2026-11-03 from the maker's drawing; ordered with rev2 on 2026-11-07, not yet built or verified); no wiki page yet (factory request pending)"
+  },
+  {
+   "mpn": "SCT1032T1A250V",
+   "symbol": "SCT1032T1A250V",
+   "footprint": "Fuse_Schurter_UMT250",
+   "model": "3dmodels/FUSE-SMD_L10.3-W3.3.step",
+   "source": "rev2 project library (rf-power-monitor-rev2 kicad/lib, built 2026-11-03 from the maker's drawing; ordered with rev2 on 2026-11-07, not yet built or verified); no wiki page yet (factory request pending)"
+  },
+  {
+   "mpn": "PA1260NLT",
+   "symbol": "PA1260NLT",
+   "footprint": "PA1260NLT",
+   "model": "3dmodels/PA1260NLT.step",
+   "source": "AI-generated 2026-11-28 by design/projlib/tools/gen_pa1260nlt.py from Pulse P675.C (09/21) p.2 (pinout) and p.14 (mechanical): own IPC-style land pattern and a simplified box STEP (no core or winding detail). Not yet built or verified; check against a real part before ordering."
+  },
+  {
+   "mpn": "MB10S-50MIL",
+   "symbol": "MB10S",
+   "footprint": "MBS_MDD_MB10S",
+   "model": "3dmodels/TO-269AA.step",
+   "source": "own symbol (MDD datasheet C2488: pin 1 +, 2 -, 3/4 AC) and own footprint to MDD's suggested land pattern (P1 6.00, P2 2.40 mm, pads 1.84 x 1.2 mm), 2026-11-28; 3D model is KiCad 10's TO-269AA.step (MBS body, 2.54 mm lead pitch, 0.07 mm off MDD's 2.40 pad pitch: visual only). Not yet built or verified."
+  },
+  {
+   "mpn": "Si3404-A-GMR",
+   "symbol": "Si3404",
+   "footprint": "Si3404_QFN-20-1EP_4x4mm",
+   "model": "3dmodels/QFN-20-1EP_4x4mm_P0.5mm.step",
+   "prefer": true,
+   "source": "own symbol (Si3404 data sheet rev 1.1 pin table) and KiCad 10's QFN-20-1EP_4x4mm_P0.5mm_EP2.6x2.6mm_ThermalVias with the perimeter pads trimmed to Skyworks' land (table 6.2: 0.70 x 0.25 at C 3.95), 2026-11-28; model is KiCad's generic QFN-20 4x4 (KiCad ships none for the EP2.6 variant). Preferred over adom/si3404-a-gmr, whose pads are 0.825 long, ePad 2.5 and which has no 3D model (part-check 2026-11-28)."
+  },
+  {
+   "mpn": "M7",
+   "symbol": "M7",
+   "footprint": "D_SMA",
+   "model": "3dmodels/D_SMA.step",
+   "prefer": true,
+   "source": "generic 1 kV 1 A rectifier in SMA (DO-214AC), LCSC C95872 (MPN is just 'M7'); KiCad 10's Device:D symbol and Diode_SMD:D_SMA footprint and model, 2026-11-28. The wiki page adom/m7 has a symbol but no footprint, and 'M7' is not a full part number the factory can take."
+  }
+ ]
+}
