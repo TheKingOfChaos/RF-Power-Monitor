@@ -108,7 +108,7 @@ Run on the saved board and schematic on 2026-12-06:
 
 ## Datasheets
 
-Every part on the board, one PDF per datasheet (passives share their series datasheet), downloaded from LCSC/JLCPCB on 2026-12-06. The PDFs are on the [wiki page](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev3) under `design/datasheets/`; in this repository that folder is local only (see `.gitignore`), so the links below work on the wiki and in a working copy that has them.
+Every part on the board, one PDF per datasheet (passives share their series datasheet), downloaded from LCSC/JLCPCB on 2026-12-06, in [design/datasheets/](design/datasheets/) here and on the [wiki page](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev3).
 
 | Datasheet | Used for |
 |---|---|
@@ -157,6 +157,7 @@ Every part on the board, one PDF per datasheet (passives share their series data
 | `kicad/lib/` | Project symbols and footprints (`RFPM_Rev2`, name kept from rev 2) and the board's parts library (`pcm/`, with 3D models) |
 | `kicad/tools/` | `gen_sch.py` (schematic from `design/netlist.json`), `fab.sh` (fab files), `images.sh` (pictures), helpers |
 | `design/` | Brief, requirements, netlist (`netlist.py` writes `netlist.json` and `bom.csv`), BOM with LCSC numbers and stock (2026-11-28), calculations, simulations, part checks, supply risk, bring-up tests |
+| `design/datasheets/` | Datasheet of every part (36 PDFs, see Datasheets) |
 | `out/fab/` | Gerbers (zip), JLCPCB BOM and CPL, schematic PDF: see its [README](out/fab/README.md) for the order settings |
 | `out/3d/` | 3D model as GLB (Z-up, `kicad/tools/glb_zup.py`), and the STEP zipped (`rf-power-monitor-rev3-step.zip`) |
 | `out/img/` | Renders: top, bottom, isometric, schematic, field solve |
@@ -164,7 +165,7 @@ Every part on the board, one PDF per datasheet (passives share their series data
 
 The schematic is generated: change `design/netlist.py`, run it, then `python3 kicad/tools/gen_sch.py`; do not edit the `.kicad_sch` by hand. The routed board is edited in KiCad. After any change to the board, save it and run `bash kicad/tools/fab.sh` and then `bash kicad/tools/images.sh` from this folder (needs `kicad-cli`, `zip` and `pdftoppm`, e.g. in WSL).
 
-AI Flow's working files (`aiflow-run/`, board iterations, field solves, logs) and the datasheet PDFs stay out of git (the PDFs are on the wiki page); see `.gitignore`.
+AI Flow's working files (`aiflow-run/`, board iterations, field solves, logs) stay out of git; see `.gitignore`.
 
 ## Ordering
 

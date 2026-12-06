@@ -16,8 +16,19 @@ kicad/routing/
 kicad/lib/3d/
 kicad/projlib/
 
-# Vendor datasheets (links are in design/bom.csv), stock queries, simulation raw data
-design/datasheets/
+# Datasheets: the PDFs of the board's parts are kept (README "Datasheets"); text extracts,
+# the vendor kit and the earlier downloads (rev 1/2 parts, duplicates) are not
+design/datasheets/*
+!design/datasheets/*.pdf
+design/datasheets/C2488.pdf
+design/datasheets/C50380040.pdf
+design/datasheets/HR913550A.pdf
+design/datasheets/J0011D21BNL.pdf
+design/datasheets/Si3404.pdf
+design/datasheets/TLV431.pdf
+design/datasheets/TLV62569.pdf
+design/datasheets/WIZPoE-P1.pdf
+# Stock queries, simulation raw data
 design/sourcing/
 design/sim/*.dat
 
