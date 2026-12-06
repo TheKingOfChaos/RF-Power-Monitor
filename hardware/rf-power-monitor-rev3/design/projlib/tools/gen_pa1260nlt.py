@@ -33,7 +33,7 @@ for (x1, y1, x2, y2, layer, w) in [(-7.0, -8.825, 7.0, 8.825, "F.Fab", 0.1), (-c
 # silkscreen: body sides between the pad rows, pin-1 dot near pad 1 (lower right)
 for sx in (-7.11, 7.11):
     fp.append(f'\t(fp_line (start {sx} -6.1) (end {sx} 6.1) (stroke (width 0.12) (type default)) (layer "F.SilkS"))')
-fp.append('\t(fp_circle (center 6.6 9.9) (end 6.85 9.9) (stroke (width 0.12) (type default)) (fill yes) (layer "F.SilkS"))')
+fp.append('\t(fp_circle (center 6.2 9.4) (end 6.45 9.4) (stroke (width 0.12) (type default)) (fill yes) (layer "F.SilkS"))')
 for n, x, y in pads:
     fp.append(f'\t(pad "{n}" smd roundrect (at {x} {y}) (size {PADW} {PADL}) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.15))')
 fp.append(f'\t(model "${{KIPRJMOD}}/../design/projlib/3dmodels/{NAME}.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')

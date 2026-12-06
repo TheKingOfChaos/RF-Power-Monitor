@@ -21,7 +21,7 @@ design/datasheets/
 design/sourcing/
 design/sim/*.dat
 
-# Large or duplicate exports: the STEP is kept zipped (out/3d/rf-power-monitor-rev2-step.zip),
+# Large or duplicate exports: the STEP is kept zipped (out/3d/rf-power-monitor-rev3-step.zip),
 # the GLB once; out/fab/gerber/ is the unzipped copy of the Gerber zip
 out/3d/*.step
 out/3d/*-raw*.glb
