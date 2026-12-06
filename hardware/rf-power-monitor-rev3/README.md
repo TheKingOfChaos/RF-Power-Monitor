@@ -106,6 +106,49 @@ Run on the saved board and schematic on 2026-12-06:
 - Calculations in `design/calcs.json` (`design/calcs.py`, all checks pass), simulations in `design/sim/` (buck and flyback, ngspice).
 - Bring-up measurements to take on the first board (rails, PoE detection and class, flyback, crystals, W5500, mains sense, LEDs): `design/tests.json`.
 
+## Datasheets
+
+Every part on the board, one PDF per datasheet (passives share their series datasheet), downloaded from LCSC/JLCPCB on 2026-12-06. The PDFs are on the [wiki page](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev3) under `design/datasheets/`; in this repository that folder is local only (see `.gitignore`), so the links below work on the wiki and in a working copy that has them.
+
+| Datasheet | Used for |
+|---|---|
+| [Korean Hroparts TYPE-C-31-M-12](design/datasheets/TYPE-C-31-M-12.pdf) | J1 |
+| [Uniroyal thick film chip resistors (0402 to 1206)](design/datasheets/Uniroyal-thick-film-chip-resistors.pdf) | 41 resistors, 23 values |
+| [Slkor B5819W SL](design/datasheets/B5819W-SL.pdf) | D1 |
+| [Yageo RC_L chip resistors](design/datasheets/Yageo-RC_L-chip-resistors.pdf) | 14 resistors, 7 values |
+| [Samsung CL series MLCC](design/datasheets/Samsung-CL-MLCC.pdf) | 40 capacitors, 10 values |
+| [Texas Instruments TLV62569DBVR](design/datasheets/TLV62569DBVR.pdf) | U1 |
+| [Sunlord SWPA3015S2R2MT](design/datasheets/SWPA3015S2R2MT.pdf) | L1 |
+| [Kinghelm KH-RJ45-56-8P8C-D](design/datasheets/KH-RJ45-56-8P8C-D.pdf) | J2 |
+| [HanRun HR601680](design/datasheets/HR601680.pdf) | T1 |
+| [MDD MB10S-50MIL](design/datasheets/MB10S-50MIL.pdf) | D101, D102 |
+| [SMAJ series 400 W TVS](design/datasheets/SMAJ-series-TVS.pdf) | D103, D104 (2 values) |
+| [Sunlord GZ1608 ferrite beads](design/datasheets/Sunlord-GZ1608-ferrite-beads.pdf) | FB1, FB101, FB102 (2 values) |
+| [Skyworks Si3404-A-GMR](design/datasheets/Si3404-A-GMR.pdf) | U101 |
+| [PDC FS32X106K101EGG (10 µF 100 V 1210)](design/datasheets/FS32X106K101EGG.pdf) | C103, C104 |
+| [Pulse PA1260NLT](design/datasheets/PA1260NLT.pdf) | T101 |
+| [M7 rectifier (M1-M7, SMA)](design/datasheets/M7.pdf) | D105 |
+| [SS34 Schottky (SS32-SS3200, SMA)](design/datasheets/SS34.pdf) | D106 |
+| [Texas Instruments TLV431AIDBZR](design/datasheets/TLV431AIDBZR.pdf) | U103 |
+| [Lite-On LTV-817S-TA1-C](design/datasheets/LTV-817S-TA1-C.pdf) | U102 |
+| [Fenghua general series MLCC (incl. 2 kV 1206/1808)](design/datasheets/FH-general-MLCC.pdf) | 12 capacitors, 5 values |
+| [Yageo CC X7R MLCC (CC0603KRX7R0BB103)](design/datasheets/CC0603KRX7R0BB103.pdf) | C5, C6, C7, C8 |
+| [WIZnet W5500](design/datasheets/W5500.pdf) | U3 |
+| [YXC X322525MOB4SI](design/datasheets/X322525MOB4SI.pdf) | Y1 |
+| [Raspberry Pi RP2040](design/datasheets/RP2040.pdf) | U4 |
+| [Abracon ABM8-272-T3](design/datasheets/ABM8-272-T3.pdf) | Y2 |
+| [Winbond W25Q16JVSNIQ](design/datasheets/W25Q16JVSNIQ.pdf) | U5 |
+| [XKB TS-1187A-B-A-B](design/datasheets/TS-1187A-B-A-B.pdf) | SW1, SW2, SW3 |
+| [Everlight 19-217/BHC-ZL1M2RY/6T](design/datasheets/19-217-BHC-ZL1M2RY-6T.pdf) | D2 |
+| [Kangnex WJ500V-5.08-2P](design/datasheets/WJ500V-5.08-2P.pdf) | J4 |
+| [SETfuse SCT1032T1A250V](design/datasheets/SCT1032T1A250V.pdf) | F1 |
+| [Lite-On LTV-814S-TA1](design/datasheets/LTV-814S-TA1.pdf) | U6 |
+| [Samsung CL10B105KB8NQNC](design/datasheets/CL10B105KB8NQNC.pdf) | C43 |
+| [Texas Instruments SN74LVC1G14DBVR](design/datasheets/SN74LVC1G14DBVR.pdf) | U7 |
+| [Kento KT-0805G green LED](design/datasheets/KT-0805G.pdf) | D3 |
+| [NCD0805R1 red LED](design/datasheets/NCD0805R1.pdf) | D4 |
+| [Texas Instruments TMP1075DR](design/datasheets/TMP1075DR.pdf) | U8 |
+
 ## Files
 
 | Path | Contents |
@@ -121,7 +164,7 @@ Run on the saved board and schematic on 2026-12-06:
 
 The schematic is generated: change `design/netlist.py`, run it, then `python3 kicad/tools/gen_sch.py`; do not edit the `.kicad_sch` by hand. The routed board is edited in KiCad. After any change to the board, save it and run `bash kicad/tools/fab.sh` and then `bash kicad/tools/images.sh` from this folder (needs `kicad-cli`, `zip` and `pdftoppm`, e.g. in WSL).
 
-AI Flow's working files (`aiflow-run/`, board iterations, field solves, logs) and the vendor datasheets stay out of git; see `.gitignore`.
+AI Flow's working files (`aiflow-run/`, board iterations, field solves, logs) and the datasheet PDFs stay out of git (the PDFs are on the wiki page); see `.gitignore`.
 
 ## Ordering
 
