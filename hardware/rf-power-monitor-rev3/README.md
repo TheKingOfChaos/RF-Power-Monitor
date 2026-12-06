@@ -42,7 +42,7 @@ Everything else (RP2040, W5500, USB-C, mains sense, TMP1075, buttons, LEDs, pin 
 | Output ripple | 40 mV calculated, 13 mV simulated | |
 | Parts cost | about 4.2 EUR per board (5.5 EUR with the transformer from Mouser), plus about 13 EUR JLCPCB Extended-part fees per order | |
 
-The values follow Skyworks' SI3404FB5V3KIT (UG485). U101's NC pins are tied to VNEG with the exposed pad, as datasheet table 5.1 asks. The loop is not tuned on hardware yet: R109 (10 ohm) is the loop injection point for a Bode measurement, and R13/C27 (EROUT RC, not fitted) leave room to change the compensation on the bench.
+The values follow Skyworks' SI3404FB5V3KIT (UG485). U101's NC pins are tied to VNEG with the exposed pad, as datasheet table 5.1 asks. The loop is not tuned on hardware yet: R109 (10 ohm) is the loop injection point for a Bode measurement, and R115/C111 (EROUT RC, not fitted) leave room to change the compensation on the bench.
 
 ## Firmware
 
@@ -90,7 +90,7 @@ The mains loop is fused (F1, T 1 A 250 VAC) and carries about 1.2 mA. Wiring to 
 - **HR601680 is not a PoE-rated transformer.** Its centre taps carry the mode A PoE current, about 40 mA DC here (802.3af allows 350 mA per pair): low risk, but outside its rating.
 - **The flyback is calculated and simulated only** (own behavioural ngspice model, `design/sim/`). Measure the loop, the switch node and the 802.3af detection and classification on the first board (`design/tests.json`).
 - **RP2040 exposed pad:** it is the chip's main ground. It has 2 vias (0.3 mm hole) to the In1 ground plane, in the gap between the paste openings, plus two traces to ground vias beside the package. More vias would need the +3V3, USB and VBUS_SENSE traces under the chip on the bottom layer rerouted.
-- **T101 (PA1260NLT)** had no JLCPCB stock (2026-11-28): buy about 30 from Mouser or DigiKey and send them to JLCPCB as consigned parts.
+- **T101 (PA1260NLT)** has no JLCPCB stock (2026-11-28 and 2026-12-06): buy about 30 from Mouser (939 in stock on 2026-12-06) or DigiKey (799) and send them to JLCPCB as consigned parts. The other 80 BOM lines had stock for 30 boards on 2026-12-06.
 - No TVS diodes on the Ethernet data lines, USB or mains connectors (D103 protects the PoE input only); no EMC or safety testing.
 - The rev 1 case does not fit; a new case is still to be made.
 
@@ -170,4 +170,4 @@ AI Flow's working files (`aiflow-run/`, board iterations, field solves, logs) st
 
 ## Ordering
 
-Upload `out/fab/rf-power-monitor-rev3-gerbers.zip` to JLCPCB with **4 layers**, stackup JLC04161H-7628, 1.6 mm, 1 oz outer copper, black solder mask, white silkscreen, ENIG, and the BOM and CPL for assembly. J3 (SWD) is not assembled. T101 is a consigned part (see Known limits). Check the stock again at order time, and check the rotation of J1 (USB-C), J2 (RJ45) and T101 in JLCPCB's placement preview.
+Upload `out/fab/rf-power-monitor-rev3-gerbers.zip` to JLCPCB with **4 layers**, stackup JLC04161H-7628, 1.6 mm, 1 oz outer copper, black solder mask, white silkscreen, ENIG, minimum via hole 0.2 mm (U101's exposed-pad vias and 2 beside it), and the BOM and CPL for assembly. J3 (SWD) is not assembled. T101 is a consigned part (see Known limits). Check the stock again at order time, and check the rotation of J1 (USB-C), J2 (RJ45) and T101 in JLCPCB's placement preview.
