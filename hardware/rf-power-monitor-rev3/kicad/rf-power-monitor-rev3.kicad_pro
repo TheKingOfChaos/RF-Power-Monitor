@@ -266,7 +266,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": ""
+      "sch_revision": "3.0"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -498,6 +498,7 @@
       "pin_to_pin": "error",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
@@ -833,8 +834,8 @@
   },
   "sheets": [
     [
-      "8007f60f-8433-4197-9cc5-99a513efadad",
-      "Root"
+      "2e45d1d2-c73f-46e5-98d6-3a9dc360bff5",
+      "rf-power-monitor-rev3"
     ]
   ],
   "text_variables": {},
