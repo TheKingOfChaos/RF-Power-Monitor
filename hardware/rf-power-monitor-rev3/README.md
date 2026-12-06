@@ -99,8 +99,9 @@ The mains loop is fused (F1, T 1 A 250 VAC) and carries about 1.2 mA. Wiring to 
 Run on the saved board and schematic on 2026-12-06:
 
 - ERC: 0 errors, 0 warnings.
-- DRC (KiCad 10, with the schematic compared): 0 errors, 0 unconnected.
+- DRC (KiCad 10, with the schematic compared): 0 errors, 0 unconnected. Warnings: the 8 diodes differ from their library footprints because of the cathode bars (updating footprints from the library removes the bars: run `cathode_bars.py` again), and R102's library name.
 - Schematic parity: warnings only, none a wrong connection: a schematic field ("Note") the footprints do not carry, pins the schematic marks unconnected that have no net on the board (spare RP2040 GPIOs, W5500 reserved pins, NC pins, T101's unused aux winding), and U5's footprint library name.
+- Polarity marks on the silkscreen: a pin 1 dot by every chip and transformer, a cathode bar on every diode and LED (`kicad/tools/pin1_dots.py`, `cathode_bars.py`).
 - Pinouts checked against the datasheets: PA1260NLT winding phasing (dots on pins 3 and 8/7), Si3404, MB10S, TLV431 DBZ, LTV-817, LTV-814, diode directions.
 - The Gerbers in `out/fab/` match the saved board; the copper pours are filled.
 - Calculations in `design/calcs.json` (`design/calcs.py`, all checks pass), simulations in `design/sim/` (buck and flyback, ngspice).

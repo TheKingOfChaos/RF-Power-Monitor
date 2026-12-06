@@ -5155,6 +5155,17 @@
 			(layer "F.SilkS")
 			(uuid "de699020-a29a-4525-a22d-28ad5ded289c")
 		)
+		(fp_rect
+			(start -2.3 1.06)
+			(end -2.7 -1.06)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "7d236dc1-e944-5981-894c-8c70679f2794")
+		)
 		(fp_line
 			(start 2.35 1.15)
 			(end -2.35 1.15)
@@ -6023,6 +6034,17 @@
 			(uuid "d68cd638-0c53-4673-af58-696542368ae0")
 		)
 		(fp_rect
+			(start -1.424999 -0.795)
+			(end -1.825 0.795)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "5a1adaa0-1538-5ee2-83d5-219af133609f")
+		)
+		(fp_rect
 			(start -1.48 -0.73)
 			(end 1.48 0.73)
 			(stroke
@@ -6689,6 +6711,17 @@
 			)
 			(layer "F.SilkS")
 			(uuid "49f3221f-da6c-4122-b881-782f503ea220")
+		)
+		(fp_rect
+			(start -1.625 -1.02)
+			(end -2.025 1.02)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "59636b5c-e43b-5edb-a095-805b9872ae36")
 		)
 		(fp_rect
 			(start -1.68 -0.95)
@@ -7900,6 +7933,17 @@
 			)
 			(layer "F.SilkS")
 			(uuid "dff34e10-67ca-4b77-95c8-838244782165")
+		)
+		(fp_rect
+			(start -3.75 -0.900001)
+			(end -3.45 0.9)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "36d4857f-73ff-5d22-a362-b4576750a306")
 		)
 		(fp_line
 			(start -3.5 -1.75)
@@ -11553,7 +11597,7 @@
 		(descr "Pulse PA1260NLT EP13 SMT flyback transformer, 10 pins, AI-generated from Pulse P675.C p.14 (see gen_pa1260nlt.py)")
 		(tags "transformer flyback PoE EP13 Pulse")
 		(property "Reference" "T101"
-			(at 7.925 8.443 0)
+			(at 8.325 8.443 0)
 			(layer "F.SilkS")
 			(uuid "3ddb6123-f56e-5ae6-979f-373153b62a94")
 			(effects
@@ -18560,6 +18604,17 @@
 			(uuid "2a520250-5d18-42ed-be48-291742c7b138")
 		)
 		(fp_rect
+			(start -1.625 -1.02)
+			(end -2.025 1.02)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "67a6a0d7-cf8b-5ed1-9d6a-b47545bebcfb")
+		)
+		(fp_rect
 			(start -1.68 -0.95)
 			(end 1.68 0.95)
 			(stroke
@@ -19187,7 +19242,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D104"
-			(at -4.375 -0.363 0)
+			(at -4.775 -0.363 0)
 			(layer "F.SilkS")
 			(uuid "c3f8908c-82bd-5567-9b53-e4a0cd89ebf1")
 			(effects
@@ -19292,6 +19347,17 @@
 			)
 			(layer "F.SilkS")
 			(uuid "0733da93-54a5-4c94-9824-68709651eb51")
+		)
+		(fp_rect
+			(start -3.45 -1.71)
+			(end -3.85 1.71)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "400eebbd-4ade-52d1-a8d8-ddbbc45ef5c6")
 		)
 		(fp_line
 			(start 3.5 -1.75)
@@ -30885,7 +30951,7 @@
 		(descr "Diode SMA (DO-214AC)")
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D105"
-			(at -4.375 -0.363 0)
+			(at -4.775 -0.363 0)
 			(layer "F.SilkS")
 			(uuid "56bc067a-d63c-5542-b5ba-bfa4b4753766")
 			(effects
@@ -30990,6 +31056,17 @@
 			)
 			(layer "F.SilkS")
 			(uuid "5a07dbdc-6a44-4dff-952a-b967e5bdb98c")
+		)
+		(fp_rect
+			(start -3.45 -1.71)
+			(end -3.85 1.71)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "30a1a1d9-d438-56b4-bf9d-e07e8ec3765b")
 		)
 		(fp_line
 			(start 3.5 -1.75)
@@ -32248,6 +32325,17 @@
 			)
 			(layer "F.SilkS")
 			(uuid "a418994c-cdbf-4336-a459-c220b00f2971")
+		)
+		(fp_rect
+			(start -3.45 -1.71)
+			(end -3.649999 1.71)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "bfe13179-d319-5fd3-9321-4f50ed0acf2e")
 		)
 		(fp_line
 			(start 3.5 -1.75)

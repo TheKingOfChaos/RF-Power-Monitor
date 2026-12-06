@@ -10,7 +10,10 @@ B=kicad/rf-power-monitor-rev3.kicad_pcb
 N=rf-power-monitor-rev3
 I=out/img
 mkdir -p "$I"
-r() { kicad-cli pcb render -w 1800 -h 1100 --quality high --background opaque "$@" "$B" >/dev/null; }
+# follow_pcb_editor + the stackup colours: black solder mask, white silkscreen, ENIG pads, as built
+# (the default preset, follow_plot_settings, renders bare copper without mask or silkscreen)
+r() { kicad-cli pcb render -w 1800 -h 1100 --quality high --background opaque \
+  --preset follow_pcb_editor --use-board-stackup-colors "$@" "$B" >/dev/null; }
 r --side top --zoom 1.0 -o "$I/board-top.png"
 r --side bottom --zoom 1.0 -o "$I/board-bottom.png"
 r --rotate "-40,0,-25" --zoom 0.8 --perspective -o "$I/board-iso-left.png"
