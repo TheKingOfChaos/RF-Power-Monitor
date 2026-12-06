@@ -27,7 +27,7 @@ R103,2.2k,poe,0402WGF2201TCE,,R_0402_1005Metric,LCSC,C25879,3883509,https://www.
 R104,100R,poe,0402WGF1000TCE,,R_0402_1005Metric,LCSC,C25076,8939644,https://www.lcsc.com/product-detail/C25076.html,"RCLASS 100 + 33 = 133 ohm, Class 1"
 R105,33R,poe,0402WGF330JTCE,,R_0402_1005Metric,LCSC,C25105,3738812,https://www.lcsc.com/product-detail/C25105.html,RCLASS
 R106,100k,poe,0402WGF1003TCE,,R_0402_1005Metric,LCSC,C25741,10809342,https://www.lcsc.com/product-detail/C25741.html,"RFREQ, ~195 kHz"
-U101,Si3404-A-GMR,poe,Si3404-A-GMR,Skyworks,Si3404_QFN-20-1EP_4x4mm,LCSC,C461934,3223,https://www.lcsc.com/product-detail/C461934.html,"PD + flyback; FBH (2) to VPOS, FBL (4) to VSS, HSO (8) to ISNS, VT15 (16) open, NC pins and ePad to VNEG (kit netlist)"
+U101,Si3404-A-GMR,poe,Si3404-A-GMR,Skyworks,Si3404_QFN-20-1EP_4x4mm,LCSC,C461934,3223,https://www.lcsc.com/product-detail/C461934.html,"PD + flyback; FBH (2) to VPOS, FBL (4) to VSS, HSO (8) to ISNS, VT15 (16) open, NC pins 7, 11, 12, 14, 15, 17, 20 and ePad to VNEG: datasheet table 5.1 ""Connect to VNEG for better thermal performance"" (kit netlist too)"
 R107,1R,poe,0805W8F100KT5E,,R_0805_2012Metric,LCSC,C25271,284891,https://www.lcsc.com/product-detail/C25271.html,RSENSE: 270 mA trip
 C102,100nF,poe,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://www.lcsc.com/product-detail/C1525.html,CREG 82-220 nF
 C103,10uF 100V,poe,FS32X106K101EGG,,C_1210_3225Metric,LCSC,C5156756,573263,https://www.lcsc.com/product-detail/C5156756.html,input bulk + hot loop

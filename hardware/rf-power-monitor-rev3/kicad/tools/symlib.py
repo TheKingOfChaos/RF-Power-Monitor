@@ -174,7 +174,7 @@ def project_symbols():
         descr="Skyworks Si3404 IEEE 802.3 Type 1 PoE PD interface with integrated hotswap and flyback switch, QFN-20 4x4; NC pins to VNEG (datasheet table 5.1)",
         ds="https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/si3404-datasheet.pdf")
     S["PA1260NLT"] = box(
-        "PA1260NLT", "T", "PA1260NLT", 15.24,
+        "PA1260NLT", "T", "PA1260NLT", 25.4,
         [("3", "PRI (dot)", "passive"), ("4", "PRI", "passive"), ("2", "AUX (dot)", "passive"), ("1", "AUX", "passive"), ("5", "NC", "no_connect")],
         [("8", "SEC (dot)", "passive"), ("7", "SEC (dot)", "passive"), ("10", "SEC", "passive"), ("9", "SEC", "passive"), ("6", "NC", "no_connect")],
         descr="Pulse PA1260NLT EP13 PoE flyback transformer, 77.4 uH, Np:Ns 3.67, Np:Naux 2.5, 1500 Vrms (P675.C p.2)",
@@ -185,7 +185,7 @@ def project_symbols():
         descr="MDD MB10S bridge rectifier 1000 V 1 A, MBS: pin 1 +, pin 2 -, pins 3/4 AC (MDD datasheet 2024A2)",
         ds="https://www.lcsc.com/product-detail/C2488.html")
     S["TLV431_DBZ"] = box(
-        "TLV431_DBZ", "U", "TLV431", 7.62,
+        "TLV431_DBZ", "U", "TLV431", 12.7,
         [("1", "REF", "input")], [("2", "K", "passive")], bottom=[("3", "A", "passive")],
         descr="TI TLV431 1.24 V shunt regulator, SOT-23 (DBZ): REF 1, CATHODE 2, ANODE 3 (SLVS139Z table 4-1)",
         ds="https://www.ti.com/lit/ds/symlink/tlv431.pdf")

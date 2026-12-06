@@ -98,6 +98,11 @@ BLOCKS = [
 ]
 
 L = {}
+# parts whose package-library symbol is a large box (reads like an IC): drawn with the small R / LED symbol
+# reference / value offsets for parts the general rule puts on their own pins
+FIELDS = {"J4": ((0, -5.08), (0, 7.62)),
+          **{c: ((0, -2.54), (-4.5, 2.54)) for c in ("C5", "C6", "C7", "C8")}}   # Bob Smith values clear of the BS_COM wire
+SMALL_SYMBOL = {"R4", "R14", "R15", "R16", "R38", "R40", "R41", "R114", "D3", "D4"}
 
 
 def put(ref, x, y, rot=0):
@@ -110,15 +115,15 @@ put("R1", 70, 100)
 put("R2", 80, 100)
 put("D1", 75, 30, 180)
 put("R3", 100, 55)
-put("R4", 100, 75, 270)
-put("C1", 115, 60)
-put("C2", 125, 60)
-put("C3", 138, 60)
-put("U1", 160, 60)
-put("L1", 185, 45, 90)
+put("R4", 100, 75)
+put("C1", 110, 60)
+put("C2", 120, 60)
+put("C3", 130, 60)
+put("U1", 170, 60)
+put("L1", 192, 40, 90)
 put("C4", 205, 65)
-put("R5", 180, 90)
-put("R6", 180, 105)
+put("R5", 195, 90)
+put("R6", 195, 105)
 # PoE
 put("J2", 250, 60)
 put("T1", 305, 60)
@@ -144,18 +149,18 @@ put("R106", 700, 35)
 put("U101", 725, 105)
 put("R107", 700, 160)
 put("C102", 760, 160)
-put("C103", 755, 35)
-put("C104", 765, 35)
-put("C105", 775, 35)
+put("C103", 605, 130)
+put("C104", 620, 130)
+put("C105", 635, 130)
 put("T101", 795, 100)
-put("D104", 790, 40)
-put("D105", 805, 55, 90)
-put("D106", 818, 80, 180)
-put("C106", 815, 60)
-put("R108", 825, 60)
-put("C107", 800, 140)
-put("C108", 810, 140)
-put("C109", 820, 140)
+put("D104", 760, 35)
+put("D105", 785, 55)
+put("D106", 805, 80, 180)
+put("C106", 812, 40)
+put("R108", 812, 58)
+put("C107", 790, 150)
+put("C108", 802, 150)
+put("C109", 814, 150)
 put("R109", 700, 215, 90)
 put("R110", 720, 215, 90)
 put("R111", 745, 215)
@@ -164,7 +169,7 @@ put("U103", 770, 250)
 put("C110", 790, 220, 90)
 put("R113", 810, 220, 90)
 put("U102", 705, 265)
-put("R114", 665, 230)
+put("R114", 665, 230, 90)
 put("R115", 665, 260)
 put("C111", 665, 285)
 put("C112", 615, 200)
@@ -175,7 +180,7 @@ put("C115", 615, 280)
 put("U3", 470, 85)
 put("FB1", 430, 30)
 for i, c in enumerate(("C11", "C12", "C13", "C14", "C15", "C16", "C17", "C26", "C18")):
-    put(c, 420 + i * 8, 145)
+    put(c, 420 + i * 10, 145)
 put("C19", 420, 170)
 put("C20", 440, 170)
 put("R11", 460, 170)
@@ -185,46 +190,46 @@ put("R13", 560, 95, 90)
 put("C21", 522, 95)
 put("C22", 578, 108)
 for i, r in enumerate(("R14", "R15", "R16")):
-    put(r, 532, 140 + i * 10)
-put("R25", 570, 145)
-put("R26", 580, 145)
+    put(r, 532, 140 + i * 10, 90)
+put("R25", 555, 145)
+put("R26", 570, 145)
 put("R17", 425, 185, 90)
 put("R18", 425, 197, 90)
 put("R19", 445, 192, 180)
 put("R20", 455, 192, 180)
 put("C23", 485, 185, 90)
-put("R21", 500, 185, 90)
+put("R21", 512, 185, 90)
 put("C24", 485, 200, 90)
-put("R22", 500, 200, 90)
+put("R22", 512, 200, 90)
 put("R23", 525, 190, 180)
-put("R24", 535, 190, 180)
-put("C25", 560, 185)
+put("R24", 545, 190, 180)
+put("C25", 572, 185)
 # RP2040
 put("U4", 70, 230)
-put("U5", 150, 175)
-put("C42", 165, 165)
-put("Y2", 150, 222)
-put("R29", 150, 208, 90)
-put("C40", 140, 235)
-put("C41", 160, 235)
-put("R27", 140, 255, 90)
-put("R28", 140, 268, 90)
+put("U5", 170, 175)
+put("C42", 192, 205)
+put("Y2", 150, 228)
+put("R29", 150, 207, 90)
+put("C40", 140, 252)
+put("C41", 160, 252)
+put("R27", 140, 266, 90)
+put("R28", 140, 279, 90)
 put("R30", 190, 165, 90)
 put("SW1", 210, 165)
 put("R31", 190, 185, 90)
 put("SW2", 210, 185)
 put("J3", 215, 215)
 put("R32", 185, 245, 90)
-put("D2", 212, 245, 180)
+put("D2", 222, 245, 180)
 for i, c in enumerate(("C27", "C28", "C29", "C30", "C31", "C32", "C33", "C34", "C35", "C39")):
-    put(c, 20 + i * 9, 305)
+    put(c, 20 + i * 11, 305)
 for i, c in enumerate(("C36", "C37", "C38")):
-    put(c, 125 + i * 9, 305)
+    put(c, 135 + i * 11, 305)
 # sensor
 put("U8", 295, 180)
 put("C45", 325, 160)
-put("R40", 357, 158)
-put("R41", 357, 170)
+put("R40", 357, 158, 90)
+put("R41", 357, 170, 90)
 put("SW3", 390, 185, 270)
 # mains
 put("J4", 285, 270, 180)
@@ -238,7 +243,7 @@ put("C43", 420, 290)
 put("R37", 430, 255, 180)
 put("U7", 470, 270)
 put("C44", 495, 240)
-put("R38", 530, 250)
+put("R38", 530, 250, 90)
 put("D3", 530, 265)
 put("D4", 530, 292)
 put("R39", 575, 292, 270)
@@ -248,10 +253,16 @@ _tps = sorted((c["ref"] for c in json.load(open(os.path.join(ROOT, "design", "ne
 for i, _ref in enumerate(_tps):
     put(_ref, 20 + (i % 14) * 26, 352 + (i // 14) * 22)
 for i in range(4):
-    put(f"H{i + 1}", 420 + i * 15, 395)
+    put(f"H{i + 1}", 400 + i * 15, 395)
 FLAGS = [("GND", 470, 398), ("+3V3", 490, 395), ("3V3A", 510, 395), ("VBUS", 530, 395), ("CHASSIS", 550, 398), ("VSYS", 570, 395)]
 # rev3: primary-side rails are driven by passive parts (bridges, hotswap): PWR_FLAG + label
-LABEL_FLAGS = [("POE_VPOS", 600, 320), ("POE_VNEG", 640, 320), ("POE_VSS", 680, 320)]
+LABEL_FLAGS = [("POE_VPOS", 600, 300), ("POE_VNEG", 625, 300), ("POE_VSS", 650, 300)]
+# free text (x, y = bottom left)
+TEXTS = [
+    (705, 142, "U101 NC pins 7, 11, 12, 14, 15, 17, 20 are tied to POE_VNEG with\n"
+               "the ePad (21): Si3404 datasheet table 5.1, \"Connect to VNEG for\n"
+               "better thermal performance\" (as the SI3404FB5V3KIT)."),
+]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -282,14 +293,21 @@ class Sheet:
         self.used = set()
 
     def symbol(self, lib_name, ref, value, x, y, rot, fp="", props=None, in_bom=True, on_board=True, uid=None,
-               hide_ref=False):
+               hide_ref=False, hide_value=False, value_at=None):
         uid = uid or U("sym", ref)
         self.used.add(lib_name)
         pdefs = self.pins[lib_name]
         rr = rot % 360
         trot = 90 if rr in (90, 270) else 0
-        if lib_name in POWER or lib_name == "PWR_FLAG":
-            ro, vo, jr, jv = (0, 0), (0, 0), "", ""
+        if ref in FIELDS:
+            ro, vo = FIELDS[ref]
+            jr = jv = ""
+        elif ref.startswith("TP") and not ref.startswith("#"):
+            ro, vo, jr, jv = (1.27, -4.45), (0, 0), " (justify left)", ""
+        elif value_at is not None:      # power symbols: the name sits past the body, centred, always horizontal
+            ro, vo, jr, jv = (0, 0), value_at, "", ""
+        elif lib_name in POWER or lib_name == "PWR_FLAG":
+            ro, vo, jr, jv = (0, 0), (0, -3.81), "", ""
             trot = 0
         else:
             pts = [xform(p[0], p[1], 0, 0, rr) for p in pdefs.values()] or [(0, 0)]
@@ -301,10 +319,11 @@ class Sheet:
             elif maxy - miny < 1 and len(pdefs) <= 3:     # horizontal two-terminal: text above / below
                 ro, vo, jr, jv = (0, -2.54), (0, 2.54), "", ""
             else:
-                ro, vo, jr, jv = (0, miny - 6.35), (0, maxy + 6.35), "", ""
+                ro, vo, jr, jv = (0, miny - 8.89), (0, maxy + 8.89), "", ""
         ps = [f'(property "Reference" {q(ref)} (at {f(x + ro[0])} {f(y + ro[1])} {trot}){" (hide yes)" if hide_ref else ""} '
               f'{font(1.27, jr)})',
-              f'(property "Value" {q(value)} (at {f(x + vo[0])} {f(y + vo[1])} {trot}) {font(1.27, jv)})',
+              f'(property "Value" {q(value)} (at {f(x + vo[0])} {f(y + vo[1])} {trot}){" (hide yes)" if hide_value else ""} '
+              f'{font(1.27, jv)})',
               f'(property "Footprint" {q(fp)} (at {f(x)} {f(y)} 0) (hide yes) {font()})',
               f'(property "Datasheet" "" (at {f(x)} {f(y)} 0) (hide yes) {font()})']
         for k, v in (props or {}).items():
@@ -328,8 +347,11 @@ class Sheet:
         else:
             rot = {(0, -1): 0, (0, 1): 180, (1, 0): 270, (-1, 0): 90}[body_dir]
         self.npwr += 1
+        # the name past the body, never on the pin: above an up arrow, below a ground, beside a sideways one
+        dx, dy = body_dir
+        va = (0, dy * 4.6) if dx == 0 else (dx * (3.6 + 0.55 * len(net)), -1.0)
         self.symbol(net, f"#PWR{self.npwr:03d}", net, x, y, rot, in_bom=False, on_board=False,
-                    uid=U("pwr", *key), hide_ref=True)
+                    uid=U("pwr", *key), hide_ref=True, value_at=va)
 
     def label(self, net, x, y, ang, key):
         just = "left" if ang in (0, 90) else "right"
@@ -387,12 +409,15 @@ def main():
     for c in nl["components"]:
         lib_name = pcm[c["ref"]][0] if c["ref"] in pcm else c["sym"].split(":")[1]
         fp_id = pcm[c["ref"]][1] if c["ref"] in pcm else c["fp"]
+        if c["ref"] in SMALL_SYMBOL:   # package symbol drawn as a large box: the small R / LED symbol, footprint kept
+            lib_name = c["sym"].split(":")[1]
         x, y, rot = L[c["ref"]]
         props = {{"mpn": "MPN", "mfr": "Manufacturer", "lcsc": "LCSC"}[k]: c[k] for k in ("mpn", "mfr", "lcsc") if c.get(k)}
         if c.get("note"):
             props["Note"] = c["note"]
         sh.symbol(lib_name, c["ref"], c["value"], x, y, rot, fp_id, props,
-                  in_bom=not c.get("exclude_from_bom"), on_board=True)
+                  in_bom=not c.get("exclude_from_bom"), on_board=True,
+                  hide_value=c["ref"].startswith(("TP", "H")))
         pdefs = sh.pins[lib_name]
         for num, (px, py, ang, ln, ptype, hidden) in pdefs.items():
             sx, sy = xform(px, py, x, y, rot)
@@ -453,7 +478,7 @@ def main():
                       math.dist(A, B) <= 30)
             two = len(sh.pins[a["lib"]]) <= 2 and len(sh.pins[b["lib"]]) <= 2
             parallel = (two and a["ref"] != b["ref"] and a["d"] == b["d"] and a["net"] not in POWER and
-                        ((a["d"][1] != 0 and A[1] == B[1]) or (a["d"][0] != 0 and A[0] == B[0])) and math.dist(A, B) <= 12)
+                        ((a["d"][1] != 0 and A[1] == B[1]) or (a["d"][0] != 0 and A[0] == B[0])) and math.dist(A, B) <= 13)
             if (same_side or facing or parallel) and clear(A, B) and find(i) != find(j):
                 parent[find(i)] = find(j)
                 wires.append((A, B, (a["ref"], a["num"], b["ref"], b["num"])))
@@ -484,7 +509,7 @@ def main():
         # pick the pin whose direction suits the marker best
         want = (0, 1) if net in GNDLIKE else (0, -1)
         best = sorted(g, key=lambda p: (p["d"] != want, p["d"][1] == 0, p["ref"], p["num"]))[0]
-        multi = len(sh.pins[best["lib"]]) > 3
+        multi = len(sh.pins[best["lib"]]) >= 3
         if len(g) > 1 and net not in POWER:   # same-side group: label at the outermost pin
             best = sorted(g, key=lambda p: (p["y"], p["x"]))[-1 if g[0]["d"][0] == 0 else 0]
         sh.marker(net, best["x"], best["y"], best["d"], (best["ref"], best["num"]), multi)
@@ -500,6 +525,10 @@ def main():
                   uid=U("flg", net), hide_ref=True)
         sh.label(net, x, y, 270, ("flag", net))
 
+    for x, y, text in TEXTS:
+        sh.items.append(f'(text {q(text)} (exclude_from_sim no) (at {f(x)} {f(y)} 0) '
+                        f'{font(1.27, " (justify left bottom)")} (uuid "{U("text", text)}"))')
+
     for title, x0, y0, x1, y1, note in BLOCKS:
         sh.items.append(f'(rectangle (start {f(x0)} {f(y0)}) (end {f(x1)} {f(y1)}) (stroke (width 0.254) (type dash)) '
                         f'(fill (type none)) (uuid "{U("frame", title)}"))')
@@ -511,7 +540,7 @@ def main():
 
     head = (f'(kicad_sch (version 20260101) (generator "eeschema") (generator_version "10.0") (uuid "{root}") (paper "A1") '
             f'(title_block (title "RF-Power-Monitor rev3") (date "2026-11-28") (rev "3.0") (company "Kenneth Foli Jørgensen") '
-            f'(comment 1 "RP2040 + W5500 + WIZPoE-P1 on one board; mains detect GP27, TMP1075, factory reset GP22") '
+            f'(comment 1 "RP2040 + W5500 + isolated 802.3af PD (Si3404) on one board; mains detect GP27, TMP1075, factory reset GP22") '
             f'(comment 2 "Generated by kicad/tools/gen_sch.py from design/netlist.json: edit those, not this file")) ')
     used = set(sh.used)
     body = embedded_all({k: v for k, v in syms.items() if k in used}) + " " + " ".join(sh.items)

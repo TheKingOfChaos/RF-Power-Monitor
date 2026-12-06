@@ -456,7 +456,7 @@
    "lcsc": "C461934",
    "mpn": "Si3404-A-GMR",
    "mfr": "Skyworks",
-   "note": "PD + flyback; FBH (2) to VPOS, FBL (4) to VSS, HSO (8) to ISNS, VT15 (16) open, NC pins and ePad to VNEG (kit netlist)",
+   "note": "PD + flyback; FBH (2) to VPOS, FBL (4) to VSS, HSO (8) to ISNS, VT15 (16) open, NC pins 7, 11, 12, 14, 15, 17, 20 and ePad to VNEG: datasheet table 5.1 \"Connect to VNEG for better thermal performance\" (kit netlist too)",
    "pins": {
     "1": "POE_ISNS",
     "2": "POE_VPOS",

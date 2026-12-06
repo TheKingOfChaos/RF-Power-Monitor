@@ -168,7 +168,7 @@ P("U101", "Si3404-A-GMR", f"{LIB}:Si3404", f"{LIB}:Si3404_QFN-20-1EP_4x4mm",
   {1: "POE_ISNS", 2: "POE_VPOS", 3: "POE_EROUT", 4: "POE_VSS", 5: "POE_VDD", 6: "POE_RDET", 7: "POE_VNEG",
    8: "POE_ISNS", 9: "POE_RCL", 10: "POE_RFREQ", 11: "POE_VNEG", 12: "POE_VNEG", 13: "POE_VPOS", 14: "POE_VNEG",
    15: "POE_VNEG", 16: None, 17: "POE_VNEG", 18: "POE_SWO", 19: "POE_VSS", 20: "POE_VNEG", 21: "POE_VNEG"},
-  "C461934", "Si3404-A-GMR", "Skyworks", note="PD + flyback; FBH (2) to VPOS, FBL (4) to VSS, HSO (8) to ISNS, VT15 (16) open, NC pins and ePad to VNEG (kit netlist)")
+  "C461934", "Si3404-A-GMR", "Skyworks", note="PD + flyback; FBH (2) to VPOS, FBL (4) to VSS, HSO (8) to ISNS, VT15 (16) open, NC pins 7, 11, 12, 14, 15, 17, 20 and ePad to VNEG: datasheet table 5.1 \"Connect to VNEG for better thermal performance\" (kit netlist too)")
 R2("R107", "1R", R0805, "POE_ISNS", "POE_VSS", "C25271", "0805W8F100KT5E", "RSENSE: 270 mA trip")
 C2("C102", "100nF", C0402, "POE_VDD", "POE_VSS", "C1525", "CL05B104KO5NNNC", "CREG 82-220 nF")
 C2("C103", "10uF 100V", C1210, "POE_VPOS", "POE_VSS", "C5156756", "FS32X106K101EGG", "input bulk + hot loop")
