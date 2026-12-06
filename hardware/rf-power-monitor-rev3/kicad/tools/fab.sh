@@ -32,9 +32,11 @@ rm -rf "$T"
 # Schematic PDF
 kicad-cli sch export pdf -o "$O/$N-schematic.pdf" "$S" >/dev/null
 
-# 3D: STEP (git keeps it zipped) and GLB
+# 3D: STEP (git keeps it zipped) and GLB (Z-up)
 kicad-cli pcb export step --subst-models --force -o "out/3d/$N.step" "$B" >/dev/null
 kicad-cli pcb export glb --subst-models --force -o "out/3d/$N.glb" "$B" >/dev/null
+# kicad-cli writes glTF Y-up; the wiki's 3D viewer is Z-up, so turn the board flat
+python3 kicad/tools/glb_zup.py "out/3d/$N.glb" >/dev/null
 cp "out/3d/$N.step" "$O/"
 rm -f "out/3d/$N-step.zip" && (cd out/3d && zip -q -9 "$N-step.zip" "$N.step")
 
