@@ -159,7 +159,7 @@ Every part on the board, one PDF per datasheet (passives share their series data
 | `design/` | Brief, requirements, netlist (`netlist.py` writes `netlist.json` and `bom.csv`), BOM with LCSC numbers and stock (2026-11-28), calculations, simulations, part checks, supply risk, bring-up tests |
 | `design/datasheets/` | Datasheet of every part (36 PDFs, see Datasheets) |
 | `out/fab/` | Gerbers (zip), JLCPCB BOM and CPL, schematic PDF: see its [README](out/fab/README.md) for the order settings |
-| `out/3d/` | 3D model as GLB (Z-up, `kicad/tools/glb_zup.py`), and the STEP zipped (`rf-power-monitor-rev3-step.zip`) |
+| `out/3d/` | 3D model as GLB with solder mask, silkscreen and pads (Z-up and quantized: `kicad/tools/glb_zup.py`, `glb_quantize.py`), and the STEP zipped (`rf-power-monitor-rev3-step.zip`) |
 | `out/img/` | Renders: top, bottom, isometric, schematic, field solve |
 | `aiflow/` | AI Flow spec and placement moves |
 

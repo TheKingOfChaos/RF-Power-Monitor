@@ -34,7 +34,13 @@ kicad-cli sch export pdf -o "$O/$N-schematic.pdf" "$S" >/dev/null
 
 # 3D: STEP (git keeps it zipped) and GLB (Z-up)
 kicad-cli pcb export step --subst-models --force -o "out/3d/$N.step" "$B" >/dev/null
-kicad-cli pcb export glb --subst-models --force -o "out/3d/$N.glb" "$B" >/dev/null
+# GLB with the ENIG pads, black solder mask and white silkscreen from the stackup, so it looks like the built board;
+# without these flags kicad-cli writes only the bare FR4 body and the parts. Tracks and pours are left out: they are
+# hidden under the mask and would take the file from 13 to 36 MB
+kicad-cli pcb export glb --subst-models --force --include-pads --include-soldermask --include-silkscreen \
+  -o "out/3d/$N.glb" "$B" >/dev/null
+# 13 MB is over what the wiki viewer loads by itself: merge KiCad's per-face primitives, 16/8-bit vertices (about 5.5 MB)
+python3 kicad/tools/glb_quantize.py "out/3d/$N.glb" >/dev/null
 # kicad-cli writes glTF Y-up; the wiki's 3D viewer is Z-up, so turn the board flat
 python3 kicad/tools/glb_zup.py "out/3d/$N.glb" >/dev/null
 cp "out/3d/$N.step" "$O/"
