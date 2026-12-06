@@ -1,0 +1,2 @@
+# Datasheets and exports are binary: no line-ending conversion (Windows git has autocrlf=true)
+*.pdf binary
