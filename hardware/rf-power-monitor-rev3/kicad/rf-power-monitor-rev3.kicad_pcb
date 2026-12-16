@@ -164,7 +164,7 @@
 		(descr "SMD Tactile Switch, http://www.helloxkb.com/public/images/pdf/TS-1187A-X-X-X.pdf")
 		(tags "SPST Tactile Switch")
 		(property "Reference" "SW1"
-			(at -2.691 -3.525 0)
+			(at -3.291 -3.525 0)
 			(layer "F.SilkS")
 			(uuid "eb27d747-9790-5b78-9d83-95089a21a526")
 			(effects
@@ -39310,7 +39310,7 @@
 		)
 	)
 	(gr_text "FACTORY RESET"
-		(at 123.411 154.975 0)
+		(at 124.011 154.975 0)
 		(layer "F.SilkS")
 		(uuid "e8c7de0b-e35e-5318-9afb-704805d5a931")
 		(effects
@@ -39332,7 +39332,7 @@
 		)
 	)
 	(gr_text "MAINS ON"
-		(at 143.751 159 0)
+		(at 144.101 159 0)
 		(layer "F.SilkS")
 		(uuid "8134ae50-5330-53ad-910e-4e6b1c9ca630")
 		(effects
