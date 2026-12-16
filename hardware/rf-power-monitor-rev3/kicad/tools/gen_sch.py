@@ -82,9 +82,9 @@ BLOCKS = [
     ("RP2040, flash, clock, USB, buttons, SWD", 10, 140, 260, 330,
      "Raspberry Pi Pico core: 12 MHz crystal, W25Q16 2 MB flash, BOOTSEL on QSPI_SS.\n"
      "Pin map unchanged (firmware board = pico): GP4/5 I2C0, GP16-21 W5500, GP22 factory reset,\n"
-     "GP24 VBUS sense, GP25 status LED, GP27 MAINS_OK."),
-    ("Ambient temperature, factory reset", 265, 140, 405, 215,
-     "TMP1075 at 0x48 (A0-A2 to GND), placed away from U1, U3, U4.\nSW3: hold 10 s for factory reset."),
+     "GP24 VBUS sense, GP25 status LED, GP27 MAINS_OK.\nJ6 (not fitted): inputs GP1 / GP3 through 1k (R42, R43)."),
+    ("Ambient temperature, factory reset, I2C header", 265, 140, 405, 215,
+     "TMP1075 at 0x48 (A0-A2 to GND), placed away from U1, U3, U4.\nSW3: hold 10 s for factory reset. J5 (not fitted): I2C0, Qwiic order."),
     ("Mains sense, 230 VAC (rev1 circuit, unchanged)", 265, 220, 585, 330,
      "DANGER 230 VAC: J4, F1, R33-R36, U6 inputs: 6.5 mm clearance, 6.4 mm creepage to everything else.\n"
      "U6 pulls SENSE low on both half cycles; C43/R37 bridge the zero crossings; U7 gives MAINS_OK (HIGH = mains)."),
@@ -221,6 +221,9 @@ put("SW2", 210, 185)
 put("J3", 215, 215)
 put("R32", 185, 245, 90)
 put("D2", 222, 245, 180)
+put("R42", 185, 268, 90)
+put("R43", 185, 281, 90)
+put("J6", 225, 274)
 for i, c in enumerate(("C27", "C28", "C29", "C30", "C31", "C32", "C33", "C34", "C35", "C39")):
     put(c, 20 + i * 11, 305)
 for i, c in enumerate(("C36", "C37", "C38")):
@@ -231,6 +234,7 @@ put("C45", 325, 160)
 put("R40", 357, 158, 90)
 put("R41", 357, 170, 90)
 put("SW3", 390, 185, 270)
+put("J5", 335, 192)
 # mains
 put("J4", 285, 270, 180)
 put("F1", 310, 270, 270)

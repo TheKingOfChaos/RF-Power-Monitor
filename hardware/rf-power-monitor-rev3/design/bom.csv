@@ -148,3 +148,5 @@ C45,100nF,sensor,CL05B104KO5NNNC,,C_0402_1005Metric,LCSC,C1525,27776782,https://
 R40,4.7k,sensor,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,
 R41,4.7k,sensor,0402WGF4701TCE,,R_0402_1005Metric,LCSC,C25900,11650236,https://www.lcsc.com/product-detail/C25900.html,
 SW3,FACTORY RESET,sensor,TS-1187A-B-A-B,XKB,SW_Push_1P1T_XKB_TS-1187A,LCSC,C318884,620598,https://www.lcsc.com/product-detail/C318884.html,"GP22 to GND, hold 10 s (internal pull-up)"
+R42,1k,mcu,0402WGF1001TCE,,R_0402_1005Metric,LCSC,C11702,24959272,https://www.lcsc.com/product-detail/C11702.html,"GP1 input, series protection"
+R43,1k,mcu,0402WGF1001TCE,,R_0402_1005Metric,LCSC,C11702,24959272,https://www.lcsc.com/product-detail/C11702.html,"GP3 input, series protection"

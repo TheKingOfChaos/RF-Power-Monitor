@@ -1607,10 +1607,10 @@
     "36": "VBUS_SENSE",
     "37": "LED_STATUS",
     "39": "MAINS_OK",
+    "3": "IN1",
+    "5": "IN2",
     "2": null,
-    "3": null,
     "4": null,
-    "5": null,
     "8": null,
     "9": null,
     "11": null,
@@ -2314,6 +2314,64 @@
    }
   },
   {
+   "ref": "J5",
+   "value": "I2C",
+   "sym": "Connector_Generic:Conn_01x04",
+   "fp": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+   "block": "sensor",
+   "note": "not fitted: I2C0 on the TMP1075's bus (pull-ups R40/R41), Qwiic pin order; keep cables short",
+   "exclude_from_bom": true,
+   "pins": {
+    "1": "GND",
+    "2": "+3V3",
+    "3": "I2C_SDA",
+    "4": "I2C_SCL"
+   }
+  },
+  {
+   "ref": "J6",
+   "value": "INPUTS",
+   "sym": "Connector_Generic:Conn_01x04",
+   "fp": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+   "block": "mcu",
+   "note": "not fitted: two inputs, e.g. door contact to GND with the internal pull-up",
+   "exclude_from_bom": true,
+   "pins": {
+    "1": "+3V3",
+    "2": "EXT_IN1",
+    "3": "EXT_IN2",
+    "4": "GND"
+   }
+  },
+  {
+   "ref": "R42",
+   "value": "1k",
+   "sym": "Device:R",
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "block": "mcu",
+   "lcsc": "C11702",
+   "mpn": "0402WGF1001TCE",
+   "note": "GP1 input, series protection",
+   "pins": {
+    "1": "EXT_IN1",
+    "2": "IN1"
+   }
+  },
+  {
+   "ref": "R43",
+   "value": "1k",
+   "sym": "Device:R",
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "block": "mcu",
+   "lcsc": "C11702",
+   "mpn": "0402WGF1001TCE",
+   "note": "GP3 input, series protection",
+   "pins": {
+    "1": "EXT_IN2",
+    "2": "IN2"
+   }
+  },
+  {
    "ref": "TP1",
    "value": "TP_0.5mm",
    "sym": "Connector:TestPoint",
@@ -2768,6 +2826,8 @@
    "C45.1",
    "R40.1",
    "R41.1",
+   "J5.2",
+   "J6.1",
    "TP3.1"
   ],
   "3V3A": [
@@ -2876,6 +2936,14 @@
    "T1.1",
    "R17.2",
    "R19.1"
+  ],
+  "EXT_IN1": [
+   "J6.2",
+   "R42.1"
+  ],
+  "EXT_IN2": [
+   "J6.3",
+   "R43.1"
   ],
   "FACTORY_RESET": [
    "U4.34",
@@ -2991,19 +3059,31 @@
    "U8.7",
    "C45.2",
    "SW3.2",
+   "J5.1",
+   "J6.4",
    "TP27.1"
   ],
   "I2C_SCL": [
    "U4.7",
    "U8.2",
    "R41.2",
+   "J5.4",
    "TP15.1"
   ],
   "I2C_SDA": [
    "U4.6",
    "U8.1",
    "R40.2",
+   "J5.3",
    "TP14.1"
+  ],
+  "IN1": [
+   "U4.3",
+   "R42.2"
+  ],
+  "IN2": [
+   "U4.5",
+   "R43.2"
   ],
   "LED_ACT_A": [
    "J2.10",

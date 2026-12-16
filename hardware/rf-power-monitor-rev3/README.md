@@ -12,7 +12,7 @@ Rev3 is [rev 2](../rf-power-monitor-rev2/README.md) with the PoE power stage on 
 - TLV62569 1.5 MHz buck from VSYS (5 V) to 3.3 V; USB-C for the serial menu, flashing and bench power (VBUS to VSYS through a B5819W, as on the Pico)
 - The rev 1 mains detector, TMP1075 and factory reset button, unchanged in function
 
-100 x 64 mm, **4 layers** (JLC04161H-7628), 1.6 mm, black solder mask, ENIG, assembled by JLCPCB (149 placed parts, 81 BOM lines, all with LCSC numbers). Designed with Adom AI Flow in KiCad 10. Wiki page: [wiki.adom.inc/thekingofchaos/rf-power-monitor-rev3](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev3).
+100 x 64 mm, **4 layers** (JLC04161H-7628), 1.6 mm, black solder mask, ENIG, assembled by JLCPCB (151 placed parts, 81 BOM lines, all with LCSC numbers). Designed with Adom AI Flow in KiCad 10. Wiki page: [wiki.adom.inc/thekingofchaos/rf-power-monitor-rev3](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev3).
 
 | Top | Bottom |
 |---|---|
@@ -55,11 +55,13 @@ The firmware is the same: the pins match [include/pins.h](../../include/pins.h).
 | GP18 | W5500 SCK | GP24 | VBUS sense (as on the Pico) |
 | GP19 | W5500 MOSI | GP25 | Status LED (D2) |
 | GP20 | W5500 RST | GP27 | MAINS_OK, HIGH = mains present |
-| GP21 | W5500 INT | | |
+| GP21 | W5500 INT | GP1 / GP3 | Inputs IN1 / IN2 on J6 (through R42 / R43, 1 k; not used by the firmware yet) |
 
 GP29 (ADC3) is not connected: the Pico's VSYS/3 divider was left out. The firmware does not read it.
 
 The firmware reports `HARDWARE_REVISION` (entPhysicalHardwareRev) from [include/version.h](../../include/version.h), which still names rev 1.1. It needs a change when rev 2 or rev 3 boards are in use (TODO.md section 19).
+
+J5 and J6 are expansion headers, not fitted; the firmware does not use J6's inputs yet.
 
 Flash it like a Pico: hold BOOTSEL (SW1) while plugging in USB-C, or let `pio run -e pico -t upload` reset it into the bootloader. SWD is on J3 (not fitted). Reset is SW2.
 
@@ -73,6 +75,8 @@ Positions are in mm from the board's top-left corner.
 | J1 | USB-C (HRO TYPE-C-31-M-12), USB 2.0 device | 95.6, 21.0, right edge | VBUS, D+, D-, CC1/CC2 5.1 k |
 | J4 | 2-pole screw terminal, 5.08 mm, 250 VAC | 93.5, 52.0, right edge | 230 VAC L, N (mains sense only) |
 | J3 | SWD, 1x3 2.54 mm, not fitted | 78.8, 10.0 | 1 SWCLK, 2 GND, 3 SWDIO (Pico order) |
+| J5 | I2C, 1x4 2.54 mm, not fitted | 39.95-32.33, 61.2, bottom edge (pin 1 on the right) | 1 GND, 2 +3V3, 3 SDA (GP4), 4 SCL (GP5) (Qwiic order). The TMP1075's bus, with its 4.7 k pull-ups R40/R41; keep cables short (I2C is for about 0.5 m at most) and avoid address 0x48 |
+| J6 | Inputs, 1x4 2.54 mm, not fitted | 86.0-93.62, 32.5, right side below J1 | 1 +3V3, 2 IN1 (GP1), 3 IN2 (GP3), 4 GND. 1 k series resistors R42/R43 on the board side. A door contact goes from IN to GND with the RP2040's internal pull-up |
 
 Mounting: 4x M3 (3.2 mm) at (3.5, 60.5), (63.0, 60.5), (96.5, 3.5) and (96.5, 38.0). The tallest parts are T101 (12.3 mm max), J2 and J4.
 
@@ -170,4 +174,4 @@ AI Flow's working files (`aiflow-run/`, board iterations, field solves, logs) st
 
 ## Ordering
 
-Upload `out/fab/rf-power-monitor-rev3-gerbers.zip` to JLCPCB with **4 layers**, stackup JLC04161H-7628, 1.6 mm, 1 oz outer copper, black solder mask, white silkscreen, ENIG, minimum via hole 0.2 mm (U101's exposed-pad vias and 2 beside it), and the BOM and CPL for assembly. J3 (SWD) is not assembled. T101 is a consigned part (see Known limits). Check the stock again at order time, and check the rotation of J1 (USB-C), J2 (RJ45) and T101 in JLCPCB's placement preview.
+Upload `out/fab/rf-power-monitor-rev3-gerbers.zip` to JLCPCB with **4 layers**, stackup JLC04161H-7628, 1.6 mm, 1 oz outer copper, black solder mask, white silkscreen, ENIG, minimum via hole 0.2 mm (U101's exposed-pad vias and 2 beside it), and the BOM and CPL for assembly. J3 (SWD), J5 (I2C) and J6 (inputs) are not assembled. T101 is a consigned part (see Known limits). Check the stock again at order time, and check the rotation of J1 (USB-C), J2 (RJ45) and T101 in JLCPCB's placement preview.

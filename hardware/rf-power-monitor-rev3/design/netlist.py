@@ -273,8 +273,9 @@ u = {1: "+3V3", 10: "+3V3", 22: "+3V3", 33: "+3V3", 42: "+3V3", 49: "+3V3",
      46: "USB_DN_MCU", 47: "USB_DP_MCU",
      51: "QSPI_SD3", 52: "QSPI_SCLK", 53: "QSPI_SD0", 54: "QSPI_SD2", 55: "QSPI_SD1", 56: "QSPI_SS",
      6: "I2C_SDA", 7: "I2C_SCL", 27: "SPI_MISO", 28: "SPI_CS", 29: "SPI_SCK", 30: "SPI_MOSI",
-     31: "W_RST", 32: "W_INT", 34: "FACTORY_RESET", 36: "VBUS_SENSE", 37: "LED_STATUS", 39: "MAINS_OK"}
-for p in (2, 3, 4, 5, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 35, 38, 40, 41):
+     31: "W_RST", 32: "W_INT", 34: "FACTORY_RESET", 36: "VBUS_SENSE", 37: "LED_STATUS", 39: "MAINS_OK",
+     3: "IN1", 5: "IN2"}
+for p in (2, 4, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 35, 38, 40, 41):
     u[p] = None
 part("U4", "RP2040", "MCU_RaspberryPi:RP2040", "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm", u,
      "C2040", "RP2040", "Raspberry Pi", block="mcu", note="firmware board = pico")
@@ -354,6 +355,17 @@ R("R40", "4.7k", "+3V3", "I2C_SDA", "sensor")
 R("R41", "4.7k", "+3V3", "I2C_SCL", "sensor")
 part("SW3", "FACTORY RESET", "Switch:SW_Push", TS1187, {1: "FACTORY_RESET", 2: "GND"}, "C318884",
      "TS-1187A-B-A-B", "XKB", block="sensor", note="GP22 to GND, hold 10 s (internal pull-up)")
+
+# --- expansion headers (not fitted): I2C0 and two inputs ------------------------------------
+HDR4 = "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+part("J5", "I2C", "Connector_Generic:Conn_01x04", HDR4, {1: "GND", 2: "+3V3", 3: "I2C_SDA", 4: "I2C_SCL"},
+     None, None, block="sensor", bom=False,
+     note="not fitted: I2C0 on the TMP1075's bus (pull-ups R40/R41), Qwiic pin order; keep cables short")
+part("J6", "INPUTS", "Connector_Generic:Conn_01x04", HDR4, {1: "+3V3", 2: "EXT_IN1", 3: "EXT_IN2", 4: "GND"},
+     None, None, block="mcu", bom=False,
+     note="not fitted: two inputs, e.g. door contact to GND with the internal pull-up")
+R("R42", "1k", "EXT_IN1", "IN1", "mcu", "GP1 input, series protection")
+R("R43", "1k", "EXT_IN2", "IN2", "mcu", "GP3 input, series protection")
 
 # --- test pads (aiflow test plan, design/tests.json): adom/testpoint-pad-0-5mm --------------
 _tests = json.load(open(os.path.join(HERE, "tests.json")))
