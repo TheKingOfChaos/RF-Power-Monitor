@@ -20,6 +20,8 @@ static const char EXPECTED[] =
     "lost=0\r\n"
     "updatedefault=http://10.132.0.45:8074\r\n"
     "updatedefaultkey=1\r\n"
+    "hwrev=3\r\n"
+    "hwrevsource=stored\r\n"
     "BENCHINFO END\r\n";
 
 static BenchInfo sample() {
@@ -35,6 +37,8 @@ static BenchInfo sample() {
     info.passwordLost = false;
     info.updateDefault = "http://10.132.0.45:8074";
     info.updateDefaultKey = true;
+    info.hwRevision = "3";
+    info.hwRevisionStored = true;
     return info;
 }
 
@@ -96,8 +100,26 @@ static void test_format_bench_info_longest_values_fit() {
     info.hostname = "abcdefghijklmnopqrstuvwxyz012345";
     info.firmware = "3.5.0-rc.12345678";
     info.updateDefault = url;
+    info.hwRevision = "123456789012345";  // HW_REVISION_FILE_MAX - 1 characters
     char out[BENCH_INFO_MAX];
     TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
+}
+
+static void test_format_bench_info_detected_revision_prints_source_detected() {
+    BenchInfo info = sample();
+    info.hwRevision = "2/3";
+    info.hwRevisionStored = false;
+    char out[BENCH_INFO_MAX];
+    TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
+    TEST_ASSERT_NOT_NULL(strstr(out, "\r\nhwrev=2/3\r\nhwrevsource=detected\r\nBENCHINFO END\r\n"));
+}
+
+static void test_format_bench_info_null_revision_prints_empty() {
+    BenchInfo info = sample();
+    info.hwRevision = nullptr;
+    char out[BENCH_INFO_MAX];
+    TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
+    TEST_ASSERT_NOT_NULL(strstr(out, "\r\nhwrev=\r\n"));
 }
 
 static void test_format_bench_info_longest_hostname_fits() {
@@ -119,5 +141,7 @@ int main() {
     RUN_TEST(test_format_bench_info_longest_hostname_fits);
     RUN_TEST(test_format_bench_info_no_update_default_prints_none);
     RUN_TEST(test_format_bench_info_longest_values_fit);
+    RUN_TEST(test_format_bench_info_detected_revision_prints_source_detected);
+    RUN_TEST(test_format_bench_info_null_revision_prints_empty);
     return UNITY_END();
 }

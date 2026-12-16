@@ -17,6 +17,7 @@
 #include <trial_monitor.h>
 #include "host_stats.h"
 #include "hostname.h"
+#include "hw_revision_service.h"
 #include "ipv6_static.h"
 #include "lldp_service.h"
 #include "net_stats.h"
@@ -239,6 +240,7 @@ void setup() {
     Serial.printf("Block size: %u bytes\r\n", fs_info.blockSize);
     Serial.printf("Page size: %u bytes\r\n", fs_info.pageSize);
 
+    hwRevisionBegin();  // stored board revision, else GP29 (entPhysicalHardwareRev)
     hostStatsBegin();  // serial number and LittleFS figures for HOST-RESOURCES-MIB / ENTITY-MIB
 
     // Load settings

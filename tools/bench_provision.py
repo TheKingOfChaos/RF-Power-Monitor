@@ -1,7 +1,7 @@
 """Set up a new board at the bench: flash the first firmware, read the device,
 lock its default web password, make its 40 x 40 mm label and log it.
 
-    python tools/bench_provision.py [--uf2 FILE] [--dev] [--revision "rev 2"] [--out bench]
+    python tools/bench_provision.py [--uf2 FILE] [--dev] [--revision 3] [--out bench]
     python tools/bench_provision.py --no-flash [--port COMx] [--dev] [--revision ...] [--out bench]
     python tools/bench_provision.py --reprint <hostname|MAC|serial> [--out bench]
 
@@ -11,6 +11,12 @@ key, for testing this tool). Hold BOOTSEL while plugging in the board; the
 script copies the file to the RPI-RP2 drive and waits for the board's serial
 port. --no-flash does the same on a board that already runs the firmware.
 --reprint makes the label again from bench/devices.csv without a device.
+
+The board revision (--revision 1.1, 2 or 3; "rev 3" works too) is stored on the
+board (hidden command hwrev, firmware 3.8.0 and later), which reports it over
+SNMP, and goes on the label. Without --revision a revision already stored on the
+board is kept, and a board whose GP29 shows the Pico's VSYS divider is rev 1.1;
+a board that can only be rev 2 or rev 3 is refused until --revision says which.
 
 With secret/bench.ini (or --settings) the board also gets the update site:
 
@@ -46,7 +52,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RELEASE_DIR = os.path.join(ROOT, "release")
 DEFAULT_OUT = os.path.join(ROOT, "bench")
 DEFAULT_SETTINGS = os.path.join(ROOT, "secret", "bench.ini")
-DEFAULT_REVISION = "rev 2"
+LEGACY_REVISION = "rev 2"  # label text for firmware before 3.8.0 and log rows without a revision
 BOOTSEL_TIMEOUT_S = 120
 PORT_TIMEOUT_S = 60
 POLL_S = 0.5
@@ -200,6 +206,33 @@ def _check(info, fw, dev, flashed):
               "the new label has the new password, replace the old label")
 
 
+def _board_revision(ser, info, wanted, flashed):
+    """Store the board revision on the device and return the label text ("rev 3").
+
+    wanted: the --revision code, or None. Firmware before 3.8.0 cannot store it:
+    the label then says wanted, or LEGACY_REVISION.
+    """
+    if not bench_device.has_hw_revision(info):
+        print("Note: firmware %s cannot store the board revision (3.8.0 and later can)" % info["firmware"])
+        return "rev " + wanted if wanted else LEGACY_REVISION
+    stored = info["hwrevsource"] == "stored"
+    code = wanted
+    if code is None:
+        if stored:
+            code = info["hwrev"]
+        elif info["hwrev"] == "1.1":
+            code = "1.1"  # GP29 shows the Pico's VSYS divider
+        else:
+            raise BenchError("this board is rev 2 or rev 3 (GP29 cannot tell them apart): run again with %s"
+                             "--revision 2 or --revision 3" % ("--no-flash " if flashed else ""))
+    if stored and info["hwrev"] == code:
+        return "rev " + code
+    if stored:
+        print("Note: the board said rev %s; it is now rev %s" % (info["hwrev"], code))
+    bench_device.set_hw_revision(ser, code)
+    return "rev " + code
+
+
 def _label_and_log(info, revision, update_url, out, io):
     """Save the label and append the log row (update_url: the update server set, or ""); return the label paths."""
     now = io.now()
@@ -217,6 +250,7 @@ def _label_and_log(info, revision, update_url, out, io):
 def _device_run(args, io):
     """Flash (unless --no-flash), read, check, lock, set the update server, label, log."""
     settings = load_settings(args.settings)  # refused here, before the board is touched
+    wanted = bench_device.revision_code(args.revision) if args.revision else None  # so is a bad --revision
     _check_log_writable(os.path.join(args.out, "devices.csv"))
     fw = None
     if not args.no_flash:
@@ -240,14 +274,16 @@ def _device_run(args, io):
         ser.wait_for_menu()
         info = bench_device.read_info(ser)
         _check(info, fw, args.dev, flashed=fw is not None)
+        revision = _board_revision(ser, info, wanted, flashed=fw is not None)
         bench_device.lock(ser)
         if settings:
             bench_device.set_update_default(ser, settings["url"], settings["key"])
     finally:
         ser.close()
     update_url = settings["url"] if settings else ""
-    ink, preview = _label_and_log(info, args.revision, update_url, args.out, io)
-    print("%s  MAC %s  firmware %s  password locked" % (info["hostname"], info["mac"], info["firmware"]))
+    ink, preview = _label_and_log(info, revision, update_url, args.out, io)
+    print("%s  MAC %s  firmware %s  %s  password locked" % (info["hostname"], info["mac"], info["firmware"],
+                                                              revision))
     if settings:
         print("Update server: %s with the site's key (a factory reset keeps it)" % update_url)
     else:
@@ -264,7 +300,7 @@ def _reprint(args):
         raise BenchError("%s is not in %s" % (args.reprint, os.path.join(args.out, "devices.csv")))
     data = bench_label.LabelData(hostname=row["hostname"], mac=row["mac"], serial=row["serial"],
                                  firmware=row["firmware"], password=row["password"],
-                                 revision=row["revision"] or DEFAULT_REVISION, date=row["time"][:10])
+                                 revision=row["revision"] or LEGACY_REVISION, date=row["time"][:10])
     ink, preview = bench_label.save_label(data, args.out)
     print("Label:   %s" % ink)
     print("Preview: %s" % preview)
@@ -279,7 +315,8 @@ def main(argv=None, *, io=None) -> int:
     p.add_argument("--uf2", help="release -usb.uf2 to flash (default: newest in release/)")
     p.add_argument("--dev", action="store_true", help="accept the development key (testing this tool)")
     p.add_argument("--port", help="serial port with --no-flash, when several boards are connected")
-    p.add_argument("--revision", default=DEFAULT_REVISION, help='board revision on the label (default "rev 2")')
+    p.add_argument("--revision", help="board revision 1.1, 2 or 3, stored on the board and on the label "
+                                      "(default: the board's stored revision; rev 1.1 from GP29)")
     p.add_argument("--out", default=DEFAULT_OUT, help="folder for labels and devices.csv (default bench/)")
     p.add_argument("--settings", default=DEFAULT_SETTINGS,
                    help="update site URL and key for the board (default secret/bench.ini; skipped if absent)")

@@ -4,6 +4,7 @@
 #include <LittleFS.h>
 #include <cpu_load.h>
 #include <pico/unique_id.h>
+#include "hw_revision_service.h"
 #include "version.h"
 
 /// Main SRAM, as the build reports it ("RAM: ... from 262144 bytes")
@@ -32,7 +33,7 @@ void hostStatsBegin() {
     pico_get_unique_board_id_string(serial, sizeof(serial));
     snapshot.serialNumber = serial;
     snapshot.firmwareRevision = FIRMWARE_VERSION;
-    snapshot.hardwareRevision = HARDWARE_REVISION;
+    snapshot.hardwareRevision = hwRevisionDescription();
     snapshot.ramTotalBytes = RAM_TOTAL_BYTES;
     readFs();
 }
@@ -61,5 +62,6 @@ const SnmpHostState& hostStatsSnapshot() {
     snapshot.cpuLoad[0] = core0Load.percent();
     __dmb();
     snapshot.cpuLoad[1] = core1Percent;
+    snapshot.hardwareRevision = hwRevisionDescription();  // hwrev can change it while running
     return snapshot;
 }

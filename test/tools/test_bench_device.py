@@ -197,6 +197,49 @@ class LockTests(unittest.TestCase):
         self.assertEqual("RF-Power-A1B2C3", bench_device.read_info(FakeBoard())["hostname"])
 
 
+class HwRevisionTests(unittest.TestCase):
+    def test_revision_code_accepts_code_and_rev_text(self):
+        self.assertEqual("3", bench_device.revision_code("3"))
+        self.assertEqual("3", bench_device.revision_code("rev 3"))
+        self.assertEqual("1.1", bench_device.revision_code("Rev 1.1"))
+        self.assertEqual("2", bench_device.revision_code(" rev2 "))
+
+    def test_revision_code_refuses_unknown_revision(self):
+        for text in ("4", "rev 4", "", "2/3", "rev", "1.1.1", "rev 3 b"):
+            with self.assertRaises(BenchError, msg=text):
+                bench_device.revision_code(text)
+
+    def test_has_hw_revision_needs_both_keys(self):
+        self.assertTrue(bench_device.has_hw_revision({"hwrev": "3", "hwrevsource": "stored"}))
+        self.assertFalse(bench_device.has_hw_revision({"hwrev": "3"}))
+        self.assertFalse(bench_device.has_hw_revision({}))
+
+    def test_parse_accepts_block_with_revision_keys(self):
+        board = FakeBoard(hwrev="2/3", hwrevsource="detected")
+        info = bench_device.read_info(board)
+        self.assertEqual(("2/3", "detected"), (info["hwrev"], info["hwrevsource"]))
+
+    def test_set_hw_revision_sends_hwrev_and_checks_it(self):
+        board = FakeBoard(hwrev="2/3", hwrevsource="detected")
+        bench_device.set_hw_revision(board, "3")
+        self.assertIn("hwrev 3", board.sent)
+        self.assertEqual(("3", "stored"), (board.values["hwrev"], board.values["hwrevsource"]))
+
+    def test_set_hw_revision_raises_when_device_does_not_store_it(self):
+        with self.assertRaisesRegex(BenchError, "did not store"):
+            bench_device.set_hw_revision(FakeBoard(hwrev_works=False, hwrev="2/3", hwrevsource="detected"), "3")
+
+    def test_set_hw_revision_raises_on_firmware_without_it(self):
+        with self.assertRaisesRegex(BenchError, "3.8.0"):
+            bench_device.set_hw_revision(FakeBoard(), "3")
+
+    def test_set_hw_revision_refuses_unknown_code_before_sending(self):
+        board = FakeBoard(hwrev="2/3", hwrevsource="detected")
+        with self.assertRaises(BenchError):
+            bench_device.set_hw_revision(board, "2/3")
+        self.assertEqual([], board.sent)
+
+
 class UpdateDefaultTests(unittest.TestCase):
     KEY = "d4" * 32
 

@@ -229,7 +229,7 @@ Both are also on the status screen (`CPU load: core 0 0 %, core 1 1 % (last minu
 | 5 | entPhysicalClass | 3 (chassis) |
 | 6 | entPhysicalParentRelPos | -1 |
 | 7 | entPhysicalName | sysName |
-| 8 | entPhysicalHardwareRev | `W5500-EVB-Pico-PoE + carrier rev 1.1` (`HARDWARE_REVISION` in `include/version.h`) |
+| 8 | entPhysicalHardwareRev | The board: `W5500-EVB-Pico-PoE + carrier rev 1.1`, `RF-Power-Monitor rev 2` or `RF-Power-Monitor rev 3` as stored by the bench tool (hidden menu command `hwrev`), else from GP29: rev 1.1, or `RF-Power-Monitor rev 2 or 3` (`lib/hw_revision`) |
 | 9 | entPhysicalFirmwareRev | The firmware version, as in sysDescr |
 | 10 | entPhysicalSoftwareRev | empty |
 | 11 | entPhysicalSerialNum | The flash chip's unique ID, 16 hex digits (also on the status screen) |

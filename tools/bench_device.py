@@ -1,5 +1,6 @@
 """Device side of the bench tool (tools/bench_provision.py): the release UF2
-check, the serial connection and the hidden menu commands benchinfo and pwlock.
+check, the serial connection and the hidden menu commands benchinfo, pwlock,
+updatedefault and hwrev.
 
 The device prints its data between BENCHINFO BEGIN and BENCHINFO END, one
 key=value per line (lib/bench_info). The UF2 check reads the slot A header
@@ -27,6 +28,10 @@ SLOT_A = FLASH_START + 0x10000  # FW_SLOT_OFFSET[0], lib/fw_image/include/fw_lay
 SLOT_MAGIC = 0x57464652          # "RFFW"
 BENCH_KEYS = ("hostname", "mac", "serial", "firmware", "fwkey", "password", "locked", "lost",
               "updatedefault", "updatedefaultkey")
+# Optional keys, from firmware 3.8.0: the board revision code and where it comes from
+BENCH_KEYS_HWREV = ("hwrev", "hwrevsource")
+HW_REVISIONS = ("1.1", "2", "3")  # what hwrev stores (lib/hw_revision HW_REVISIONS)
+HW_REVISION_RE = re.compile(r"^(?:rev\s*)?(\S+)$", re.IGNORECASE)
 UPDATE_URL_MAX = 127  # lib/update_client update_settings.h
 UPDATE_URL_RE = re.compile(r"^http://\S+$")
 UPDATE_KEY_RE = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -266,6 +271,37 @@ def set_update_default(ser, url: str, key: str) -> None:
     info = read_info(ser)
     if info["updatedefault"] != url or info["updatedefaultkey"] != "1":
         raise BenchError("the device did not keep the update server as its default")
+
+
+def revision_code(text: str) -> str:
+    """The hwrev code for a board revision typed as "3" or "rev 3"; BenchError for an unknown one."""
+    m = HW_REVISION_RE.match(text.strip())
+    if not m or m.group(1) not in HW_REVISIONS:
+        raise BenchError("board revision %r is not one of %s (or \"rev 3\" and so on)"
+                         % (text, ", ".join(HW_REVISIONS)))
+    return m.group(1)
+
+
+def has_hw_revision(info: dict) -> bool:
+    """True if the device firmware stores the board revision (3.8.0 and later: hwrev in benchinfo)."""
+    return all(k in info for k in BENCH_KEYS_HWREV)
+
+
+def set_hw_revision(ser, code: str) -> None:
+    """Store the board revision (hidden command hwrev) and check that the device reports it stored.
+
+    BenchError for an unknown code (checked before anything is sent), for firmware
+    without the command, or when the device does not keep it.
+    """
+    if code not in HW_REVISIONS:
+        raise BenchError("board revision %r is not one of %s" % (code, ", ".join(HW_REVISIONS)))
+    ser.command("hwrev " + code, r"hwrev: .*\r?\n|Show this menu[\s\S]*> ")
+    info = read_info(ser)
+    if not has_hw_revision(info):
+        raise BenchError("the device firmware is older than 3.8.0 and cannot store the board revision")
+    if info["hwrev"] != code or info["hwrevsource"] != "stored":
+        raise BenchError("the device did not store board revision %s (it reports %s, %s)"
+                         % (code, info["hwrev"], info["hwrevsource"]))
 
 
 def pico_ports() -> list:

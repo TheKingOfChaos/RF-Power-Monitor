@@ -78,6 +78,7 @@ lib/clock/                  UTC to Danish local time (CET/CEST), DateAndTime (pu
 lib/syslog/                 NTP/syslog settings codec, RFC 5424 messages, queue, throttle (pure C++)
 lib/update_client/          Update site check-in format and MACs, URL and HTTP parsing, timing, downloads (pure C++)
 lib/bench_info/             The benchinfo block for the bench tool (pure C++)
+lib/hw_revision/            Board revision: known boards, stored copies, GP29 fallback (pure C++)
 src/snmp_service.cpp        UDP port 161, device state for the MIB
 src/net_stats.cpp           Counts frames at the lwIP driver, reads the W5500 PHY register
 src/cpu_temp.cpp            RP2040 die temperature, averaged

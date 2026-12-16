@@ -18,6 +18,8 @@
 #include "net_stats.h"
 #include "snmp_service.h"
 #include "host_stats.h"
+#include "hw_revision_service.h"
+#include <hw_revision.h>
 #include "stack_watch.h"
 #include "watchdog.h"
 #include "web_service.h"
@@ -308,6 +310,7 @@ static void printStatus() {
         }
         Serial.printf("Serial number: %s\r\n", h.serialNumber);
     }
+    Serial.printf("Hardware: %s (%s)\r\n", hwRevisionDescription(), hwRevisionStored() ? "stored" : "detected from GP29");
     Serial.printf("Last restart: %s (%lu watchdog restarts since power-on)\r\n",
                   restartCauseName(watchdogRestartCause()), (unsigned long)watchdogRestarts());
     if (diagReport()) Serial.println(diagReport());
@@ -365,6 +368,33 @@ static void printStatus() {
 }
 
 /**
+ * @brief Hidden command hwrev: show the board revision, store one ("hwrev 3"), or go back to
+ *        GP29 detection ("hwrev auto")
+ * @param arg Text after "hwrev ", nullptr for the bare command
+ */
+static void hwrevCommand(const char* arg) {
+    if (arg != nullptr && strcmp(arg, "auto") == 0) {
+        if (!hwRevisionClear()) {
+            Serial.println("hwrev: failed to remove the stored revision");
+            return;
+        }
+    } else if (arg != nullptr) {
+        if (hwRevisionFind(arg) == nullptr) {
+            Serial.print("hwrev: unknown revision, use");
+            for (size_t i = 0; i < HW_REVISION_COUNT; i++) Serial.printf(" %s", HW_REVISIONS[i].code);
+            Serial.println(" or auto");
+            return;
+        }
+        if (!hwRevisionSet(arg)) {
+            Serial.println("hwrev: failed to store the revision");
+            return;
+        }
+    }
+    Serial.printf("hwrev: %s, %s (%s; GP29 %u counts)\r\n", hwRevisionCode(), hwRevisionDescription(),
+                  hwRevisionStored() ? "stored" : "detected", (unsigned)hwRevisionVsysCounts());
+}
+
+/**
  * @brief Print the device data block for the bench tool (hidden command benchinfo, lib/bench_info)
  */
 static void printBenchInfo() {
@@ -391,6 +421,8 @@ static void printBenchInfo() {
     info.password = webDefaultPassword();
     info.locked = webDefaultPasswordLocked();
     info.passwordLost = webDefaultPasswordLost();
+    info.hwRevision = hwRevisionCode();
+    info.hwRevisionStored = hwRevisionStored();
     if (haveDefault) {
         info.updateDefault = w->updateDefault.fromDhcp ? "dhcp" : w->updateDefault.url[0] ? w->updateDefault.url : "none";
         info.updateDefaultKey = w->updateDefault.hasKey;
@@ -650,6 +682,10 @@ static void handleLine(const char* line) {
             } else {
                 Serial.println("Update server default removed (a factory reset turns check-ins off)");
             }
+            Serial.print("> ");
+        } else if (strcmp(line, "hwrev") == 0 || strncmp(line, "hwrev ", 6) == 0) {
+            // Hidden bench tool command: show or store the board revision (entPhysicalHardwareRev)
+            hwrevCommand(line[5] == ' ' ? line + 6 : nullptr);
             Serial.print("> ");
         } else if (strcmp(line, "pwlock") == 0 || strcmp(line, "pwunlock") == 0) {
             // Hidden bench tool commands: lock the default web password once it is on the label, or unlock it

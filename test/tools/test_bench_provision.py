@@ -97,6 +97,60 @@ class ProvisionTests(unittest.TestCase):
         self.assertEqual("2026-11-07T10:30:00", row["time"])
         self.assertIn("NIIMBOT", out)
 
+    def test_flash_run_stores_the_given_revision_and_labels_it(self):
+        board = FakeBoard(firmware="3.8.0", hwrev="2/3", hwrevsource="detected")
+        code, out, err = self.run_main(["--uf2", self.release(version="3.8.0"), "--revision", "3"], FakeIO(board))
+        self.assertEqual(0, code, err)
+        self.assertIn("hwrev 3", board.sent)
+        self.assertEqual("stored", board.values["hwrevsource"])
+        self.assertEqual("rev 3", bench_log.latest(self.log, "RF-Power-A1B2C3")["revision"])
+
+    def test_flash_run_refuses_rev_2_or_3_board_without_revision(self):
+        board = FakeBoard(firmware="3.8.0", hwrev="2/3", hwrevsource="detected")
+        code, out, err = self.run_main(["--uf2", self.release(version="3.8.0")], FakeIO(board))
+        self.assertEqual(1, code)
+        self.assertIn("--no-flash --revision 2 or --revision 3", err)
+        self.assertNotIn("pwlock", board.sent)  # refused before the password is locked
+        self.assertIsNone(bench_log.latest(self.log, "RF-Power-A1B2C3"))  # no label, no log row
+
+    def test_run_takes_rev_1_1_from_gp29_without_revision(self):
+        board = FakeBoard(firmware="3.8.0", hwrev="1.1", hwrevsource="detected")
+        code, out, err = self.run_main(["--no-flash"], FakeIO(board, ports_before=("COM9",)))
+        self.assertEqual(0, code, err)
+        self.assertIn("hwrev 1.1", board.sent)
+        self.assertEqual("rev 1.1", bench_log.latest(self.log, "RF-Power-A1B2C3")["revision"])
+
+    def test_run_keeps_stored_revision_without_sending_hwrev(self):
+        board = FakeBoard(firmware="3.8.0", hwrev="2", hwrevsource="stored")
+        code, out, err = self.run_main(["--no-flash"], FakeIO(board, ports_before=("COM9",)))
+        self.assertEqual(0, code, err)
+        self.assertFalse(any(line.startswith("hwrev") for line in board.sent))
+        self.assertEqual("rev 2", bench_log.latest(self.log, "RF-Power-A1B2C3")["revision"])
+
+    def test_run_replaces_a_different_stored_revision_and_says_so(self):
+        board = FakeBoard(firmware="3.8.0", hwrev="2", hwrevsource="stored")
+        code, out, err = self.run_main(["--no-flash", "--revision", "rev 3"], FakeIO(board, ports_before=("COM9",)))
+        self.assertEqual(0, code, err)
+        self.assertIn("hwrev 3", board.sent)
+        self.assertIn("said rev 2", out)
+
+    def test_bad_revision_is_refused_before_the_board_is_touched(self):
+        board = FakeBoard(firmware="3.8.0", hwrev="2/3", hwrevsource="detected")
+        fake = FakeIO(board)
+        code, out, err = self.run_main(["--uf2", self.release(version="3.8.0"), "--revision", "4"], fake)
+        self.assertEqual(1, code)
+        self.assertIn("not one of", err)
+        self.assertFalse(fake.drive_asked)
+        self.assertEqual([], board.sent)
+
+    def test_old_firmware_labels_given_revision_without_storing_it(self):
+        board = FakeBoard()  # 3.5.0: no hwrev
+        code, out, err = self.run_main(["--uf2", self.release(), "--revision", "3"], FakeIO(board))
+        self.assertEqual(0, code, err)
+        self.assertFalse(any(line.startswith("hwrev") for line in board.sent))
+        self.assertEqual("rev 3", bench_log.latest(self.log, "RF-Power-A1B2C3")["revision"])
+        self.assertIn("cannot store the board revision", out)
+
     def test_flash_run_refuses_dev_signed_uf2_before_asking_for_bootsel(self):
         fake = FakeIO(FakeBoard())
         code, _, err = self.run_main(["--uf2", self.release(key_id=bench_device.dev_key_id())], fake)

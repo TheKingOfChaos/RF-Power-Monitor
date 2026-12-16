@@ -331,6 +331,17 @@ def cli_seeds():
     }
 
 
+def hw_revision_seeds():
+    """[byte 0: bit 0 = GP29 divider][copy A][0x00][copy B] for fuzz_hw_revision.cpp"""
+    return {
+        "both": b"\x00" + b"3\n" + b"\x00" + b"3\n",
+        "differ": b"\x01" + b"2\n" + b"\x00" + b"1.1\r\n",
+        "b_only": b"\x00" + b"\x00" + b"1.1\n",
+        "corrupt": b"\x01" + b"3x" + b"\x00" + b"\xff\xfe",
+        "long": b"\x00" + b"3" + b" " * 20 + b"\x00" + b"2",
+    }
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -349,6 +360,7 @@ def main():
         "settings": settings_seeds(),
         "text_input": text_seeds(),
         "cli_input": cli_seeds(),
+        "hw_revision": hw_revision_seeds(),
     }
     for harness, files in seeds.items():
         d = os.path.join(out, harness)

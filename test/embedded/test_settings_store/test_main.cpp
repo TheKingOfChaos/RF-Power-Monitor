@@ -9,6 +9,7 @@
 #include <settings.h>
 #include <update_settings_store.h>
 #include <log_settings_store.h>
+#include <hw_revision_store.h>
 
 static const char* const PATH_A = "test/settings_a.json";
 static const char* const PATH_B = "test/settings_b.json";
@@ -19,6 +20,8 @@ static const char* const UPDATE_DEFAULT_PATH_A = "test/update_default_a.json";
 static const char* const UPDATE_DEFAULT_PATH_B = "test/update_default_b.json";
 static const char* const LOG_PATH_A = "test/timelog_a.json";
 static const char* const LOG_PATH_B = "test/timelog_b.json";
+static const char* const HWREV_PATH_A = "test/hw_revision.txt";
+static const char* const HWREV_PATH_B = "test/hw_revision_b.txt";
 
 static void removeTestFiles() {
     LittleFS.remove(PATH_A);
@@ -29,6 +32,17 @@ static void removeTestFiles() {
     LittleFS.remove(UPDATE_DEFAULT_PATH_B);
     LittleFS.remove(LOG_PATH_A);
     LittleFS.remove(LOG_PATH_B);
+    LittleFS.remove(HWREV_PATH_A);
+    LittleFS.remove(HWREV_PATH_B);
+}
+
+/// Whole contents of a test file ("" if missing), for checking what a store wrote
+static String readRaw(const char* path) {
+    File f = LittleFS.open(path, "r");
+    if (!f) return String();
+    String s = f.readString();
+    f.close();
+    return s;
 }
 
 static void writeRaw(const char* path, const char* content) {
@@ -544,6 +558,117 @@ static void test_update_save_and_load_use_little_stack() {
     TEST_ASSERT_LESS_OR_EQUAL_MESSAGE(SAVE_LOAD_STACK_BUDGET, used, msg);
 }
 
+// --- board revision (lib/settings hw_revision_store.h) ---
+
+static void test_hw_revision_store_empty_detects_from_gp29_and_writes_nothing() {
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    bool repaired = false;
+    HwRevisionChoice c = store.load(true, repaired);
+    TEST_ASSERT_EQUAL(HwRevisionSource::Detected, c.source);
+    TEST_ASSERT_EQUAL_STRING("1.1", c.revision->code);
+    TEST_ASSERT_TRUE(repaired);
+    TEST_ASSERT_EQUAL_STRING("2/3", store.load(false, repaired).revision->code);
+    TEST_ASSERT_FALSE(LittleFS.exists(HWREV_PATH_A));
+    TEST_ASSERT_FALSE(LittleFS.exists(HWREV_PATH_B));
+}
+
+static void test_hw_revision_store_save_writes_both_copies_and_reloads() {
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    TEST_ASSERT_TRUE(store.save("3"));
+    TEST_ASSERT_EQUAL_STRING("3\n", readRaw(HWREV_PATH_A).c_str());
+    TEST_ASSERT_EQUAL_STRING("3\n", readRaw(HWREV_PATH_B).c_str());
+    HwRevisionStore again(HWREV_PATH_A, HWREV_PATH_B);
+    bool repaired = false;
+    HwRevisionChoice c = again.load(true, repaired);  // GP29 says rev 1.1, the stored rev 3 wins
+    TEST_ASSERT_EQUAL(HwRevisionSource::CopyA, c.source);
+    TEST_ASSERT_EQUAL_STRING("RF-Power-Monitor rev 3", c.revision->description);
+}
+
+static void test_hw_revision_store_rejects_unknown_code_and_writes_nothing() {
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    TEST_ASSERT_FALSE(store.save("4"));
+    TEST_ASSERT_FALSE(store.save("2/3"));
+    TEST_ASSERT_FALSE(store.save(""));
+    TEST_ASSERT_FALSE(store.save(nullptr));
+    TEST_ASSERT_FALSE(LittleFS.exists(HWREV_PATH_A));
+    TEST_ASSERT_FALSE(LittleFS.exists(HWREV_PATH_B));
+}
+
+static void test_hw_revision_store_save_replaces_an_earlier_revision() {
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    TEST_ASSERT_TRUE(store.save("1.1"));
+    TEST_ASSERT_TRUE(store.save("2"));
+    bool repaired = false;
+    TEST_ASSERT_EQUAL_STRING("2", store.load(true, repaired).revision->code);
+    TEST_ASSERT_EQUAL_STRING("2\n", readRaw(HWREV_PATH_B).c_str());
+}
+
+static void test_hw_revision_store_missing_copy_a_is_rewritten_from_b() {
+    writeRaw(HWREV_PATH_B, "2\n");
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    bool repaired = false;
+    HwRevisionChoice c = store.load(false, repaired);
+    TEST_ASSERT_EQUAL(HwRevisionSource::CopyB, c.source);
+    TEST_ASSERT_EQUAL_STRING("2", c.revision->code);
+    TEST_ASSERT_TRUE(repaired);
+    TEST_ASSERT_EQUAL_STRING("2\n", readRaw(HWREV_PATH_A).c_str());
+}
+
+static void test_hw_revision_store_corrupt_copy_b_is_rewritten_from_a() {
+    writeRaw(HWREV_PATH_A, "3\n");
+    writeRaw(HWREV_PATH_B, "\xff\xfe");
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    bool repaired = false;
+    HwRevisionChoice c = store.load(false, repaired);
+    TEST_ASSERT_EQUAL(HwRevisionSource::CopyA, c.source);
+    TEST_ASSERT_TRUE(repaired);
+    TEST_ASSERT_EQUAL_STRING("3\n", readRaw(HWREV_PATH_B).c_str());
+}
+
+static void test_hw_revision_store_oversized_copy_is_invalid() {
+    writeRaw(HWREV_PATH_A, "3                                        ");  // valid start, too long
+    writeRaw(HWREV_PATH_B, "1.1\n");
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    bool repaired = false;
+    HwRevisionChoice c = store.load(false, repaired);
+    TEST_ASSERT_EQUAL(HwRevisionSource::CopyB, c.source);
+    TEST_ASSERT_EQUAL_STRING("1.1", c.revision->code);
+    TEST_ASSERT_EQUAL_STRING("1.1\n", readRaw(HWREV_PATH_A).c_str());
+}
+
+static void test_hw_revision_store_both_copies_corrupt_detects_and_leaves_them() {
+    writeRaw(HWREV_PATH_A, "rev 3");
+    writeRaw(HWREV_PATH_B, "");
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    bool repaired = false;
+    HwRevisionChoice c = store.load(false, repaired);
+    TEST_ASSERT_EQUAL(HwRevisionSource::Detected, c.source);
+    TEST_ASSERT_EQUAL_STRING("rev 3", readRaw(HWREV_PATH_A).c_str());
+}
+
+static void test_hw_revision_store_clear_removes_both_copies() {
+    HwRevisionStore store(HWREV_PATH_A, HWREV_PATH_B);
+    TEST_ASSERT_TRUE(store.save("3"));
+    TEST_ASSERT_TRUE(store.clear());
+    TEST_ASSERT_FALSE(LittleFS.exists(HWREV_PATH_A));
+    TEST_ASSERT_FALSE(LittleFS.exists(HWREV_PATH_B));
+    bool repaired = false;
+    TEST_ASSERT_EQUAL(HwRevisionSource::Detected, store.load(true, repaired).source);
+    TEST_ASSERT_TRUE(store.clear());  // nothing to remove: still fine
+}
+
+static void test_hw_revision_store_unchanged_by_settings_and_update_factory_reset() {
+    // The factory reset (src/factory_reset.cpp) resets these stores; the revision files stay
+    HwRevisionStore hw(HWREV_PATH_A, HWREV_PATH_B);
+    TEST_ASSERT_TRUE(hw.save("3"));
+    UpdateSettingsStore current(UPDATE_PATH_A, UPDATE_PATH_B);
+    UpdateSettingsStore defaults(UPDATE_DEFAULT_PATH_A, UPDATE_DEFAULT_PATH_B);
+    UpdateSettings out;
+    TEST_ASSERT_TRUE(factoryResetUpdateSettings(current, defaults, out));
+    TEST_ASSERT_EQUAL_STRING("3\n", readRaw(HWREV_PATH_A).c_str());
+    TEST_ASSERT_EQUAL_STRING("3\n", readRaw(HWREV_PATH_B).c_str());
+}
+
 void setup() {
     // The boot program starts every image with the watchdog armed (~8.3 s);
     // these tests run longer than that in setup() and do not feed it
@@ -584,6 +709,16 @@ void setup() {
     RUN_TEST(test_log_settings_corrupt_copy_uses_other);
     RUN_TEST(test_factory_reset_sets_log_settings_to_dhcp);
     RUN_TEST(test_log_settings_leave_main_settings_file_unchanged);
+    RUN_TEST(test_hw_revision_store_empty_detects_from_gp29_and_writes_nothing);
+    RUN_TEST(test_hw_revision_store_save_writes_both_copies_and_reloads);
+    RUN_TEST(test_hw_revision_store_rejects_unknown_code_and_writes_nothing);
+    RUN_TEST(test_hw_revision_store_save_replaces_an_earlier_revision);
+    RUN_TEST(test_hw_revision_store_missing_copy_a_is_rewritten_from_b);
+    RUN_TEST(test_hw_revision_store_corrupt_copy_b_is_rewritten_from_a);
+    RUN_TEST(test_hw_revision_store_oversized_copy_is_invalid);
+    RUN_TEST(test_hw_revision_store_both_copies_corrupt_detects_and_leaves_them);
+    RUN_TEST(test_hw_revision_store_clear_removes_both_copies);
+    RUN_TEST(test_hw_revision_store_unchanged_by_settings_and_update_factory_reset);
 
     LittleFS.rmdir("test");
     UNITY_END();

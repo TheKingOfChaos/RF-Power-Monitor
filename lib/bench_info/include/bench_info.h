@@ -18,15 +18,20 @@
  *     lost=0
  *     updatedefault=http://10.132.0.45:8074
  *     updatedefaultkey=1
+ *     hwrev=3
+ *     hwrevsource=stored
  *     BENCHINFO END
+ *
+ * hwrev and hwrevsource came with 3.8.0 (the bench tool treats them as optional): the board
+ * revision code and whether it is stored (hwrev) or detected from GP29.
  */
 
 #include <stddef.h>
 #include <stdint.h>
 
 /// Room for the whole block with the longest values (32-character hostname, 16-character
-/// version, 127-character update URL)
-static const size_t BENCH_INFO_MAX = 400;
+/// version, 127-character update URL, 15-character revision code)
+static const size_t BENCH_INFO_MAX = 448;
 
 /// What the bench tool needs from the device; nullptr strings print as empty values
 struct BenchInfo {
@@ -40,6 +45,8 @@ struct BenchInfo {
     bool passwordLost;     // no valid copy was found at boot while locked
     const char* updateDefault;  // update server kept through a factory reset: URL or "dhcp"; nullptr prints "none"
     bool updateDefaultKey;      // that default has the shared key (the key itself is never printed)
+    const char* hwRevision;     // board revision code ("1.1", "2", "3", "2/3" when detected)
+    bool hwRevisionStored;      // stored with hwrev (true) or detected from GP29 (false)
 };
 
 /**

@@ -1,7 +1,9 @@
 """A fake board's serial menu for the bench tool tests (tools/bench_device.py, bench_provision.py).
 
 Answers the commands the bench tool sends like firmware 3.5.0: benchinfo,
-pwlock, menu option 10 (URL, then key) and updatedefault. Not a test module.
+pwlock, menu option 10 (URL, then key) and updatedefault. Given hwrev and
+hwrevsource values it answers like 3.8.0: those keys in benchinfo, and the
+hidden command hwrev. Not a test module.
 """
 
 import os
@@ -15,12 +17,13 @@ import bench_device  # noqa: E402
 class FakeBoard:
     """The device's menu. values holds the benchinfo fields; sent lists every line sent."""
 
-    def __init__(self, lock_works=True, **values):
+    def __init__(self, lock_works=True, hwrev_works=True, **values):
         self.values = {"hostname": "RF-Power-A1B2C3", "mac": "2C:CF:67:A1:B2:C3", "serial": "E6614103E7A1B2C3",
                        "firmware": "3.5.0", "fwkey": bench_device.field_key_id(), "password": "k7mq2xr9tp",
                        "locked": "0", "lost": "0", "updatedefault": "none", "updatedefaultkey": "0"}
         self.values.update(values)
         self.lock_works = lock_works
+        self.hwrev_works = hwrev_works
         self.sent = []
         self.closed = False
         self.update_url, self.update_key = "none", ""  # option 10 now
@@ -57,8 +60,18 @@ class FakeBoard:
             self.values["updatedefault"] = self.update_url
             self.values["updatedefaultkey"] = "1" if self.update_key else "0"
             return "Update server default saved (a factory reset restores it)\r\n"
+        if line.startswith("hwrev "):
+            if "hwrev" not in self.values:  # firmware before 3.8.0 prints its menu
+                return "Show this menu\r\n> "
+            code = line[6:]
+            if code not in ("1.1", "2", "3"):
+                return "hwrev: unknown revision, use 1.1 2 3 or auto\r\n"
+            if self.hwrev_works:
+                self.values.update(hwrev=code, hwrevsource="stored")
+            return "hwrev: %s, RF-Power-Monitor rev %s (stored; GP29 3 counts)\r\n" % (code, code)
         if line == "benchinfo":
-            lines = "".join("%s=%s\r\n" % (k, self.values[k]) for k in bench_device.BENCH_KEYS)
+            keys = bench_device.BENCH_KEYS + tuple(k for k in bench_device.BENCH_KEYS_HWREV if k in self.values)
+            lines = "".join("%s=%s\r\n" % (k, self.values[k]) for k in keys)
             return "BENCHINFO BEGIN\r\n" + lines + "BENCHINFO END\r\n> "
         raise AssertionError("unexpected command " + line)
 

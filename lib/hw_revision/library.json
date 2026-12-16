@@ -1,0 +1,20 @@
+{
+    "name": "hw_revision",
+    "version": "1.0.0",
+    "description": "Board revision: known boards, stored copies, GP29 fallback (pure C++, host testable)",
+    "keywords": "hardware, revision, entity-mib",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/TheKingOfChaos/RF-Power-Monitor.git"
+    },
+    "authors": [
+        {
+            "name": "kenneth Foli Jørgensen",
+            "email": "kenneth@tkoc.dk",
+            "maintainer": true
+        }
+    ],
+    "license": "MIT",
+    "frameworks": "*",
+    "platforms": "*"
+}

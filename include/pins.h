@@ -17,6 +17,9 @@ static_assert(LED_PIN == LED_BUILTIN, "LED_PIN must be the board's LED_BUILTIN")
 #endif
 const uint8_t POWER_PIN = 27;             ///< Mains power detection, HIGH = present
 const uint8_t FACTORY_RESET_PIN = 22;     ///< Factory reset button to GND, hold 10 s
+/// ADC3. Rev 1.1 (Pico board): VSYS/3 divider; rev 2 and rev 3: not connected. Read once at boot
+/// with the pull-down on to tell them apart when no board revision is stored (src/hw_revision_service.cpp)
+const uint8_t VSYS_SENSE_PIN = 29;
 
 // TMP1075 ambient temperature sensor on I2C0 (carrier board, address 0x48)
 const uint8_t TEMP_SENSOR_SDA_PIN = 4;
