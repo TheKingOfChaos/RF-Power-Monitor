@@ -6,7 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-`FIRMWARE_VERSION` is 3.8.0 (3.7.0 was never released). **Update the update site before the devices**: a site from before this change refuses a 3.7.0 or later check-in (`status=bad`). The new site still serves older firmware unchanged.
+## [3.8.0] - 2026-12-16
+
+One image for every board (the board revision is read at run time), update site check-ins every 5 minutes with location, switch port and web state, and the web interface switched on or off from the site. 3.7.0 was never released: its changes are here. **Update the update site before the devices**: a site from before this change refuses a 3.7.0 or later check-in (`status=bad`). The new site still serves older firmware unchanged.
 
 ### Added
 - **Location, switch port and web state on the update site**: a check-in also carries `location` (the SNMP sysLocation), `lldp` (the switch and port from LLDP, as on the status screen, or `none seen`) and `web` (`on` / `off`), before the nonce. The site's device list shows them in new columns Location, Switch port and Web, and no longer shows the IPv6 addresses (the site still stores them). Older firmware's check-ins are accepted as before and show these columns empty.
@@ -17,17 +19,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - **Check-ins every 5 minutes** instead of 30 (`CHECKIN_INTERVAL_MS`; the retry after a failure stays 5 minutes). Updates and web requests from the site reach a device within 5 minutes. The site shows a 3.7.0 device offline after 15 minutes without a check-in (older firmware: 65 minutes, as before), and LibreNMS warns when `updMinutesSinceGood` is over 15 instead of 60 (`librenms/os_discovery/rfpowermonitor.yaml`; rediscover the device to take the new limit).
+- `scripts/wait_for_port.py` waits for the port given with `--upload-port` instead of always the one in `platformio.local.ini`, and not for a BOOTSEL drive. With a board on a new port, `pio test --upload-port COMx` waited 15 s for the old port while the test program's results went unread. No firmware change.
+- The mains soak test (`test/hil/mains_soak.py`) checks at the start that LibreNMS answers (`http://localhost:8070`, `--librenms` or `RFPOWER_LIBRENMS_URL` for another address) and stops if not, so a run does not go by without traps and alerts recorded; `--no-librenms` runs without it. No firmware change.
+- The serial menu's input handling moved from `src/cli.cpp` into the pure library `lib/cli_input`: the line editor (printable characters only, CR LF, backspace, a too-long line refused whole, passwords echoed as `*`) and the rules of each prompt (Enter keeps, `-` clears, `dhcp` / `none`, addresses, hostname, trap version, update URL). It now has native tests and a fuzz harness instead of only HIL coverage. The menu behaves and reads exactly as before; one difference: a too-long line is now wiped from memory at once, so a password typed past the limit no longer stays in the line buffer.
 
 ### Security
 - The copy of the update site settings (with the shared key) that a save keeps for undoing is now wiped with `crypto_wipe`, which the compiler cannot remove; a plain `memset` just before the copy goes out of scope may be optimised away (CodeQL `cpp/memset-may-be-deleted`).
 - Security policy (`SECURITY.md`): supported versions, private reporting through GitHub, a first answer within 7 days, known limits by design. Dependabot follows the GitHub Actions used in CI (`.github/dependabot.yml`).
 - CI workflow: the jobs run with a read-only token (`permissions: contents: read`; CodeQL `actions/missing-workflow-permissions`).
 - Fuzzing of every parser of network and flash input (`test/fuzz`, `scripts/fuzz.sh`, libFuzzer with ASan and UBSan): SNMP and BER, the web page's HTTP parser and pages (also logged in), the firmware update receiver, slot header and boot record, DHCP and DHCPv6 (with the DHCPv6 client), LLDP, the update site's replies, the settings files and the typed menu and form input. Besides memory safety the harnesses check the parsers' promises, e.g. an update never writes flash outside its slot and settings load back as saved. CI fuzzes each for 30 s on every push.
-
-### Changed
-- `scripts/wait_for_port.py` waits for the port given with `--upload-port` instead of always the one in `platformio.local.ini`, and not for a BOOTSEL drive. With a board on a new port, `pio test --upload-port COMx` waited 15 s for the old port while the test program's results went unread. No firmware change.
-- The mains soak test (`test/hil/mains_soak.py`) checks at the start that LibreNMS answers (`http://localhost:8070`, `--librenms` or `RFPOWER_LIBRENMS_URL` for another address) and stops if not, so a run does not go by without traps and alerts recorded; `--no-librenms` runs without it. No firmware change.
-- The serial menu's input handling moved from `src/cli.cpp` into the pure library `lib/cli_input`: the line editor (printable characters only, CR LF, backspace, a too-long line refused whole, passwords echoed as `*`) and the rules of each prompt (Enter keeps, `-` clears, `dhcp` / `none`, addresses, hostname, trap version, update URL). It now has native tests and a fuzz harness instead of only HIL coverage. The menu behaves and reads exactly as before; one difference: a too-long line is now wiped from memory at once, so a password typed past the limit no longer stays in the line buffer.
 
 ## [3.6.1] - 2026-11-08
 

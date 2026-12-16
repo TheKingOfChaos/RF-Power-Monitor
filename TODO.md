@@ -270,7 +270,7 @@ An item is only ticked when it is implemented **and** its tests exist and pass (
 - [x] 3.7.0: check-ins every 5 minutes; check-in carries location, LLDP switch port and web on/off; the site shows them (no IPv6 column), offline after 15 minutes (65 for older firmware), LibreNMS warning at 15 minutes — native `test_update_protocol`, `test_update_client`, `update-server/tests`, fuzz `update_client`, sanitizers, HIL `test_update_server.py` on rev 1 (2026-11-28)
 - [x] 3.7.0: web interface on/off from the site's admin page (signed `web=` reply line, only to devices that report web, ends once reported) — same tests, HIL `test_site_switches_web_interface_off_and_on` (port 80 closed and open again, core 0 stack headroom over 1024 bytes after the save)
 - [x] LibreNMS here rediscovered: "Minutes since update site check-in" warns at 15 (2026-11-28)
-- [ ] Update the rev 2 boards to 3.7.0 (they run 3.6.1; the site shows them offline only after 65 minutes until then)
+- [ ] Update the rev 2 boards to 3.8.0 (they run 3.6.1; the site shows them offline only after 65 minutes until then)
 - [x] SNMP objects for the update server state: `updateSite` group (63050.8, 3.6.0), see section 23
 
 ## 22. Bench setup and device label (3.5.0, plan docs/superpowers/plans/2026-11-06-bench-provisioning.md)
