@@ -22,6 +22,12 @@ const uint8_t FACTORY_RESET_PIN = 22;     ///< Factory reset button to GND, hold
 const uint8_t TEMP_SENSOR_SDA_PIN = 4;
 const uint8_t TEMP_SENSOR_SCL_PIN = 5;
 
+// Expansion inputs IN1 / IN2 on rev 3's J6 header (not fitted), through 1k series resistors
+// (R42 / R43), e.g. a door contact to GND with the internal pull-up. Not connected on rev 1.1
+// and rev 2. Not used by the firmware yet
+const uint8_t EXT_IN1_PIN = 1;
+const uint8_t EXT_IN2_PIN = 3;
+
 // W5500 Ethernet on SPI0
 const uint8_t W5500_MISO_PIN = 16;
 const uint8_t W5500_CS_PIN = 17;

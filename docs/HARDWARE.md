@@ -45,6 +45,7 @@ All assignments are in [include/pins.h](../include/pins.h).
 | GPIO20 | W5500 RST | Pulsed low at boot |
 | GPIO21 | W5500 INT | Interrupt-driven receive |
 | GPIO4 / GPIO5 | I2C0 SDA / SCL | TMP1075 on the carrier board, address 0x48 (ambient temperature) |
+| GPIO1 / GPIO3 | Inputs IN1 / IN2 | Rev 3 only: J6 header (not fitted), 1k series resistors R42 / R43. Not used by the firmware yet |
 | GPIO22 | Factory reset | Active low, internal pull-up |
 | GPIO27 | Mains power detection | HIGH = power present, internal pull-down |
 | LED | Onboard LED | Status / reset feedback |
