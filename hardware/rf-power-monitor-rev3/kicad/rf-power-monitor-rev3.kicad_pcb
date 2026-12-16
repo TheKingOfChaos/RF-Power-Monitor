@@ -16442,6 +16442,17 @@
 			(layer "F.SilkS")
 			(uuid "721bdc9d-3916-46b1-b8f1-1e6cbc058ac4")
 		)
+		(fp_circle
+			(center -4.765 -2.95)
+			(end -4.565 -2.95)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "8fc38010-c071-4b52-aac5-597cff5e941b")
+		)
 		(fp_rect
 			(start -6.02 -2.79)
 			(end 6.02 2.79)
@@ -30107,6 +30118,17 @@
 			)
 			(layer "F.SilkS")
 			(uuid "9c49b8c9-8260-45d1-84db-9adae540f2f8")
+		)
+		(fp_circle
+			(center -4.765 -2.95)
+			(end -4.565 -2.95)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill yes)
+			(layer "F.SilkS")
+			(uuid "571b11bb-f676-4f5f-8c76-0756fc0ff475")
 		)
 		(fp_rect
 			(start -6.02 -2.79)

@@ -25,7 +25,7 @@ Rev3 is [rev 2](../rf-power-monitor-rev2/README.md) with the PoE power stage on 
 | PoE | WIZPoE-P1 plug-in module (U2) on two 1x4 sockets, fitted by hand | On the board: U101 Si3404, T101 PA1260NLT, assembled by JLCPCB (T101 consigned) |
 | Layers | 2 | 4: In1 logic GND / PoE VSS, In2 +3V3 / PoE VNEG |
 | PoE side to logic | Inside the module | 1500 Vrms: T101, U102 (5 kVrms opto), 2 kV Y-capacitor pairs C112-C115; logic copper keeps 2 mm from the PoE side on every layer |
-| Mounting hole H4 | 36.0, 60.5 | 63.0, 60.5 |
+| Outline, mounting holes, J1 / J2 / J4 | 100 x 64 mm, M3 at (3.5, 60.5), (63.0, 60.5), (96.5, 3.5), (96.5, 38.0) | The same, so a rev 2 case fits |
 
 Everything else (RP2040, W5500, USB-C, mains sense, TMP1075, buttons, LEDs, pin map) is as in rev 2.
 
