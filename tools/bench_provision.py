@@ -8,8 +8,10 @@ lock its default web password, make its 40 x 40 mm label and log it.
 Flash (default): the newest release/rf-power-monitor-<version>-usb.uf2 (or
 --uf2), which must be signed with the field key (--dev allows the development
 key, for testing this tool). Hold BOOTSEL while plugging in the board; the
-script copies the file to the RPI-RP2 drive and waits for the board's serial
-port. --no-flash does the same on a board that already runs the firmware.
+script writes the file with picotool (PlatformIO's, or one on PATH; it needs
+the WinUSB driver, docs/TESTING.md), reads it back, starts the board and waits
+for its serial port. Not the RPI-RP2 drive: a copy there can end early without
+an error. --no-flash does the same on a board that already runs the firmware.
 --reprint makes the label again from bench/devices.csv without a device.
 
 The board revision (--revision 1.1, 2 or 3; "rev 3" works too) is stored on the
@@ -39,6 +41,7 @@ import glob
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 
@@ -53,6 +56,10 @@ RELEASE_DIR = os.path.join(ROOT, "release")
 DEFAULT_OUT = os.path.join(ROOT, "bench")
 DEFAULT_SETTINGS = os.path.join(ROOT, "secret", "bench.ini")
 LEGACY_REVISION = "rev 2"  # label text for firmware before 3.8.0 and log rows without a revision
+PICOTOOL_PACKAGE = os.path.join(os.path.expanduser("~"), ".platformio", "packages",
+                                "tool-picotool-rp2040-earlephilhower")
+PICOTOOL_INFO_TIMEOUT_S = 20
+PICOTOOL_LOAD_TIMEOUT_S = 300
 BOOTSEL_TIMEOUT_S = 120
 PORT_TIMEOUT_S = 60
 POLL_S = 0.5
@@ -60,36 +67,76 @@ PASSWORD_RE = re.compile(r"^[a-km-np-z2-9]{10}$")  # lib/web_ui default_password
 HOSTNAME_RE = re.compile(r"^[A-Za-z0-9-]{1,32}$")   # what the firmware makes (netconfig); also the file name
 
 
+def find_picotool(package_dir=PICOTOOL_PACKAGE, which=shutil.which):
+    """picotool from PlatformIO's package (what `pio run -t upload` uses), else from PATH; None if neither."""
+    for name in ("picotool.exe", "picotool"):
+        path = os.path.join(package_dir, name)
+        if os.path.isfile(path):
+            return path
+    return which("picotool")
+
+
+def _picotool_message(output):
+    """picotool's last lines without its progress bars, for an error message."""
+    lines = [ln.strip() for ln in re.split(r"[\r\n]+", output or "")]
+    lines = [ln for ln in lines if ln and not re.match(r"^(Loading into Flash|Verifying Flash|Erasing):", ln)]
+    return " / ".join(lines[-4:]) or "no output"
+
+
 class RealIO:
-    """The hardware steps on this PC (tests replace them)."""
+    """The hardware steps on this PC (tests replace them, or run and clock for RealIO's own tests)."""
 
-    def find_bootsel_drive(self, timeout):
-        """Root of the RPI-RP2 drive (INFO_UF2.TXT names it) within timeout seconds."""
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            for letter in "DEFGHIJKLMNOPQRSTUVWXYZ":
-                info = "%s:\\INFO_UF2.TXT" % letter
-                try:
-                    with open(info, encoding="ascii", errors="replace") as f:
-                        if "RPI-RP2" in f.read():
-                            return "%s:\\" % letter
-                except OSError:
-                    continue
-            time.sleep(POLL_S)
-        raise BenchError("no RPI-RP2 drive within %d s: hold BOOTSEL while plugging in the board" % timeout)
+    def __init__(self, run=subprocess.run, clock=time.monotonic, sleep=time.sleep, picotool_finder=find_picotool):
+        self._run = run
+        self._clock = clock
+        self._sleep = sleep
+        self._finder = picotool_finder
+        self._picotool = None
 
-    def copy(self, src, drive_root):
-        """Copy the UF2 onto the drive; the board restarts when it has the whole file.
+    def check_flash_tool(self):
+        """BenchError unless picotool is there (asked before the board is plugged in)."""
+        self._picotool = self._finder()
+        if self._picotool is None:
+            raise BenchError("picotool not found: build the firmware once (pio run -e pico installs PlatformIO's "
+                             "tool-picotool-rp2040-earlephilhower) or put picotool on PATH")
 
-        Windows may report an error while the board restarts at the end of the copy
-        (the drive goes away): the board's new serial port is the proof that the
-        flash worked, so an error here is only noted.
+    def _picotool_run(self, args, timeout):
+        if self._picotool is None:
+            self.check_flash_tool()
+        return self._run([self._picotool] + args, capture_output=True, text=True, timeout=timeout)
+
+    def wait_bootsel(self, timeout):
+        """Return once picotool sees a board in BOOTSEL, within timeout seconds."""
+        deadline = self._clock() + timeout
+        last = None
+        while True:
+            last = self._picotool_run(["info"], PICOTOOL_INFO_TIMEOUT_S)
+            if last.returncode == 0:
+                return
+            if self._clock() >= deadline:
+                break
+            self._sleep(POLL_S)
+        raise BenchError("no board in BOOTSEL within %d s: hold BOOTSEL while plugging in the board. picotool "
+                         "needs the WinUSB driver on the boot interface (docs/TESTING.md). picotool: %s"
+                         % (timeout, _picotool_message(last.stdout + last.stderr)))
+
+    def load(self, uf2):
+        """Write the UF2 with picotool, read it back (-v), then start the board.
+
+        Not the RPI-RP2 drive: a copy there can end early without an error
+        (Windows caches the writes), leaving a board with the boot program and no
+        firmware (3 short, 1 long blinks). picotool reports every failed write.
         """
-        dest = os.path.join(drive_root, os.path.basename(src))
-        try:
-            shutil.copyfile(src, dest)
-        except OSError as e:
-            print("Note: the copy ended with \"%s\" (normal when the board restarts); waiting for the board" % e)
+        r = self._picotool_run(["load", "-v", uf2], PICOTOOL_LOAD_TIMEOUT_S)
+        out = r.stdout + r.stderr
+        if r.returncode != 0 or "ERROR" in out:
+            raise BenchError("picotool could not write the firmware (try again; if it fails again, check the "
+                             "board's flash and 3.3 V): %s" % _picotool_message(out))
+        r = self._picotool_run(["reboot"], PICOTOOL_INFO_TIMEOUT_S)
+        if r.returncode != 0:
+            raise BenchError("the firmware is written and verified, but picotool could not start the board: "
+                             "unplug it and plug it in again, then run with --no-flash. picotool: %s"
+                             % _picotool_message(r.stdout + r.stderr))
 
     def pico_ports(self):
         """Serial ports of connected RP2040 boards."""
@@ -161,16 +208,17 @@ def _check_log_writable(path):
 
 
 def _wait_new_port(io, before):
-    """The Pico port that appears after the copy; BenchError if none or several appear."""
+    """The Pico port that appears after the flash; BenchError if none or several appear."""
     for _ in range(int(PORT_TIMEOUT_S / POLL_S)):
         new = sorted(set(io.pico_ports()) - set(before))
         if len(new) > 1:
-            raise BenchError("several boards appeared after the copy (%s): connect one board at a time"
+            raise BenchError("several boards appeared after the flash (%s): connect one board at a time"
                              % ", ".join(new))
         if new:
             return new[0]
         io.sleep(POLL_S)
-    raise BenchError("the board's serial port did not appear within %d s after the copy" % PORT_TIMEOUT_S)
+    raise BenchError("the board's serial port did not appear within %d s after the flash; if its LED blinks "
+                     "3 short, 1 long, its boot program found no firmware" % PORT_TIMEOUT_S)
 
 
 def _single_port(io, port):
@@ -260,11 +308,12 @@ def _device_run(args, io):
         fw = bench_device.read_release_uf2(path)
         bench_device.check_signed_for(fw, args.dev)
         print("Firmware %s (%s)" % (fw.version, os.path.basename(fw.path)))
+        io.check_flash_tool()
         print("Hold BOOTSEL and plug in the board...")
-        drive = io.find_bootsel_drive(BOOTSEL_TIMEOUT_S)
+        io.wait_bootsel(BOOTSEL_TIMEOUT_S)
         before = io.pico_ports()
-        print("Copying to %s" % drive)
-        io.copy(fw.path, drive)
+        print("Writing and verifying with picotool")
+        io.load(fw.path)
         port = _wait_new_port(io, before)
     else:
         port = _single_port(io, args.port)
@@ -329,7 +378,7 @@ def main(argv=None, *, io=None) -> int:
     except BenchError as e:
         print("Refused: %s" % e, file=sys.stderr)
         return 1
-    except OSError as e:  # a drive, port or file problem: a message, not a traceback
+    except (OSError, subprocess.TimeoutExpired) as e:  # picotool, port or file problem: a message, not a traceback
         print("Failed: %s" % e, file=sys.stderr)
         return 1
     return 0

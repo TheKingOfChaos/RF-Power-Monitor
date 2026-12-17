@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- `tools/bench_provision.py` writes the firmware with picotool (`load -v`, which reads it back, then `reboot`) instead of copying it to the `RPI-RP2` drive. On the first rev 2 board (2026-12-17) the copy ended after the boot program without an error (Windows caches the writes): slot A stayed blank, the LED blinked 3 short, 1 long and the script only noticed when no serial port came. A failed write or read-back now stops the run with picotool's message. picotool is PlatformIO's (`tool-picotool-rp2040-earlephilhower`) or one on `PATH`, and needs the WinUSB driver (docs/TESTING.md). The manuals say what the LED pattern after a drag-and-drop copy means. No firmware change.
+
 ## [3.8.0] - 2026-12-16
 
 One image for every board (the board revision is read at run time), update site check-ins every 5 minutes with location, switch port and web state, and the web interface switched on or off from the site. 3.7.0 was never released: its changes are here. **Update the update site before the devices**: a site from before this change refuses a 3.7.0 or later check-in (`status=bad`). The new site still serves older firmware unchanged.

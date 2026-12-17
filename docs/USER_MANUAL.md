@@ -478,7 +478,7 @@ The network update replaces only the two firmware slots. The boot program and th
 
 1. Get the release's `rf-power-monitor-<version>-usb.uf2` (see the [setup manual](SETUP_MANUAL.md#installing-or-recovering-over-usb)).
 2. Unplug USB, hold the **BOOTSEL** button on the module and plug USB in again. A drive called `RPI-RP2` appears.
-3. Copy the `-usb.uf2` file to that drive. The device restarts with the new firmware in slot A and nothing in slot B. Settings are kept.
+3. Copy the `-usb.uf2` file to that drive. The device restarts with the new firmware in slot A and nothing in slot B. Settings are kept. If the LED then blinks 3 short, 1 long, the copy ended early without an error: copy it again (see the [setup manual](SETUP_MANUAL.md#installing-or-recovering-over-usb)).
 
 **Use only the release's `-usb.uf2` (or a build's `firmware_full.uf2`) on the BOOTSEL drive.** The plain `firmware.uf2` that PlatformIO also writes holds only the firmware image, without the boot program: copied to the drive it leaves a device that does not start, and the way back is to copy a `-usb.uf2` file the same way. With PlatformIO installed, `pio run -e pico -t upload` sends the right file over the USB cable (close PuTTY first).
 

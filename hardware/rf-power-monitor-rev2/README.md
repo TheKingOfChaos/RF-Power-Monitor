@@ -2,7 +2,7 @@
 
 ![RF-Power-Monitor rev2, 3D render from KiCad](out/img/board-top.png)
 
-> **Status: ordered 2026-11-07, not built yet.** Every value below is a design limit, a calculation or a simulation. No rev2 board has been assembled or measured yet. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
+> **Status: first board assembled, bring-up started 2026-12-17** (ordered 2026-11-07). It runs firmware 3.8.0 unchanged; Ethernet, mains sense and PoE are not tested yet (see [Bring-up](#bring-up)). The values below are still design limits, calculations and simulations: nothing has been measured. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
 
 Rev 1 is a carrier for the WIZnet W5500-EVB-Pico-PoE module. Rev 2 puts everything from that module on one board, except the PoE power stage, which stays the plug-in WIZnet WIZPoE-P1:
 
@@ -92,6 +92,25 @@ From the design checks (details in the datasheet, section 9):
 - Schematic parity: 124 warnings, none of them a wrong connection. 85 are a schematic field ("Note") that the footprints do not carry. 39 are pins the schematic marks unconnected that have no net on the board (spare RP2040 GPIOs, W5500 reserved pins, NC pins).
 - Calculations in `design/calcs.json` (`design/calcs.py`), buck simulation in `design/sim/` (ngspice, 4.7 mV ripple at 0.3 A).
 - Bring-up measurements to take on the first board (rails, crystals, W5500 reset and SPI, mains sense, LEDs): `design/tests.json`.
+
+## Bring-up
+
+First board, 2026-12-17, on USB power only (no Ethernet cable, no mains, no WIZPoE-P1):
+
+| Check | Result |
+|---|---|
+| BOOTSEL (SW1), USB-C, RP2040 boot ROM | Works: `RPI-RP2` drive, picotool sees an RP2040 B2 |
+| Flash (W25Q16JV) | 2048 KB, written and read back by picotool (`load -v`) |
+| 12 MHz crystal, boot program, firmware 3.8.0 | Starts from slot A, USB serial menu works |
+| Status LED (D2, GP25) | Shows the boot program's patterns |
+| Board revision | GP29 reads rev 2 or 3, as designed; stored as rev 2 by `tools/bench_provision.py --revision 2` |
+| CPU and ambient temperature (TMP1075 on I2C0) | 41.4 °C and 29.3 °C read |
+| Ethernet (W5500, 25 MHz crystal, magnetics, RJ45) | Not tested: no cable (`link down`) |
+| Mains sense (U6), mains LEDs | Not tested: no mains (`Mains power: LOST`) |
+| PoE (WIZPoE-P1) | Not tested |
+| Rails, crystal and ripple measurements (`design/tests.json`) | Not taken |
+
+The first copy of the release `-usb.uf2` to the `RPI-RP2` drive ended after the boot program, without an error, leaving slot A blank: the LED blinked 3 short, 1 long. Written with picotool it worked at once. Whether the board or the Windows copy caused it is not known; `tools/bench_provision.py` now writes with picotool and reads the image back.
 
 ## Files
 

@@ -6,7 +6,7 @@ This manual takes a new RF-Power-Monitor from the box to a working mains alarm i
 
 ## What you need
 
-- The RF-Power-Monitor: a WIZnet **W5500-EVB-Pico-PoE** on the **RF-Power-Monitor carrier board** (rev 1.1: mains detector, temperature sensor, factory reset button). This manual is for that board. The [rev 2 board](../hardware/rf-power-monitor-rev2/README.md) is not built yet; it works the same way, but its part references differ (mains terminal J4, LEDs D3/D4, factory reset SW3).
+- The RF-Power-Monitor: a WIZnet **W5500-EVB-Pico-PoE** on the **RF-Power-Monitor carrier board** (rev 1.1: mains detector, temperature sensor, factory reset button). This manual is for that board. The [rev 2 board](../hardware/rf-power-monitor-rev2/README.md) is in bring-up (first board 2026-12-17); it works the same way, but its part references differ (mains terminal J4, LEDs D3/D4, factory reset SW3).
 - A **PoE switch port** (802.3af), or a USB power supply if you have no PoE.
 - A **USB cable** (USB-C) and a PC with a terminal program such as PuTTY, for the first configuration.
 - The **mains supply to watch**, wired to the carrier's screw terminal by a qualified electrician (see Safety).
@@ -235,7 +235,7 @@ Check the status screen: `Time: 2026-11-07 19:42:10 CET (NTP pool.ntp.org, synce
 `tools/bench_provision.py` sets up a new board in one run: it flashes the first firmware, reads the device, locks its default web password and makes its label. Install its Python packages once: `python -m pip install -r tools/requirements-bench.txt` (pyserial, Pillow, segno).
 
 1. Build the release files with the field key: `python tools/fw_release.py --field` (see [Firmware signing key](#firmware-signing-key)).
-2. Run `python tools/bench_provision.py`, then hold BOOTSEL and plug in the board. The script takes the newest `release/rf-power-monitor-<version>-usb.uf2` (or `--uf2 FILE`), refuses a `firmware.uf2` and anything signed with the development key, checks the file's signature with the boot program's own check, copies it to the `RPI-RP2` drive and waits for the board's serial port (one board at a time).
+2. Run `python tools/bench_provision.py`, then hold BOOTSEL and plug in the board. The script takes the newest `release/rf-power-monitor-<version>-usb.uf2` (or `--uf2 FILE`), refuses a `firmware.uf2` and anything signed with the development key, checks the file's signature with the boot program's own check, writes it with picotool, reads it back to verify, starts the board and waits for its serial port (one board at a time). picotool comes with PlatformIO (`tool-picotool-rp2040-earlephilhower`; one on `PATH` works too) and needs the WinUSB driver on the boot interface, once per PC ([docs/TESTING.md](TESTING.md#usb-driver-for-flashing)). A write that fails or does not read back stops the run with picotool's message: run it again, and if it fails again check the board's flash and 3.3 V. The script does not copy to the `RPI-RP2` drive: such a copy can end early without an error (Windows caches the writes), and the board then has the boot program but no firmware (LED 3 short, 1 long).
 3. It reads the hostname (`RF-Power-<last 6 MAC digits>`), MAC, serial number, firmware version and default web password (hidden menu command `benchinfo`), checks them and locks the password (`pwlock`), so menu option 7 cannot make the label wrong.
 4. With `secret/bench.ini` (gitignored; `--settings` names another file) it also sets the update site: menu option 10 gets the file's URL and key, and the hidden command `updatedefault` keeps them as the board's bench default, which a factory reset restores. The status screen then shows `Update server default: <url>, key set (a factory reset restores it)`. Without the file the update server is left off. The file:
 
@@ -304,6 +304,8 @@ The first install of a device, a device with firmware older than 3.3.0 (its flas
 1. Unplug USB, hold the **BOOTSEL** button on the module and plug USB in again. A drive called `RPI-RP2` appears.
 2. Copy `rf-power-monitor-<version>-usb.uf2` to that drive. The device restarts after a few seconds. The settings in its LittleFS area are kept, since that area is not touched.
 3. Check the serial status screen: `Firmware:` shows the version and slot A as *kept*, and `Firmware key:` the fingerprint from `fw_keygen.py` (a field build) or the development key's.
+
+If the LED blinks 3 short, 1 long right after the copy, the copy ended before the whole file was written (Windows reports no error): the boot program is on the board, the firmware is not. Copy the file again, or write it with picotool, which reads it back: `picotool load -v rf-power-monitor-<version>-usb.uf2`, then `picotool reboot`.
 
 **Use only the release's `-usb.uf2`.** PlatformIO also writes a plain `firmware.uf2`; it holds only the firmware image for slot A, **without the boot program**, so a device flashed with it does not start (the way back is to copy a `-usb.uf2` the same way). With PlatformIO, `pio run -e pico -t upload` sends the right full image over the cable, but it is a development build: for field devices always use the release's `-usb.uf2`.
 
