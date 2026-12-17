@@ -2,7 +2,7 @@
 
 ![RF-Power-Monitor rev2, 3D render from KiCad](out/img/board-top.png)
 
-> **Status: first board assembled, bring-up started 2026-12-17** (ordered 2026-11-07). It runs firmware 3.8.0 unchanged; Ethernet, mains sense and PoE are not tested yet (see [Bring-up](#bring-up)). The values below are still design limits, calculations and simulations: nothing has been measured. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
+> **Status: first board assembled, bring-up started 2026-12-17** (ordered 2026-11-07). It runs firmware 3.8.0 unchanged and Ethernet works; mains sense and PoE are not tested yet (see [Bring-up](#bring-up)). The values below are still design limits, calculations and simulations: nothing has been measured. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
 
 Rev 1 is a carrier for the WIZnet W5500-EVB-Pico-PoE module. Rev 2 puts everything from that module on one board, except the PoE power stage, which stays the plug-in WIZnet WIZPoE-P1:
 
@@ -95,7 +95,7 @@ From the design checks (details in the datasheet, section 9):
 
 ## Bring-up
 
-First board, 2026-12-17, on USB power only (no Ethernet cable, no mains, no WIZPoE-P1):
+First board, 2026-12-17, on USB power (no mains, no WIZPoE-P1):
 
 | Check | Result |
 |---|---|
@@ -105,7 +105,7 @@ First board, 2026-12-17, on USB power only (no Ethernet cable, no mains, no WIZP
 | Status LED (D2, GP25) | Shows the boot program's patterns |
 | Board revision | GP29 reads rev 2 or 3, as designed; stored as rev 2 by `tools/bench_provision.py --revision 2` |
 | CPU and ambient temperature (TMP1075 on I2C0) | 41.4 °C and 29.3 °C read |
-| Ethernet (W5500, 25 MHz crystal, magnetics, RJ45) | Not tested: no cable (`link down`) |
+| Ethernet (W5500, 25 MHz crystal, magnetics, RJ45) | Works: 100 Mbit/s link, DHCP address, IPv6 (SLAAC), LLDP neighbour (switch r169), SNMP v2c get (entPhysicalHardwareRev `RF-Power-Monitor rev 2`), web page HTTP 200, update site check-in ok. 0 errors after ~1000 frames |
 | Mains sense (U6), mains LEDs | Not tested: no mains (`Mains power: LOST`) |
 | PoE (WIZPoE-P1) | Not tested |
 | Rails, crystal and ripple measurements (`design/tests.json`) | Not taken |
