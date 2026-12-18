@@ -2,7 +2,7 @@
 
 ![RF-Power-Monitor rev2, 3D render from KiCad](out/img/board-top.png)
 
-> **Status: first board assembled, bring-up started 2026-12-17** (ordered 2026-11-07). It runs firmware 3.8.0 unchanged and Ethernet works; mains sense and PoE are not tested yet (see [Bring-up](#bring-up)). The values below are still design limits, calculations and simulations: nothing has been measured. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
+> **Status: first board assembled, bring-up started 2026-12-17** (ordered 2026-11-07). It runs firmware 3.8.0 unchanged; Ethernet and mains sense work; PoE is not tested yet (see [Bring-up](#bring-up)). The values below are still design limits, calculations and simulations: nothing has been measured. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
 
 Rev 1 is a carrier for the WIZnet W5500-EVB-Pico-PoE module. Rev 2 puts everything from that module on one board, except the PoE power stage, which stays the plug-in WIZnet WIZPoE-P1:
 
@@ -95,7 +95,7 @@ From the design checks (details in the datasheet, section 9):
 
 ## Bring-up
 
-First board, 2026-12-17, on USB power (no mains, no WIZPoE-P1):
+First board, 2026-12-17 and 18, on USB power (no WIZPoE-P1):
 
 | Check | Result |
 |---|---|
@@ -106,11 +106,13 @@ First board, 2026-12-17, on USB power (no mains, no WIZPoE-P1):
 | Board revision | GP29 reads rev 2 or 3, as designed; stored as rev 2 by `tools/bench_provision.py --revision 2` |
 | CPU and ambient temperature (TMP1075 on I2C0) | 41.4 °C and 29.3 °C read |
 | Ethernet (W5500, 25 MHz crystal, magnetics, RJ45) | Works: 100 Mbit/s link, DHCP address, IPv6 (SLAAC), LLDP neighbour (switch r169), SNMP v2c get (entPhysicalHardwareRev `RF-Power-Monitor rev 2`), web page HTTP 200, update site check-in ok. 0 errors after ~1000 frames |
-| Mains sense (U6), mains LEDs | Not tested: no mains (`Mains power: LOST`) |
+| Mains sense (U6, U7, GP27), mains LEDs | Works: loss and return seen by unplugging and by switching the Dirigera outlet (2026-12-18); mains HIL tests pass (status screen, SNMP, no alarm for a short loss, alarm after 60 s). Green LED on with mains seen; red not checked by eye. Traps not tested (UDP 162 held by LibreNMS) |
 | PoE (WIZPoE-P1) | Not tested |
 | Rails, crystal and ripple measurements (`design/tests.json`) | Not taken |
 
 The first copy of the release `-usb.uf2` to the `RPI-RP2` drive ended after the boot program, without an error, leaving slot A blank: the LED blinked 3 short, 1 long. Written with picotool it worked at once. Whether the board or the Windows copy caused it is not known; `tools/bench_provision.py` now writes with picotool and reads the image back.
+
+The first mains test failed: with the Dirigera outlet switched off the board still read mains present. The board was not fed through that outlet; plugged directly into it, every mains test passed.
 
 ## Files
 
