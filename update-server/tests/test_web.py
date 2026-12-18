@@ -37,12 +37,13 @@ def device_bootstrap_gz():
 
 class WebTest(unittest.TestCase):
     password = PASSWORD
+    admin_user = "admin"
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.store = Store(self.tmp.name)
         self.store.set_site_key(KEY)
-        self.server = make_server(self.store, "127.0.0.1", 0, self.password)
+        self.server = make_server(self.store, "127.0.0.1", 0, self.password, admin_user=self.admin_user)
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -71,7 +72,7 @@ class WebTest(unittest.TestCase):
                             {"Content-Type": "application/x-www-form-urlencoded"}, cookie)
 
     def login(self):
-        status, headers, _ = self.form("/login", {"password": self.password})
+        status, headers, _ = self.form("/login", {"user": self.admin_user or "admin", "password": self.password})
         self.assertEqual(303, status)
         sid = re.search(r"sid=([^;]+)", headers["set-cookie"]).group(1)
         _, _, page = self.request("GET", "/admin", cookie=sid)
@@ -172,9 +173,26 @@ class WebTest(unittest.TestCase):
         self.assertEqual(303, status)
 
     def test_wrong_password_is_refused(self):
-        status, headers, page = self.form("/login", {"password": "wrong"})
+        status, headers, page = self.form("/login", {"user": "admin", "password": "wrong"})
         self.assertEqual(401, status)
         self.assertNotIn("set-cookie", headers)
+        self.assertIn(b"Wrong user name or password.", page)
+
+    def test_wrong_user_is_refused(self):
+        status, headers, page = self.form("/login", {"user": "root", "password": self.password})
+        self.assertEqual(401, status)
+        self.assertNotIn("set-cookie", headers)
+        self.assertIn(b"Wrong user name or password.", page)
+
+    def test_login_without_user_field_is_refused(self):
+        status, headers, _ = self.form("/login", {"password": self.password})
+        self.assertEqual(401, status)
+        self.assertNotIn("set-cookie", headers)
+
+    def test_wrong_user_counts_toward_the_lock(self):
+        for _ in range(5):
+            self.assertEqual(401, self.form("/login", {"user": "root", "password": self.password})[0])
+        self.assertEqual(429, self.form("/login", {"user": "admin", "password": self.password})[0])
 
     def test_logout_ends_session(self):
         sid, csrf = self.login()
@@ -182,7 +200,7 @@ class WebTest(unittest.TestCase):
         self.assertEqual(303, self.request("GET", "/admin", cookie=sid)[0])
 
     def test_session_cookie_is_httponly_and_strict(self):
-        _, headers, _ = self.form("/login", {"password": self.password})
+        _, headers, _ = self.form("/login", {"user": "admin", "password": self.password})
         self.assertIn("HttpOnly", headers["set-cookie"])
         self.assertIn("SameSite=Strict", headers["set-cookie"])
 
@@ -207,8 +225,8 @@ class WebTest(unittest.TestCase):
 
     def test_login_rate_limited_after_5_failures(self):
         for _ in range(5):
-            self.assertEqual(401, self.form("/login", {"password": "wrong"})[0])
-        status, headers, _ = self.form("/login", {"password": self.password})
+            self.assertEqual(401, self.form("/login", {"user": "admin", "password": "wrong"})[0])
+        status, headers, _ = self.form("/login", {"user": "admin", "password": self.password})
         self.assertEqual(429, status)
         self.assertNotIn("set-cookie", headers)
 
@@ -377,12 +395,32 @@ class NoPasswordTest(WebTest):
         self.assertEqual(200, self.request("GET", "/")[0])
 
 
+class CustomUserTest(WebTest):
+    """RFUPDATE_ADMIN_USER sets the user name; admin is then not accepted."""
+    admin_user = "ops"
+
+    def test_custom_user_logs_in_and_admin_does_not(self):
+        self.assertEqual(401, self.form("/login", {"user": "admin", "password": self.password})[0])
+        self.assertEqual(303, self.form("/login", {"user": "ops", "password": self.password})[0])
+
+
+class EmptyUserTest(WebTest):
+    """An empty RFUPDATE_ADMIN_USER means admin, never an empty user name."""
+    admin_user = ""
+
+    def test_empty_user_setting_means_admin(self):
+        self.assertEqual(401, self.form("/login", {"user": "", "password": self.password})[0])
+        self.assertEqual(303, self.form("/login", {"user": "admin", "password": self.password})[0])
+
+
 # The inherited tests need a login; NoPasswordTest runs only its own
 for _name in [n for n in dir(WebTest) if n.startswith("test_")]:
     if _name not in ("test_device_list_needs_no_login", "test_device_list_escapes_device_fields",
                      "test_admin_needs_login", "test_checkin_errors_over_http",
                      "test_bootstrap_served_gzip_when_accepted", "test_bootstrap_served_plain_without_gzip"):
         setattr(NoPasswordTest, _name, None)
+    setattr(CustomUserTest, _name, None)
+    setattr(EmptyUserTest, _name, None)
 
 
 if __name__ == "__main__":

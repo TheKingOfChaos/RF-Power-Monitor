@@ -9,7 +9,8 @@ release on the devices you choose.
   online/offline (offline after 15 minutes without a check-in; firmware before 3.7.0:
   65 minutes) and the state of an update. Location, switch port and web come from
   firmware 3.7.0 and later.
-- **Admin** (`/admin`, login): upload a signed release (`release/rf-power-monitor-<version>.upd`
+- **Admin** (`/admin`, login with user name and password; user `admin` unless
+  `RFUPDATE_ADMIN_USER` says otherwise): upload a signed release (`release/rf-power-monitor-<version>.upd`
   from `tools/fw_release.py`), tick devices and pick a release, switch a device's web
   interface on or off, and make the shared key.
 
@@ -30,12 +31,13 @@ directory.
 
 ```sh
 cd update-server
-# once: the admin password, in compose.override.yml (gitignored)
+# once: the admin login, in compose.override.yml (gitignored)
 cat > compose.override.yml <<'EOF'
 services:
   rfupdate:
     environment:
       RFUPDATE_ADMIN_PASSWORD: "a long password"
+      RFUPDATE_ADMIN_USER: "admin"   # optional, admin by default
 EOF
 docker compose up -d --build
 ```
@@ -74,7 +76,7 @@ and working-again check-ins go to its syslog server.
 ## Without Docker
 
 ```sh
-RFUPDATE_ADMIN_PASSWORD=... python -m rfupdate --port 8071 --data ./data
+RFUPDATE_ADMIN_PASSWORD=... [RFUPDATE_ADMIN_USER=admin] python -m rfupdate --port 8071 --data ./data
 ```
 
 ## Tests

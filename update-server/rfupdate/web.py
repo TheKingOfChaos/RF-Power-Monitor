@@ -3,7 +3,8 @@ release downloads and the device check-in API.
 
 Routes:
   GET  /                      devices, online/offline and update status (no login)
-  GET  /login, POST /login    admin password (RFUPDATE_ADMIN_PASSWORD); 5 failures a minute lock logins
+  GET  /login, POST /login    user and password (RFUPDATE_ADMIN_USER, default admin; RFUPDATE_ADMIN_PASSWORD);
+                              5 failures a minute lock logins
   POST /logout
   GET  /admin                 releases, upload, assign, shared key
   POST /admin/upload          multipart form, field "file" (a .upd)
@@ -34,6 +35,7 @@ from . import api, logo, protocol, upd
 SESSION_S = 12 * 3600
 LOGIN_FAILURES_MAX = 5
 LOGIN_WINDOW_S = 60
+DEFAULT_ADMIN_USER = "admin"
 FORM_MAX = 64 * 1024
 UPLOAD_MAX = upd.MAX_UPLOAD + 64 * 1024  # the file plus the multipart framing
 
@@ -89,9 +91,10 @@ def ago(seconds):
 class Site:
     """State shared by the request handlers: store, sessions, login throttle."""
 
-    def __init__(self, store, admin_password, clock=time.time):
+    def __init__(self, store, admin_password, admin_user=DEFAULT_ADMIN_USER, clock=time.time):
         self.store = store
         self.admin_password = admin_password
+        self.admin_user = admin_user or DEFAULT_ADMIN_USER  # empty means the default, never an empty name
         self.clock = clock
         self.sessions = {}  # sid -> (csrf, expires)
         self.failures = {}  # client ip -> [failure times]
@@ -123,8 +126,13 @@ class Site:
             self.failures[ip] = recent
             return len(recent) >= LOGIN_FAILURES_MAX
 
-    def password_ok(self, ip, password):
-        ok = bool(self.admin_password) and hmac.compare_digest(password.encode(), self.admin_password.encode())
+    def credentials_ok(self, ip, user, password):
+        """True for the admin user name and password; a wrong login counts once toward the lock.
+        Both are always compared, so the time taken does not tell which one was wrong."""
+        user_ok = hmac.compare_digest(user.encode(), self.admin_user.encode())
+        password_ok = bool(self.admin_password) and hmac.compare_digest(password.encode(),
+                                                                       (self.admin_password or "").encode())
+        ok = user_ok and password_ok
         if not ok:
             with self._lock:
                 self.failures.setdefault(ip, []).append(self.clock())
@@ -305,10 +313,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.site.admin_password:
             return self.login_page(status=403)
         if self.site.locked(ip):
-            return self.login_page("Too many wrong passwords. Wait a minute.", 429)
-        password = parse_qs(body.decode("utf-8", "replace")).get("password", [""])[0]
-        if not self.site.password_ok(ip, password):
-            return self.login_page("Wrong password.", 401)
+            return self.login_page("Too many wrong logins. Wait a minute.", 429)
+        fields = parse_qs(body.decode("utf-8", "replace"), keep_blank_values=True)
+        user = fields.get("user", [""])[0]
+        password = fields.get("password", [""])[0]
+        if not self.site.credentials_ok(ip, user, password):
+            return self.login_page("Wrong user name or password.", 401)
         sid = self.site.new_session()
         self.redirect("/admin", {"Set-Cookie": "sid=%s; Path=/; HttpOnly; SameSite=Strict" % sid})
 
@@ -469,12 +479,14 @@ class SiteServer(ThreadingHTTPServer):
         super().server_bind()
 
 
-def make_server(store, host, port, admin_password, clock=time.time, verbose=False, request_timeout=30):
+def make_server(store, host, port, admin_password, clock=time.time, verbose=False, request_timeout=30,
+                admin_user=DEFAULT_ADMIN_USER):
     """A threading HTTP server for the site (call serve_forever()).
-    request_timeout: seconds a connection may wait for the client's next bytes."""
+    request_timeout: seconds a connection may wait for the client's next bytes.
+    admin_user: the login's user name (empty or None: DEFAULT_ADMIN_USER)."""
     server = SiteServer((host, port), Handler)
     server.daemon_threads = True
     server.request_timeout = request_timeout
-    server.site = Site(store, admin_password, clock)
+    server.site = Site(store, admin_password, admin_user, clock)
     server.verbose = verbose
     return server

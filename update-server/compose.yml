@@ -1,9 +1,10 @@
 # RF-Power-Monitor update site. Start: docker compose up -d --build (from this folder)
-# Set the admin password in compose.override.yml (gitignored), e.g.
+# Set the admin login in compose.override.yml (gitignored), e.g.
 #   services:
 #     rfupdate:
 #       environment:
 #         RFUPDATE_ADMIN_PASSWORD: "a long password"
+#         RFUPDATE_ADMIN_USER: "admin"   # optional, admin by default
 services:
   rfupdate:
     build: .

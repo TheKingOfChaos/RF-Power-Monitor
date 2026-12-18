@@ -1,7 +1,8 @@
 """Run the update site: python -m rfupdate [--host H] [--port P] [--data DIR] [--verbose]
 
-The admin password comes from the environment variable RFUPDATE_ADMIN_PASSWORD
-(without it nobody can log in; the device list and check-ins still work).
+The admin login: user name from RFUPDATE_ADMIN_USER (default admin), password from
+RFUPDATE_ADMIN_PASSWORD (without it nobody can log in; the device list and check-ins
+still work).
 """
 
 import argparse
@@ -22,7 +23,8 @@ def main():
     os.makedirs(args.data, exist_ok=True)
     store = Store(args.data)
     password = os.environ.get("RFUPDATE_ADMIN_PASSWORD") or None
-    server = make_server(store, args.host, args.port, password, verbose=args.verbose)
+    user = os.environ.get("RFUPDATE_ADMIN_USER") or None
+    server = make_server(store, args.host, args.port, password, verbose=args.verbose, admin_user=user)
     print("rfupdate on %s:%d, data in %s%s" % (args.host, args.port, args.data,
                                                "" if password else " (no admin password: logins off)"), flush=True)
     try:
