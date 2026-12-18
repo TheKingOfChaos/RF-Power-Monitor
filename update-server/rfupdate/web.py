@@ -41,7 +41,10 @@ UPLOAD_MAX = upd.MAX_UPLOAD + 64 * 1024  # the file plus the multipart framing
 
 # Bootstrap 5.3.3, the same gzip the device serves (lib/web_ui/src/bootstrap_css.cpp, from
 # scripts/embed_bootstrap.py); tests/test_web.py checks it against the device and this hash
-BOOTSTRAP_PATH = "/bootstrap.min.css"
+BOOTSTRAP_VERSION = "5.3.3"
+# Versioned as on the device (BOOTSTRAP_CSS_PATH), so the year-long immutable cache can
+# never hold an old copy: a new version gets a new path
+BOOTSTRAP_PATH = "/static/bootstrap-%s.min.css" % BOOTSTRAP_VERSION
 BOOTSTRAP_SRI = "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "bootstrap.min.css.gz"), "rb") as _f:
     BOOTSTRAP_GZ = _f.read()
@@ -50,6 +53,28 @@ BOOTSTRAP_CSS = gzip.decompress(BOOTSTRAP_GZ)
 # The device's page frame (lib/web_ui/src/web_app.cpp pageStart): its one inline rule, with
 # the site's wider container for the 9-column device list
 STYLE = "body{background:#f3f5f8}.container{max-width:1200px}"
+
+
+def accepts_gzip(header):
+    """True when an Accept-Encoding header allows gzip: "gzip" or "*" with a q-value above 0
+    (RFC 9110 12.5.3; an explicit gzip entry wins over "*")."""
+    star = None
+    for item in (header or "").split(","):
+        coding, _, params = item.strip().partition(";")
+        coding = coding.strip().lower()
+        q = 1.0
+        for param in params.split(";"):
+            name, _, value = param.strip().partition("=")
+            if name.strip().lower() == "q":
+                try:
+                    q = float(value)
+                except ValueError:
+                    q = 0.0
+        if coding == "gzip":
+            return q > 0
+        if coding == "*":
+            star = q > 0
+    return bool(star)
 
 
 def card(title, body, extra_class=""):
@@ -114,7 +139,8 @@ class Site:
     def __init__(self, store, admin_password, admin_user=DEFAULT_ADMIN_USER, clock=time.time):
         self.store = store
         self.admin_password = admin_password
-        self.admin_user = admin_user or DEFAULT_ADMIN_USER  # empty means the default, never an empty name
+        # Spaces around it are dropped; empty or only spaces means the default, never an empty name
+        self.admin_user = (admin_user or "").strip() or DEFAULT_ADMIN_USER
         self.clock = clock
         self.sessions = {}  # sid -> (csrf, expires)
         self.failures = {}  # client ip -> [failure times]
@@ -185,10 +211,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
+        self.send_header("X-Content-Type-Options", "nosniff")
         if ctype.startswith("text/html"):
             self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; "
                                                         "img-src 'self' data:; form-action 'self'; frame-ancestors 'none'")
-            self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in (headers or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -259,15 +285,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(405, "Use POST", "text/plain")
         self.send(404, "Not found", "text/plain")
 
-    def do_HEAD(self):
-        """Headers only (send() leaves the body out for HEAD); only the stylesheet answers it."""
-        if self.path.split("?", 1)[0] == BOOTSTRAP_PATH:
-            return self.stylesheet()
-        self.send(405, "", "text/plain")
+    # HEAD answers as GET, headers only: send() leaves the body out
+    do_HEAD = do_GET
 
     def stylesheet(self):
         """Bootstrap, gzip-compressed when the browser accepts it; it never changes at this path."""
-        gz = "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+        gz = accepts_gzip(self.headers.get("Accept-Encoding"))
         self.send(200, BOOTSTRAP_GZ if gz else BOOTSTRAP_CSS, "text/css; charset=utf-8",
                   {"Content-Encoding": "gzip", "Vary": "Accept-Encoding"} if gz else {"Vary": "Accept-Encoding"},
                   cache="public, max-age=31536000, immutable")
@@ -319,18 +342,22 @@ class Handler(BaseHTTPRequestHandler):
 
     def login_page(self, message="", status=200):
         """The device's login card: logo, Log in, User and Password."""
+        default_user = self.site.admin_user == DEFAULT_ADMIN_USER
         if not self.site.admin_password:
             form = ('<div class="alert alert-danger mb-0" role="alert">Logins are off: set RFUPDATE_ADMIN_PASSWORD '
                     'for the container (compose.override.yml) and restart it.</div>')
         else:
             form = ('<form method="post" action="/login">'
                     '<div class="mb-3"><label class="form-label" for="f-user">User</label>'
-                    '<input class="form-control" type="text" id="f-user" name="user" value="admin" maxlength="64" '
-                    'autocomplete="username"></div>'
+                    '<input class="form-control" type="text" id="f-user" name="user" value="%s" maxlength="64" '
+                    'autocomplete="username"%s></div>'
                     '<div class="mb-3"><label class="form-label" for="f-password">Password</label>'
                     '<input class="form-control" type="password" id="f-password" name="password" maxlength="256" '
-                    'autofocus autocomplete="current-password"></div>'
-                    '<button class="btn btn-primary w-100" type="submit">Log in</button></form>')
+                    '%sautocomplete="current-password"></div>'
+                    '<button class="btn btn-primary w-100" type="submit">Log in</button></form>'
+                    # The default user is filled in, as on the device; another name is not shown to
+                    # whoever opens the page, so the user field gets the focus instead
+                    % (("admin", "", "autofocus ") if default_user else ("", " autofocus", "")))
         content = ('<div class="row justify-content-center"><div class="col-sm-9 col-md-6 col-lg-4">'
                    '<div class="card shadow-sm"><div class="card-body p-4">'
                    '<div class="text-center mb-3">%s</div><h1 class="h4 mb-3">Log in</h1>%s%s'

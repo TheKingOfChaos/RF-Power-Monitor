@@ -25,6 +25,7 @@ from rfupdate.store import Store  # noqa: E402
 from rfupdate.web import make_server  # noqa: E402
 
 PASSWORD = "correct horse"
+CSS_PATH = "/static/bootstrap-5.3.3.min.css"  # versioned, as on the device
 REPO = os.path.dirname(os.path.dirname(HERE))
 
 
@@ -358,7 +359,7 @@ class WebTest(unittest.TestCase):
         self.assertEqual("sha384-" + base64.b64encode(hashlib.sha384(css).digest()).decode(), web.BOOTSTRAP_SRI)
 
     def test_bootstrap_served_gzip_when_accepted(self):
-        status, headers, data = self.request("GET", "/bootstrap.min.css", headers={"Accept-Encoding": "gzip, br"})
+        status, headers, data = self.request("GET", CSS_PATH, headers={"Accept-Encoding": "gzip, br"})
         self.assertEqual(200, status)
         self.assertEqual("text/css; charset=utf-8", headers["content-type"])
         self.assertEqual("gzip", headers["content-encoding"])
@@ -366,13 +367,13 @@ class WebTest(unittest.TestCase):
         self.assertTrue(gzip.decompress(data).startswith(b"@charset"))
 
     def test_bootstrap_served_plain_without_gzip(self):
-        status, headers, data = self.request("GET", "/bootstrap.min.css")
+        status, headers, data = self.request("GET", CSS_PATH)
         self.assertEqual(200, status)
         self.assertNotIn("content-encoding", headers)
         self.assertTrue(data.startswith(b"@charset"))
 
     def test_bootstrap_head_has_no_body(self):
-        status, headers, data = self.request("HEAD", "/bootstrap.min.css")
+        status, headers, data = self.request("HEAD", CSS_PATH)
         self.assertEqual((200, b""), (status, data))
         self.assertEqual("text/css; charset=utf-8", headers["content-type"])
 
@@ -382,7 +383,7 @@ class WebTest(unittest.TestCase):
         sid, _ = self.login()
         for path, cookie in (("/", None), ("/login", None), ("/admin", sid)):
             page = self.request("GET", path, cookie=cookie)[2]
-            self.assertIn(b'<link rel="stylesheet" href="/bootstrap.min.css">', page, path)
+            self.assertIn(b'<link rel="stylesheet" href="/static/bootstrap-5.3.3.min.css">', page, path)
             self.assertIn(b"navbar navbar-dark bg-dark", page, path)
             self.assertIn(b"background:#f3f5f8", page, path)
             self.assertIn(b"RF-Power-Monitor updates", page, path)
@@ -437,6 +438,47 @@ class WebTest(unittest.TestCase):
             self.assertNotIn(b"<b>x</b>", page, path)
             self.assertNotIn(b"<i>y</i>", page, path)
 
+    def test_bootstrap_path_is_the_devices_versioned_path(self):
+        header = open(os.path.join(REPO, "lib", "web_ui", "include", "bootstrap_css.h"), encoding="utf-8").read()
+        version = re.search(r'#define BOOTSTRAP_VERSION "([^"]+)"', header).group(1)
+        self.assertEqual("/static/bootstrap-%s.min.css" % version, web.BOOTSTRAP_PATH)
+        self.assertEqual(404, self.request("GET", "/bootstrap.min.css")[0])
+
+    def test_bootstrap_not_gzip_when_gzip_refused(self):
+        for accept in ("gzip;q=0", "gzip; q=0.0, identity", "br, deflate", "*;q=0", "x-gzip-not"):
+            status, headers, data = self.request("GET", CSS_PATH, headers={"Accept-Encoding": accept})
+            self.assertNotIn("content-encoding", headers, accept)
+            self.assertTrue(data.startswith(b"@charset"), accept)
+
+    def test_bootstrap_gzip_for_wildcard_and_q_weights(self):
+        for accept in ("*", "gzip;q=0.5", "deflate, GZIP;q=1.0"):
+            _, headers, _ = self.request("GET", CSS_PATH, headers={"Accept-Encoding": accept})
+            self.assertEqual("gzip", headers.get("content-encoding"), accept)
+
+    def test_bootstrap_has_nosniff(self):
+        self.assertEqual("nosniff", self.request("GET", CSS_PATH)[1]["x-content-type-options"])
+
+    def test_head_works_wherever_get_does(self):
+        for path in ("/", "/login", "/favicon.svg"):
+            status, headers, data = self.request("HEAD", path)
+            self.assertEqual((200, b""), (status, data), path)
+        status, headers, _ = self.request("HEAD", "/")
+        self.assertIn("default-src 'none'", headers["content-security-policy"])
+        self.assertEqual("/login", self.request("HEAD", "/admin")[1]["location"])  # still needs a login
+        self.assertEqual(404, self.request("HEAD", "/nothing")[0])
+
+    def test_hostname_and_quotes_escaped_in_attributes(self):
+        dev = FakeDevice().newer(location='x" onmouseover="alert(1)', lldp="<i>y</i>")
+        dev.hostname = 'h"><b>z'
+        self.checkin(dev)
+        sid, _ = self.login()
+        for path, cookie in (("/", None), ("/admin", sid)):
+            page = self.request("GET", path, cookie=cookie)[2]
+            self.assertNotIn(b'h"><b>z', page, path)
+            self.assertNotIn(b'" onmouseover="', page, path)
+        page = self.request("GET", "/admin", cookie=sid)[2]
+        self.assertIn(b'aria-label="Update h&quot;&gt;&lt;b&gt;z"', page)
+
     def test_delete_release(self):
         self.store.add_release(fake_upd("3.4.1"), now=0)
         sid, csrf = self.login()
@@ -465,6 +507,12 @@ class CustomUserTest(WebTest):
         self.assertEqual(303, self.form("/login", {"user": "ops", "password": self.password})[0])
 
 
+    def test_login_page_does_not_prefill_or_reveal_a_custom_user(self):
+        page = self.request("GET", "/login")[2]
+        self.assertIn(b'name="user" value=""', page)
+        self.assertNotIn(b"ops", page)
+
+
 class EmptyUserTest(WebTest):
     """An empty RFUPDATE_ADMIN_USER means admin, never an empty user name."""
     admin_user = ""
@@ -472,6 +520,22 @@ class EmptyUserTest(WebTest):
     def test_empty_user_setting_means_admin(self):
         self.assertEqual(401, self.form("/login", {"user": "", "password": self.password})[0])
         self.assertEqual(303, self.form("/login", {"user": "admin", "password": self.password})[0])
+
+
+class BlankUserTest(WebTest):
+    """A user setting of only spaces means admin too; spaces around a name are dropped."""
+    admin_user = "   "
+
+    def test_blank_user_setting_means_admin(self):
+        self.assertEqual(401, self.form("/login", {"user": "   ", "password": self.password})[0])
+        self.assertEqual(303, self.form("/login", {"user": "admin", "password": self.password})[0])
+
+
+class PaddedUserTest(WebTest):
+    admin_user = " ops "
+
+    def test_spaces_around_the_user_setting_are_dropped(self):
+        self.assertEqual(303, self.form("/login", {"user": "ops", "password": self.password})[0])
 
 
 # The inherited tests need a login; NoPasswordTest runs only its own
@@ -482,6 +546,8 @@ for _name in [n for n in dir(WebTest) if n.startswith("test_")]:
         setattr(NoPasswordTest, _name, None)
     setattr(CustomUserTest, _name, None)
     setattr(EmptyUserTest, _name, None)
+    setattr(BlankUserTest, _name, None)
+    setattr(PaddedUserTest, _name, None)
 
 
 if __name__ == "__main__":
