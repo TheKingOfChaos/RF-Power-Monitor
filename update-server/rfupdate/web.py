@@ -187,7 +187,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", cache)
         if ctype.startswith("text/html"):
             self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; "
-                                                        "img-src 'self'; form-action 'self'; frame-ancestors 'none'")
+                                                        "img-src 'self' data:; form-action 'self'; frame-ancestors 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in (headers or {}).items():
             self.send_header(k, v)

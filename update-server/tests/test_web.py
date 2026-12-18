@@ -394,6 +394,11 @@ class WebTest(unittest.TestCase):
         self.assertIn("style-src 'self' 'unsafe-inline'", csp)
         self.assertIn("default-src 'none'", csp)
 
+    def test_csp_allows_bootstraps_data_images(self):
+        # Bootstrap draws the checkbox tick and the select arrow as data: SVG images (as on the device)
+        csp = self.request("GET", "/")[1]["content-security-policy"]
+        self.assertIn("img-src 'self' data:", csp)
+
     def test_login_page_matches_the_device(self):
         page = self.request("GET", "/login")[2]
         self.assertIn(b'name="user" value="admin"', page)

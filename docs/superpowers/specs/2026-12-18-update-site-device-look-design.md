@@ -53,7 +53,8 @@ equals the device's array, so the two cannot drift apart. Served at
 when the request accepts gzip (decompressed otherwise), and a long cache
 (`public, max-age=31536000, immutable`; the file only changes with the path's
 version, as on the device). The CSP becomes `style-src 'self' 'unsafe-inline'`
-(the one inline rule below); everything else stays.
+(the one inline rule below) and `img-src 'self' data:` (Bootstrap's checkbox tick and
+select arrow are data: SVG images, as on the device); everything else stays.
 
 **Page frame**, as the device's `pageStart`/`navEnd`:
 
