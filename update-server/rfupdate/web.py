@@ -16,6 +16,7 @@ Routes:
 Every admin POST needs the session cookie and the session's CSRF token.
 """
 
+import gzip
 import hmac
 import html
 import os
@@ -35,6 +36,14 @@ LOGIN_FAILURES_MAX = 5
 LOGIN_WINDOW_S = 60
 FORM_MAX = 64 * 1024
 UPLOAD_MAX = upd.MAX_UPLOAD + 64 * 1024  # the file plus the multipart framing
+
+# Bootstrap 5.3.3, the same gzip the device serves (lib/web_ui/src/bootstrap_css.cpp, from
+# scripts/embed_bootstrap.py); tests/test_web.py checks it against the device and this hash
+BOOTSTRAP_PATH = "/bootstrap.min.css"
+BOOTSTRAP_SRI = "sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "bootstrap.min.css.gz"), "rb") as _f:
+    BOOTSTRAP_GZ = _f.read()
+BOOTSTRAP_CSS = gzip.decompress(BOOTSTRAP_GZ)
 
 STYLE = """
 body{font-family:system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1d2330}
@@ -141,13 +150,13 @@ class Handler(BaseHTTPRequestHandler):
 
     # --- helpers ---
 
-    def send(self, status, body, ctype="text/html; charset=utf-8", headers=None):
+    def send(self, status, body, ctype="text/html; charset=utf-8", headers=None, cache="no-store"):
         if isinstance(body, str):
             body = body.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         if ctype.startswith("text/html"):
             self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; "
                                                         "img-src 'self'; form-action 'self'; frame-ancestors 'none'")
@@ -209,11 +218,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.admin_page()
         if path == "/favicon.svg":
             return self.send(200, logo.favicon(), "image/svg+xml")
+        if path == BOOTSTRAP_PATH:
+            return self.stylesheet()
         if path.startswith("/releases/") and path.endswith(".upd"):
             return self.release_file(unquote(path[len("/releases/"):-4]))
         if path in ("/api/checkin", "/logout") or path.startswith("/admin/"):
             return self.send(405, "Use POST", "text/plain")
         self.send(404, "Not found", "text/plain")
+
+    def do_HEAD(self):
+        """Headers only (send() leaves the body out for HEAD); only the stylesheet answers it."""
+        if self.path.split("?", 1)[0] == BOOTSTRAP_PATH:
+            return self.stylesheet()
+        self.send(405, "", "text/plain")
+
+    def stylesheet(self):
+        """Bootstrap, gzip-compressed when the browser accepts it; it never changes at this path."""
+        gz = "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+        self.send(200, BOOTSTRAP_GZ if gz else BOOTSTRAP_CSS, "text/css; charset=utf-8",
+                  {"Content-Encoding": "gzip", "Vary": "Accept-Encoding"} if gz else {"Vary": "Accept-Encoding"},
+                  cache="public, max-age=31536000, immutable")
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]

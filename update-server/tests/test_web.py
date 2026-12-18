@@ -3,6 +3,9 @@ server on a free local port.
 Run: python -m unittest discover -s update-server/tests -v
 """
 
+import base64
+import gzip
+import hashlib
 import http.client
 import os
 import re
@@ -17,11 +20,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from helpers import KEY, SERIAL, FakeDevice, fake_blob, fake_upd, reply_lines  # noqa: E402
-from rfupdate import logo, upd  # noqa: E402
+from rfupdate import logo, upd, web  # noqa: E402
 from rfupdate.store import Store  # noqa: E402
 from rfupdate.web import make_server  # noqa: E402
 
 PASSWORD = "correct horse"
+REPO = os.path.dirname(os.path.dirname(HERE))
+
+
+def device_bootstrap_gz():
+    """The gzip of Bootstrap the device serves (BOOTSTRAP_CSS_GZ in lib/web_ui/src/bootstrap_css.cpp)."""
+    src = open(os.path.join(REPO, "lib", "web_ui", "src", "bootstrap_css.cpp"), encoding="utf-8").read()
+    array = re.search(r"BOOTSTRAP_CSS_GZ\[\] = \{(.*?)\};", src, re.S).group(1)
+    return bytes(int(h, 16) for h in re.findall(r"0x([0-9a-fA-F]{2})", array))
 
 
 class WebTest(unittest.TestCase):
@@ -322,6 +333,31 @@ class WebTest(unittest.TestCase):
         self.assertEqual(re.search(r'#define LOGO_COLOR "([^"]+)"', header).group(1), logo.COLOR)
         self.assertEqual(re.search(r'#define LOGO_VIEWBOX "([^"]+)"', header).group(1), logo.VIEWBOX)
 
+    def test_bootstrap_file_is_the_device_copy_and_official_5_3_3(self):
+        gz = open(os.path.join(os.path.dirname(HERE), "rfupdate", "static", "bootstrap.min.css.gz"), "rb").read()
+        self.assertEqual(device_bootstrap_gz(), gz)
+        css = gzip.decompress(gz)
+        self.assertEqual("sha384-" + base64.b64encode(hashlib.sha384(css).digest()).decode(), web.BOOTSTRAP_SRI)
+
+    def test_bootstrap_served_gzip_when_accepted(self):
+        status, headers, data = self.request("GET", "/bootstrap.min.css", headers={"Accept-Encoding": "gzip, br"})
+        self.assertEqual(200, status)
+        self.assertEqual("text/css; charset=utf-8", headers["content-type"])
+        self.assertEqual("gzip", headers["content-encoding"])
+        self.assertIn("immutable", headers["cache-control"])
+        self.assertTrue(gzip.decompress(data).startswith(b"@charset"))
+
+    def test_bootstrap_served_plain_without_gzip(self):
+        status, headers, data = self.request("GET", "/bootstrap.min.css")
+        self.assertEqual(200, status)
+        self.assertNotIn("content-encoding", headers)
+        self.assertTrue(data.startswith(b"@charset"))
+
+    def test_bootstrap_head_has_no_body(self):
+        status, headers, data = self.request("HEAD", "/bootstrap.min.css")
+        self.assertEqual((200, b""), (status, data))
+        self.assertEqual("text/css; charset=utf-8", headers["content-type"])
+
     def test_delete_release(self):
         self.store.add_release(fake_upd("3.4.1"), now=0)
         sid, csrf = self.login()
@@ -344,7 +380,8 @@ class NoPasswordTest(WebTest):
 # The inherited tests need a login; NoPasswordTest runs only its own
 for _name in [n for n in dir(WebTest) if n.startswith("test_")]:
     if _name not in ("test_device_list_needs_no_login", "test_device_list_escapes_device_fields",
-                     "test_admin_needs_login", "test_checkin_errors_over_http"):
+                     "test_admin_needs_login", "test_checkin_errors_over_http",
+                     "test_bootstrap_served_gzip_when_accepted", "test_bootstrap_served_plain_without_gzip"):
         setattr(NoPasswordTest, _name, None)
 
 
