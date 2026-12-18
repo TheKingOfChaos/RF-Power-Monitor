@@ -14,6 +14,9 @@ release on the devices you choose.
   from `tools/fw_release.py`), tick devices and pick a release, switch a device's web
   interface on or off, and make the shared key.
 
+The pages look like the device's own web page (the same Bootstrap stylesheet, served by
+the site, so it works without internet).
+
 Update the site before the devices: a site from before firmware 3.7.0 refuses a 3.7.0
 check-in. This site still serves older firmware as before.
 

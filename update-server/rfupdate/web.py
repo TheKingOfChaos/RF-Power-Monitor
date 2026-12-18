@@ -47,20 +47,40 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "bo
     BOOTSTRAP_GZ = _f.read()
 BOOTSTRAP_CSS = gzip.decompress(BOOTSTRAP_GZ)
 
-STYLE = """
-body{font-family:system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1d2330}
-header{background:#1d2330;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center}
-.brand{display:flex;gap:10px;align-items:center}.login-logo{text-align:center;margin:8px 0 4px}
-header a,header button{color:#fff;margin-left:auto;background:none;border:1px solid #fff6;border-radius:4px;
-padding:4px 10px;text-decoration:none;font-size:14px;cursor:pointer}
-main{padding:20px;max-width:1200px;margin:auto}
-table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e6eb;vertical-align:top}
-.ok{color:#18794e;font-weight:600}.off{color:#b42318;font-weight:600}
-.box{background:#fff;padding:16px;margin:16px 0;border:1px solid #e3e6eb;border-radius:6px}
-.msg{padding:10px;border-radius:4px;margin:12px 0}.err{background:#fde8e8}.good{background:#e6f4ea}
-code{font-size:15px;word-break:break-all}input,select,button{font-size:14px;margin:4px 0}
-"""
+# The device's page frame (lib/web_ui/src/web_app.cpp pageStart): its one inline rule, with
+# the site's wider container for the 9-column device list
+STYLE = "body{background:#f3f5f8}.container{max-width:1200px}"
+
+
+def card(title, body, extra_class=""):
+    """A card with a header, as the device's cardStart (title is trusted text)."""
+    return ('<div class="card shadow-sm %s"><div class="card-header fw-semibold">%s</div>'
+            '<div class="card-body">%s</div></div>' % (extra_class, title, body))
+
+
+def alert(text, error):
+    """A message box, as the device's message(): text is escaped."""
+    return '<div class="alert alert-%s" role="alert">%s</div>' % ("danger" if error else "success", esc(text))
+
+
+def badge(text, style):
+    """A coloured badge (style: success, danger, secondary), as the device's badgeRow."""
+    return '<span class="badge text-bg-%s">%s</span>' % (style, esc(text))
+
+
+def table(head, rows):
+    """A small table in a card, wide ones scroll on a phone; head and rows are markup."""
+    return ('<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr>%s</tr>'
+            '</thead><tbody>%s</tbody></table></div>' % (head, rows))
+
+
+def note(text):
+    """Small grey explanation under a form or table (trusted text)."""
+    return '<p class="small text-secondary mt-2 mb-0">%s</p>' % text
+
+
+def csrf_field(csrf):
+    return '<input type="hidden" name="csrf" value="%s">' % esc(csrf)
 
 
 def esc(value):
@@ -166,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
         if ctype.startswith("text/html"):
-            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; "
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; "
                                                         "img-src 'self'; form-action 'self'; frame-ancestors 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
         for k, v in (headers or {}).items():
@@ -200,18 +220,23 @@ class Handler(BaseHTTPRequestHandler):
         return self.rfile.read(length)
 
     def page(self, title, content, status=200, logged_in=False, csrf=None):
-        nav = ""
+        """A page in the device's frame: dark top bar with the logo, light grey page, Bootstrap."""
+        button = "btn btn-outline-light btn-sm"
         if logged_in:
-            nav = ('<a href="/">Devices</a><form method="post" action="/logout" style="margin:0">'
-                   '<input type="hidden" name="csrf" value="%s"><button>Log out</button></form>' % esc(csrf))
+            nav = ('<a class="%s" href="/">Devices</a><form method="post" action="/logout" class="m-0">%s'
+                   '<button class="%s" type="submit">Log out</button></form>' % (button, csrf_field(csrf), button))
         else:
-            nav = '<a href="/admin">Admin</a>'
-        body = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
+            nav = '<a class="%s" href="/admin">Admin</a>' % button
+        body = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
                 'content="width=device-width,initial-scale=1"><title>%s</title>'
-                '<link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>%s</style></head><body>'
-                '<header><span class="brand">%s<strong>RF-Power-Monitor updates</strong></span>%s</header>'
-                '<main>%s</main></body></html>'
-                % (esc(title), STYLE, logo.svg(44, 28), nav, content))
+                '<link rel="icon" type="image/svg+xml" href="/favicon.svg">'
+                '<link rel="stylesheet" href="%s"><style>%s</style></head><body>'
+                '<nav class="navbar navbar-dark bg-dark mb-4"><div class="container">'
+                '<span class="navbar-brand fw-semibold d-flex align-items-center">%s'
+                '<span class="ms-2">RF-Power-Monitor updates</span></span>'
+                '<div class="d-flex align-items-center gap-2">%s</div></div></nav>'
+                '<main class="container pb-5">%s</main></body></html>'
+                % (esc(title), BOOTSTRAP_PATH, STYLE, logo.svg(44, 28), nav, content))
         self.send(status, body)
 
     # --- routes ---
@@ -273,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
         now = self.site.clock()
         rows = []
         for d in self.site.store.device_rows(now):
-            state = '<span class="ok">online</span>' if d["online"] else '<span class="off">offline</span>'
+            state = badge("online", "success") if d["online"] else badge("offline", "danger")
             fw = "%s (slot %s%s)" % (esc(d["version"]), esc(d["slot"]), ", on trial" if d["trial"] else "")
             upd_text = ""
             if d["update_status"]:
@@ -281,29 +306,37 @@ class Handler(BaseHTTPRequestHandler):
                 if d["update_detail"]:
                     upd_text += " (%s)" % esc(d["update_detail"])
             rows.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
-                        "<td>%s<br>%s</td><td>%s</td></tr>"
+                        '<td>%s <span class="text-secondary">%s</span></td><td>%s</td></tr>'
                         % (esc(d["hostname"]), esc(d["serial"]), esc(d["ipv4"]), esc(d["location"]),
                            esc(d["lldp"]), web_text(d), fw, state, ago(now - d["last_seen"]), upd_text))
-        table = ("<table><tr><th>Hostname</th><th>Serial</th><th>IPv4</th><th>Location</th><th>Switch port</th>"
-                 "<th>Web</th><th>Firmware</th><th>Last check-in</th><th>Update</th></tr>%s</table>"
-                 % "".join(rows)) if rows else "<p>No device has checked in yet.</p>"
-        self.page("Devices", "<h2>Devices</h2>" + table +
-                  '<p style="font-size:13px;color:#667">Devices check in every 5 minutes and are offline after 15 '
-                  'minutes without one. Location, switch port and web come from firmware 3.7.0 and later; older '
-                  'firmware checks in every 30 minutes (offline after 65).</p>')
+        body = (table("<th>Hostname</th><th>Serial</th><th>IPv4</th><th>Location</th><th>Switch port</th>"
+                      "<th>Web</th><th>Firmware</th><th>Last check-in</th><th>Update</th>", "".join(rows))
+                if rows else '<p class="mb-0">No device has checked in yet.</p>')
+        self.page("Devices", card("Devices", body) +
+                  note("Devices check in every 5 minutes and are offline after 15 minutes without one. Location, "
+                       "switch port and web come from firmware 3.7.0 and later; older firmware checks in every 30 "
+                       "minutes (offline after 65)."))
 
     def login_page(self, message="", status=200):
+        """The device's login card: logo, Log in, User and Password."""
         if not self.site.admin_password:
-            content = ('<div class="msg err">Logins are off: set RFUPDATE_ADMIN_PASSWORD for the container '
-                       '(compose.override.yml) and restart it.</div>')
+            form = ('<div class="alert alert-danger mb-0" role="alert">Logins are off: set RFUPDATE_ADMIN_PASSWORD '
+                    'for the container (compose.override.yml) and restart it.</div>')
         else:
-            content = ('<div class="box"><form method="post" action="/login"><label>Admin password<br>'
-                       '<input type="password" name="password" autofocus></label><br><button>Log in</button>'
-                       '</form></div>')
-        if message:
-            content = '<div class="msg err">%s</div>' % esc(message) + content
-        self.page("Log in", '<div class="login-logo">%s</div><h2>Log in</h2>' % logo.svg(160, 101, "RF logo")
-                  + content, status)
+            form = ('<form method="post" action="/login">'
+                    '<div class="mb-3"><label class="form-label" for="f-user">User</label>'
+                    '<input class="form-control" type="text" id="f-user" name="user" value="admin" maxlength="64" '
+                    'autocomplete="username"></div>'
+                    '<div class="mb-3"><label class="form-label" for="f-password">Password</label>'
+                    '<input class="form-control" type="password" id="f-password" name="password" maxlength="256" '
+                    'autofocus autocomplete="current-password"></div>'
+                    '<button class="btn btn-primary w-100" type="submit">Log in</button></form>')
+        content = ('<div class="row justify-content-center"><div class="col-sm-9 col-md-6 col-lg-4">'
+                   '<div class="card shadow-sm"><div class="card-body p-4">'
+                   '<div class="text-center mb-3">%s</div><h1 class="h4 mb-3">Log in</h1>%s%s'
+                   '</div></div></div></div>'
+                   % (logo.svg(160, 101, "RF logo"), alert(message, True) if message else "", form))
+        self.page("Log in", content, status)
 
     def login(self):
         body = self.read_body(FORM_MAX)
@@ -331,51 +364,59 @@ class Handler(BaseHTTPRequestHandler):
         now = self.site.clock()
         releases = store.releases()
         rel_rows = "".join(
-            '<tr><td>%s</td><td>%d bytes</td><td>%s</td><td><form method="post" action="/admin/release/delete" '
-            'style="margin:0"><input type="hidden" name="csrf" value="%s"><input type="hidden" name="version" '
-            'value="%s"><button>Delete</button></form></td></tr>'
-            % (esc(r["version"]), r["size"], ago(now - r["uploaded"]), esc(csrf), esc(r["version"]))
+            '<tr><td>%s</td><td>%d bytes</td><td>%s</td><td class="text-end"><form method="post" '
+            'action="/admin/release/delete" class="m-0">%s<input type="hidden" name="version" value="%s">'
+            '<button class="btn btn-outline-danger btn-sm" type="submit">Delete</button></form></td></tr>'
+            % (esc(r["version"]), r["size"], ago(now - r["uploaded"]), csrf_field(csrf), esc(r["version"]))
             for r in releases)
         options = "".join('<option value="%s">%s</option>' % (esc(r["version"]), esc(r["version"])) for r in releases)
+        devices = store.device_rows(now)
         dev_rows = "".join(
-            '<tr><td><input type="checkbox" name="serial" value="%s"></td><td>%s</td><td>%s</td><td>%s</td>'
-            '<td>%s</td><td>%s</td></tr>'
-            % (esc(d["serial"]), esc(d["hostname"]), esc(d["serial"]), esc(d["version"]),
-               "online" if d["online"] else "offline",
+            '<tr><td><input class="form-check-input" type="checkbox" name="serial" value="%s" '
+            'aria-label="Update %s"></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+            % (esc(d["serial"]), esc(d["hostname"]), esc(d["hostname"]), esc(d["serial"]), esc(d["version"]),
+               badge("online", "success") if d["online"] else badge("offline", "danger"),
                esc("%s: %s" % (d["update_version"], d["update_status"])) if d["update_status"] else "")
-            for d in store.device_rows(now))
+            for d in devices)
         web_rows = "".join(
-            '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+            '<tr><td>%s</td><td>%s</td><td>%s</td><td class="text-end">%s</td></tr>'
             % (esc(d["hostname"]), esc(d["serial"]), web_text(d) or "needs firmware 3.7.0",
                "" if d["web"] is None else
-               '<form method="post" action="/admin/web" style="margin:0"><input type="hidden" name="csrf" '
-               'value="%s"><input type="hidden" name="serial" value="%s"><button name="web" value="on">Turn on'
-               '</button> <button name="web" value="off">Turn off</button></form>' % (esc(csrf), esc(d["serial"])))
-            for d in store.device_rows(now))
-        msg = ('<div class="msg %s">%s</div>' % ("err" if error else "good", esc(message))) if message else ""
+               '<form method="post" action="/admin/web" class="m-0 d-inline-flex gap-1">%s<input type="hidden" '
+               'name="serial" value="%s"><button class="btn btn-outline-secondary btn-sm" name="web" value="on">'
+               'Turn on</button><button class="btn btn-outline-secondary btn-sm" name="web" value="off">Turn off'
+               '</button></form>' % (csrf_field(csrf), esc(d["serial"])))
+            for d in devices)
         key_state = "set" if store.site_key() else "not set"
-        content = (
-            msg + extra +
-            '<h2>Releases</h2><div class="box"><form method="post" action="/admin/upload" '
-            'enctype="multipart/form-data"><input type="hidden" name="csrf" value="%s">'
-            '<input type="file" name="file" accept=".upd"> <button>Upload</button></form>'
-            '<p style="font-size:13px">A signed .upd from tools/fw_release.py, version %s or newer.</p>'
-            '<table><tr><th>Version</th><th>Size</th><th>Uploaded</th><th></th></tr>%s</table></div>'
-            '<h2>Update devices</h2><div class="box"><form method="post" action="/admin/assign">'
-            '<input type="hidden" name="csrf" value="%s"><table><tr><th></th><th>Hostname</th><th>Serial</th>'
-            '<th>Firmware</th><th>State</th><th>Update</th></tr>%s</table><p>Release <select name="version">%s'
-            '</select> <button>Update ticked devices</button></p><p style="font-size:13px">Ticked devices '
-            'download it at their next check-in (within 5 minutes; firmware before 3.7.0: 30 minutes).</p>'
-            '</form></div>'
-            '<h2>Web interface</h2><div class="box"><table><tr><th>Hostname</th><th>Serial</th><th>Web</th>'
-            '<th></th></tr>%s</table><p style="font-size:13px">The device switches its web page on or off at its '
-            'next check-in (within 5 minutes), as serial menu option 8 does. Someone at the device can still '
-            'change it afterwards.</p></div>'
-            '<h2>Shared key</h2><div class="box"><p>Shared key: %s</p><form method="post" action="/admin/key/new">'
-            '<input type="hidden" name="csrf" value="%s"><button>Generate new key</button></form>'
-            '<p style="font-size:13px">Every device needs the key (serial menu option 10 or its Firmware page). '
-            'A new key stops check-ins from devices that still have the old one.</p></div>'
-            % (esc(csrf), upd.MIN_VERSION, rel_rows, esc(csrf), dev_rows, options, web_rows, key_state, esc(csrf)))
+        releases_card = card("Releases", (
+            '<form method="post" action="/admin/upload" enctype="multipart/form-data" class="d-flex gap-2 mb-2">%s'
+            '<input class="form-control" type="file" name="file" accept=".upd" aria-label="Release file">'
+            '<button class="btn btn-primary" type="submit">Upload</button></form>'
+            '%s' % (csrf_field(csrf), note("A signed .upd from tools/fw_release.py, version %s or newer."
+                                         % esc(upd.MIN_VERSION)))
+            + ('<div class="mt-3">%s</div>' % table("<th>Version</th><th>Size</th><th>Uploaded</th><th></th>",
+                                                   rel_rows) if releases else "")), "mb-4")
+        assign_card = card("Update devices", (
+            '<form method="post" action="/admin/assign">%s%s<div class="d-flex gap-2 align-items-center mt-3">'
+            '<label class="form-label mb-0" for="f-version">Release</label>'
+            '<select class="form-select w-auto" id="f-version" name="version">%s</select>'
+            '<button class="btn btn-primary" type="submit">Update ticked devices</button></div>%s</form>'
+            % (csrf_field(csrf), table("<th></th><th>Hostname</th><th>Serial</th><th>Firmware</th><th>State</th>"
+                                       "<th>Update</th>", dev_rows), options,
+               note("Ticked devices download it at their next check-in (within 5 minutes; firmware before 3.7.0: "
+                    "30 minutes)."))), "mb-4")
+        web_card = card("Web interface", table("<th>Hostname</th><th>Serial</th><th>Web</th><th></th>", web_rows) +
+                        note("The device switches its web page on or off at its next check-in (within 5 minutes), "
+                             "as serial menu option 8 does. Someone at the device can still change it afterwards."),
+                        "mb-4")
+        key_card = card("Shared key", (
+            '<p>Shared key: %s</p><form method="post" action="/admin/key/new" class="m-0">%s'
+            '<button class="btn btn-outline-danger" type="submit">Generate new key</button></form>%s'
+            % (key_state, csrf_field(csrf),
+               note("Every device needs the key (serial menu option 10 or its Firmware page). A new key stops "
+                    "check-ins from devices that still have the old one."))), "mb-4")
+        content = ((alert(message, error) if message else "") + extra +
+                   releases_card + assign_card + web_card + key_card)
         self.page("Admin", content, status, logged_in=True, csrf=csrf)
 
     def form_session(self, fields):
@@ -400,8 +441,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/", {"Set-Cookie": "sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"})
         if path == "/admin/key/new":
             key = store.new_site_key()
-            extra = ('<div class="box"><p>New shared key (shown only now; enter it on every device):</p>'
-                     '<p><code>%s</code></p></div>' % key.hex())
+            extra = ('<div class="alert alert-warning" role="alert"><p class="mb-1">New shared key (shown only '
+                     'now; enter it on every device):</p><code class="fs-6 text-break">%s</code></div>' % key.hex())
             return self.admin_page("A new key was generated.", extra=extra)
         if path == "/admin/web":
             serial = (fields.get("serial") or [""])[0]

@@ -376,6 +376,62 @@ class WebTest(unittest.TestCase):
         self.assertEqual((200, b""), (status, data))
         self.assertEqual("text/css; charset=utf-8", headers["content-type"])
 
+    # --- the device's look ---
+
+    def test_pages_use_the_device_frame(self):
+        sid, _ = self.login()
+        for path, cookie in (("/", None), ("/login", None), ("/admin", sid)):
+            page = self.request("GET", path, cookie=cookie)[2]
+            self.assertIn(b'<link rel="stylesheet" href="/bootstrap.min.css">', page, path)
+            self.assertIn(b"navbar navbar-dark bg-dark", page, path)
+            self.assertIn(b"background:#f3f5f8", page, path)
+            self.assertIn(b"RF-Power-Monitor updates", page, path)
+            self.assertIsNone(re.search(rb'(src|href|action)="(https?:)?//', page), path)
+            self.assertNotIn(b"<script", page, path)
+
+    def test_csp_allows_own_stylesheet_only(self):
+        csp = self.request("GET", "/")[1]["content-security-policy"]
+        self.assertIn("style-src 'self' 'unsafe-inline'", csp)
+        self.assertIn("default-src 'none'", csp)
+
+    def test_login_page_matches_the_device(self):
+        page = self.request("GET", "/login")[2]
+        self.assertIn(b'name="user" value="admin"', page)
+        self.assertIn(b'autocomplete="username"', page)
+        self.assertIn(b'autocomplete="current-password"', page)
+        self.assertIn(b"btn btn-primary w-100", page)
+        self.assertIn(b"card shadow-sm", page)
+
+    def test_online_and_offline_are_badges(self):
+        self.checkin(FakeDevice())
+        page = self.request("GET", "/")[2]
+        self.assertIn(b'<span class="badge text-bg-success">online</span>', page)
+        self.store._db.execute("UPDATE devices SET last_seen = last_seen - 7200")
+        self.store._db.commit()
+        page = self.request("GET", "/")[2]
+        self.assertIn(b'<span class="badge text-bg-danger">offline</span>', page)
+
+    def test_admin_sections_are_cards(self):
+        page = self.request("GET", "/admin", cookie=self.login()[0])[2]
+        for title in (b"Releases", b"Update devices", b"Web interface", b"Shared key"):
+            self.assertRegex(page, rb'card-header[^>]*>' + title)
+
+    def test_messages_are_alerts(self):
+        page = self.form("/login", {"user": "admin", "password": "wrong"})[2]
+        self.assertRegex(page, rb'class="alert alert-danger"[^>]*>Wrong user name or password\.')
+        self.store.add_release(fake_upd("3.4.1"), now=0)
+        sid, csrf = self.login()
+        page = self.form("/admin/release/delete", {"version": "3.4.1", "csrf": csrf}, sid)[2]
+        self.assertRegex(page, rb'class="alert alert-success"[^>]*>Release 3\.4\.1 deleted\.')
+
+    def test_device_fields_are_escaped_in_badges_and_cards(self):
+        self.checkin(FakeDevice().newer(location="<b>x</b>", lldp="<i>y</i>"))
+        sid, _ = self.login()
+        for path, cookie in (("/", None), ("/admin", sid)):
+            page = self.request("GET", path, cookie=cookie)[2]
+            self.assertNotIn(b"<b>x</b>", page, path)
+            self.assertNotIn(b"<i>y</i>", page, path)
+
     def test_delete_release(self):
         self.store.add_release(fake_upd("3.4.1"), now=0)
         sid, csrf = self.login()

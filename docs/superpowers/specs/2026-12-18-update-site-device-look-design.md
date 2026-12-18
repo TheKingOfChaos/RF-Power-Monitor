@@ -1,6 +1,6 @@
 # Update site: the device's look, user name and password
 
-Date: 2026-12-18. Status: proposed.
+Date: 2026-12-18. Status: implemented.
 
 ## Intent
 
