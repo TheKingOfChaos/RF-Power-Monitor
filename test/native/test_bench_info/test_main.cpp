@@ -23,6 +23,8 @@ static const char EXPECTED[] =
     "updatedefaultkey=1\r\n"
     "hwrev=3\r\n"
     "hwrevsource=stored\r\n"
+    "snmpfp=1687a70717a59a39\r\n"
+    "snmpdefault=42baf062bad85691\r\n"
     "BENCHINFO END\r\n";
 
 static BenchInfo sample() {
@@ -40,6 +42,8 @@ static BenchInfo sample() {
     info.updateDefaultKey = true;
     info.hwRevision = "3";
     info.hwRevisionStored = true;
+    info.snmpFp = "1687a70717a59a39";
+    info.snmpDefaultFp = "42baf062bad85691";
     return info;
 }
 
@@ -102,8 +106,11 @@ static void test_format_bench_info_longest_values_fit() {
     info.firmware = "3.5.0-rc.12345678";
     info.updateDefault = url;
     info.hwRevision = "123456789012345";  // HW_REVISION_FILE_MAX - 1 characters
+    info.snmpFp = "0123456789abcdef";
+    info.snmpDefaultFp = "fedcba9876543210";
     char out[BENCH_INFO_MAX];
     TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
+    TEST_ASSERT_NOT_NULL(strstr(out, "snmpdefault=fedcba9876543210\r\nBENCHINFO END\r\n"));
 }
 
 static void test_format_bench_info_detected_revision_prints_source_detected() {
@@ -112,7 +119,7 @@ static void test_format_bench_info_detected_revision_prints_source_detected() {
     info.hwRevisionStored = false;
     char out[BENCH_INFO_MAX];
     TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
-    TEST_ASSERT_NOT_NULL(strstr(out, "\r\nhwrev=2/3\r\nhwrevsource=detected\r\nBENCHINFO END\r\n"));
+    TEST_ASSERT_NOT_NULL(strstr(out, "\r\nhwrev=2/3\r\nhwrevsource=detected\r\n"));
 }
 
 static void test_format_bench_info_null_revision_prints_empty() {
@@ -130,6 +137,22 @@ static void test_format_bench_info_longest_hostname_fits() {
     char out[BENCH_INFO_MAX];
     TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
     TEST_ASSERT_NOT_NULL(strstr(out, "hostname=abcdefghijklmnopqrstuvwxyz012345\r\n"));
+}
+
+static void test_format_bench_info_prints_snmp_fingerprints() {
+    BenchInfo info = sample();
+    char out[BENCH_INFO_MAX];
+    TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
+    TEST_ASSERT_NOT_NULL(strstr(out, "\r\nhwrevsource=stored\r\nsnmpfp=1687a70717a59a39\r\n"
+                                     "snmpdefault=42baf062bad85691\r\nBENCHINFO END\r\n"));
+}
+
+static void test_format_bench_info_snmp_default_none_when_null() {
+    BenchInfo info = sample();
+    info.snmpDefaultFp = nullptr;
+    char out[BENCH_INFO_MAX];
+    TEST_ASSERT_TRUE(formatBenchInfo(info, out, sizeof(out)) > 0);
+    TEST_ASSERT_NOT_NULL(strstr(out, "\r\nsnmpdefault=none\r\n"));
 }
 
 // snmpFingerprint: vectors from Python hashlib.blake2b(text, digest_size=8), also in test/tools
@@ -205,6 +228,8 @@ int main() {
     RUN_TEST(test_format_bench_info_longest_values_fit);
     RUN_TEST(test_format_bench_info_detected_revision_prints_source_detected);
     RUN_TEST(test_format_bench_info_null_revision_prints_empty);
+    RUN_TEST(test_format_bench_info_prints_snmp_fingerprints);
+    RUN_TEST(test_format_bench_info_snmp_default_none_when_null);
     RUN_TEST(test_snmp_fingerprint_factory_defaults_matches_python_vector);
     RUN_TEST(test_snmp_fingerprint_trap_from_dhcp_uses_dhcp_text);
     RUN_TEST(test_snmp_fingerprint_ipv6_trap_target);

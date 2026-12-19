@@ -20,10 +20,14 @@
  *     updatedefaultkey=1
  *     hwrev=3
  *     hwrevsource=stored
+ *     snmpfp=1687a70717a59a39
+ *     snmpdefault=42baf062bad85691
  *     BENCHINFO END
  *
  * hwrev and hwrevsource came with 3.8.0 (the bench tool treats them as optional): the board
  * revision code and whether it is stored (hwrev) or detected from GP29.
+ * snmpfp and snmpdefault came with 3.9.0: snmpFingerprint() of the SNMP settings in use and of
+ * the SNMP bench default (hidden command snmpdefault), or "none"; never the community itself.
  */
 
 #include <stddef.h>
@@ -31,8 +35,8 @@
 #include <settings_codec.h>
 
 /// Room for the whole block with the longest values (32-character hostname, 16-character
-/// version, 127-character update URL, 15-character revision code)
-static const size_t BENCH_INFO_MAX = 448;
+/// version, 127-character update URL, 15-character revision code, two 16-character fingerprints)
+static const size_t BENCH_INFO_MAX = 512;
 
 /// What the bench tool needs from the device; nullptr strings print as empty values
 struct BenchInfo {
@@ -48,6 +52,8 @@ struct BenchInfo {
     bool updateDefaultKey;      // that default has the shared key (the key itself is never printed)
     const char* hwRevision;     // board revision code ("1.1", "2", "3", "2/3" when detected)
     bool hwRevisionStored;      // stored with hwrev (true) or detected from GP29 (false)
+    const char* snmpFp;         // snmpFingerprint of the SNMP settings in use
+    const char* snmpDefaultFp;  // snmpFingerprint of the SNMP bench default; nullptr prints "none"
 };
 
 /**
