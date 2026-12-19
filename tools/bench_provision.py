@@ -68,11 +68,16 @@ HOSTNAME_RE = re.compile(r"^[A-Za-z0-9-]{1,32}$")   # what the firmware makes (n
 
 
 def find_picotool(package_dir=PICOTOOL_PACKAGE, which=shutil.which):
-    """picotool from PlatformIO's package (what `pio run -t upload` uses), else from PATH; None if neither."""
-    for name in ("picotool.exe", "picotool"):
-        path = os.path.join(package_dir, name)
-        if os.path.isfile(path):
-            return path
+    """picotool from PlatformIO's package (what `pio run -t upload` uses), the bench program's bundle,
+    else from PATH; None if none."""
+    dirs = [package_dir]
+    if getattr(sys, "frozen", False) and getattr(sys, "_MEIPASS", None):
+        dirs.append(os.path.join(sys._MEIPASS, "picotool"))
+    for d in dirs:
+        for name in ("picotool.exe", "picotool"):
+            path = os.path.join(d, name)
+            if os.path.isfile(path):
+                return path
     return which("picotool")
 
 

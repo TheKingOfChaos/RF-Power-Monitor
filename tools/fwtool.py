@@ -29,6 +29,24 @@ INCLUDE_DIRS = [MONOCYPHER, os.path.join(FW_IMAGE, "include")]
 DEV_KEY = os.path.join(ROOT, "keys", "dev", "fw_signing_key")
 FIELD_KEY = os.path.join(ROOT, "secret", "fw_signing_key")
 FIELD_HEADER = os.path.join(ROOT, "include", "fw_public_key.h")
+DEV_HEADER = os.path.join(ROOT, "include", "fw_dev_public_key.h")
+
+
+def _bundle():
+    """The PyInstaller bundle folder when running as the bench program, else None."""
+    return getattr(sys, "_MEIPASS", None) if getattr(sys, "frozen", False) else None
+
+
+def field_header() -> str:
+    """include/fw_public_key.h, from the bundle when frozen."""
+    b = _bundle()
+    return os.path.join(b, "include", "fw_public_key.h") if b else FIELD_HEADER
+
+
+def dev_header() -> str:
+    """include/fw_dev_public_key.h, from the bundle when frozen."""
+    b = _bundle()
+    return os.path.join(b, "include", "fw_dev_public_key.h") if b else DEV_HEADER
 
 
 def _run(cmd):
@@ -40,7 +58,9 @@ def _run(cmd):
 
 
 def fwsign_path() -> str:
-    """Path of the fwsign program, built first when missing or out of date."""
+    """Path of the fwsign program, built first when missing or out of date (the bundled one when frozen)."""
+    if _bundle():
+        return os.path.join(_bundle(), "fwsign", EXE)
     exe = os.path.join(OUT_DIR, EXE)
     headers = glob.glob(os.path.join(MONOCYPHER, "*.h")) + glob.glob(os.path.join(FW_IMAGE, "include", "*.h"))
     newest = max(os.path.getmtime(p) for p in SOURCES + headers)

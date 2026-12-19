@@ -135,12 +135,12 @@ def read_release_uf2(path: str) -> UF2Firmware:
 
 def field_key_id() -> str:
     """Key id of the field key (public header include/fw_public_key.h)."""
-    return fwtool.key_fingerprint(fwtool.header_public_key(fwtool.FIELD_HEADER))
+    return fwtool.key_fingerprint(fwtool.header_public_key(fwtool.field_header()))
 
 
 def dev_key_id() -> str:
     """Key id of the development key (include/fw_dev_public_key.h)."""
-    return fwtool.key_fingerprint(fwtool.header_public_key(DEV_HEADER))
+    return fwtool.key_fingerprint(fwtool.header_public_key(fwtool.dev_header()))
 
 
 def check_key(key_id: str, dev: bool, what: str) -> None:
@@ -158,7 +158,7 @@ def check_key(key_id: str, dev: bool, what: str) -> None:
 def verify_signature(fw: UF2Firmware) -> None:
     """BenchError unless slot A's signature verifies with the key its header names (fwsign verify,
     the boot program's own check), so a damaged or forged file is refused before flashing."""
-    header = DEV_HEADER if fw.key_id == dev_key_id() else fwtool.FIELD_HEADER
+    header = fwtool.dev_header() if fw.key_id == dev_key_id() else fwtool.field_header()
     pub = fwtool.header_public_key(header)
     fd, blob_path = tempfile.mkstemp(suffix=".blob")
     try:
