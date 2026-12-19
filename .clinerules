@@ -108,7 +108,8 @@
      files and keeps the old layout's files intact and updated, so a rollback
      or downgrade to older firmware comes up with its settings. The change
      comes with a test that an older-layout load still succeeds after a save
-     by the new code
+     by the new code. This includes the SNMP bench default
+     (`data/snmp_default_a.json` / `_b.json`), which uses the settings layout
 
 ## Documentation Requirements
 

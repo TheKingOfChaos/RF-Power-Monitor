@@ -47,7 +47,8 @@ static void hashField(crypto_blake2b_ctx* ctx, const char* text, bool last) {
 }
 
 void snmpFingerprint(const Settings& s, char out[SNMP_FINGERPRINT_HEX + 1]) {
-    crypto_blake2b_ctx ctx;
+    // Static, not on core 0's small stack (~224 bytes); benchinfo runs on core 0 only
+    static crypto_blake2b_ctx ctx;
     crypto_blake2b_init(&ctx, SNMP_FINGERPRINT_HEX / 2);
     hashField(&ctx, s.community, false);
     hashField(&ctx, s.sysContact, false);

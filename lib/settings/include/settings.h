@@ -48,8 +48,12 @@ public:
      */
     bool save(Settings& s);
 
-    /// Remove both copies (the next load gives defaults, the next save starts at slot A)
+    /// Remove both copies (the next load gives defaults, the next save starts at slot A).
+    /// The older copy goes first: power lost in between leaves the newest, never an older one
     bool clear();
+
+    /// clear()'s first step: remove the older copy (none to remove is fine); public for its test
+    bool clearOlderCopy();
 
     /// Slot that the last load() or save() selected
     SettingsSlot activeSlot() const { return _active; }
@@ -97,7 +101,9 @@ uint8_t removeLegacyFiles();
  */
 bool saveSettings();
 
-/// Paths of the SNMP bench default (hidden command snmpdefault): kept through a factory reset
+/// Paths of the SNMP bench default (hidden command snmpdefault): kept through a factory reset.
+/// The files use the settings layout (settingsToJson): a firmware that changes SETTINGS_VERSION
+/// must keep these loadable too (migration, or the old layout's files kept), as for SETTINGS_FILE_A/B
 extern const char* const SNMP_BENCH_DEFAULTS_FILE_A;
 extern const char* const SNMP_BENCH_DEFAULTS_FILE_B;
 
@@ -107,9 +113,15 @@ extern const char* const SNMP_BENCH_DEFAULTS_FILE_B;
  * @param current      Store of the settings in use (loaded before, so it knows its slots)
  * @param snmpDefaults Store of the SNMP bench default (left unchanged)
  * @param out          Receives the settings now in use
- * @return false if saving failed or there was no memory for the default
+ * @return false if saving failed
+ *
+ * Without memory to read the default, the plain factory defaults are applied and saved.
  */
 bool factoryResetSettings(SettingsStore& current, SettingsStore& snmpDefaults, Settings& out);
+
+/// factoryResetSettings with the caller's scratch copy for the default (nullptr: none, as when
+/// out of memory: the plain factory defaults are applied)
+bool factoryResetSettings(SettingsStore& current, SettingsStore& snmpDefaults, Settings& out, Settings* scratch);
 
 /// factoryResetSettings on the default stores, into currentSettings (factory reset button)
 bool resetSettingsToFactory();

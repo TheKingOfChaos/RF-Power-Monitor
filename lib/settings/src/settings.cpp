@@ -136,8 +136,17 @@ bool saveSettings() {
     return ok;
 }
 
+bool SettingsStore::clearOlderCopy() {
+    bool aValid = readSlot(_pathA, slotA);
+    bool bValid = readSlot(_pathB, slotB);
+    SettingsSlot newest = chooseActiveSlot(aValid, slotA.sequence, bValid, slotB.sequence);
+    // With no valid copy the order does not matter
+    const char* older = pathFor(newest == SettingsSlot::None ? SettingsSlot::A : nextWriteSlot(newest));
+    return !LittleFS.exists(older) || LittleFS.remove(older);
+}
+
 bool SettingsStore::clear() {
-    bool ok = true;
+    bool ok = clearOlderCopy();
     const char* paths[] = {_pathA, _pathB};
     for (const char* path : paths) {
         if (LittleFS.exists(path) && !LittleFS.remove(path)) ok = false;
@@ -147,14 +156,21 @@ bool SettingsStore::clear() {
     return ok;
 }
 
+bool factoryResetSettings(SettingsStore& current, SettingsStore& snmpDefaults, Settings& out, Settings* scratch) {
+    settingsDefaults(out);
+    if (scratch == nullptr) {
+        Serial.println("Factory reset: no memory to read the SNMP default, community public");
+    } else if (snmpDefaults.load(*scratch) != SettingsSlot::None) {
+        applySnmpBenchDefaults(out, *scratch);
+    }
+    return current.save(out);
+}
+
 bool factoryResetSettings(SettingsStore& current, SettingsStore& snmpDefaults, Settings& out) {
     Settings* bench = new (std::nothrow) Settings;  // heap: core 0's stack is small
-    if (bench == nullptr) return false;
-    bool haveDefault = snmpDefaults.load(*bench) != SettingsSlot::None;
-    settingsDefaults(out);
-    if (haveDefault) applySnmpBenchDefaults(out, *bench);
+    bool ok = factoryResetSettings(current, snmpDefaults, out, bench);
     delete bench;
-    return current.save(out);
+    return ok;
 }
 
 bool resetSettingsToFactory() {

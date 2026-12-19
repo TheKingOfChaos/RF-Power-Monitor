@@ -10,6 +10,7 @@
 #include <update_settings_store.h>
 #include <log_settings_store.h>
 #include <hw_revision_store.h>
+#include <bench_info.h>
 
 static const char* const PATH_A = "test/settings_a.json";
 static const char* const PATH_B = "test/settings_b.json";
@@ -255,6 +256,9 @@ static void test_legacy_files_are_removed_and_settings_kept() {
 
 static const size_t STACK_PROBE_SPAN = 3072;  // bytes below the caller that are painted and checked
 static const size_t SAVE_LOAD_STACK_BUDGET = 1536;
+// Measured 512 with the hash state static (728 with it on the stack): the rest is Monocypher's
+// BLAKE2b compression, which core 0 also runs to check firmware signatures
+static const size_t FINGERPRINT_STACK_BUDGET = 640;
 static const uint8_t STACK_PAINT = 0xA5;
 
 static void saveAndLoadOnce() {
@@ -766,6 +770,63 @@ static void test_factory_reset_without_default_is_public() {
     TEST_ASSERT_TRUE(out.dhcpEnabled);
 }
 
+static void test_clear_stopped_after_first_removal_keeps_newest_copy() {
+    // Power lost in the middle of clear(): what is left must be the newest copy, never an older
+    // one coming back. Three saves make A the newest (A 1, B 2, A 3)
+    static Settings s, loaded;
+    SettingsStore store(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    store.load(s);
+    static const char* const communities[] = {"one", "two", "three"};
+    for (const char* c : communities) {
+        fillSnmpBench(s, c);
+        TEST_ASSERT_TRUE(store.save(s));
+    }
+    TEST_ASSERT_TRUE(store.clearOlderCopy());  // clear()'s first step
+    SettingsStore fresh(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    TEST_ASSERT_NOT_EQUAL(SettingsSlot::None, fresh.load(loaded));
+    TEST_ASSERT_EQUAL_STRING("three", loaded.community);
+    TEST_ASSERT_TRUE(store.clear());
+    TEST_ASSERT_EQUAL(SettingsSlot::None, fresh.load(loaded));
+}
+
+static void test_factory_reset_without_memory_still_applies_defaults() {
+    static Settings s, out, loaded;
+    SettingsStore current(PATH_A, PATH_B);
+    SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    current.load(s);
+    fillStaticSettings(s, "192.168.50.22");
+    strcpy(s.community, "changed-in-field");
+    TEST_ASSERT_TRUE(current.save(s));
+    strcpy(out.community, "stale");
+    TEST_ASSERT_TRUE(factoryResetSettings(current, bench, out, nullptr));  // nullptr: no memory for the default
+    TEST_ASSERT_EQUAL_STRING("public", out.community);
+    TEST_ASSERT_TRUE(out.dhcpEnabled);
+    SettingsStore fresh(PATH_A, PATH_B);
+    fresh.load(loaded);
+    TEST_ASSERT_EQUAL_STRING("public", loaded.community);
+    TEST_ASSERT_TRUE(loaded.dhcpEnabled);
+}
+
+static void fingerprintOnce() {
+    static Settings s;
+    static char hex[SNMP_FINGERPRINT_HEX + 1];
+    settingsDefaults(s);
+    snmpFingerprint(s, hex);
+}
+
+static void test_snmp_fingerprint_uses_little_stack() {
+    // benchinfo hashes on core 0 (its BLAKE2b state is ~220 bytes)
+    if ((size_t)rp2040.getFreeStack() < STACK_PROBE_SPAN + 512) {
+        TEST_IGNORE_MESSAGE("not enough free stack to probe");
+    }
+    size_t used = measureStackUse(fingerprintOnce);
+    char msg[64];
+    snprintf(msg, sizeof(msg), "SNMP fingerprint used %u bytes of stack", (unsigned)used);
+    Serial.println(msg);
+    TEST_ASSERT_LESS_THAN_MESSAGE(STACK_PROBE_SPAN, used, "probe span exhausted, usage unknown");
+    TEST_ASSERT_LESS_OR_EQUAL_MESSAGE(FINGERPRINT_STACK_BUDGET, used, msg);
+}
+
 static void factoryResetOnce() {
     static SettingsStore current(PATH_A, PATH_B);
     static SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
@@ -811,6 +872,9 @@ void setup() {
     RUN_TEST(test_factory_reset_overlay_restores_profile_community);
     RUN_TEST(test_factory_reset_without_default_is_public);
     RUN_TEST(test_factory_reset_settings_uses_little_stack);
+    RUN_TEST(test_clear_stopped_after_first_removal_keeps_newest_copy);
+    RUN_TEST(test_factory_reset_without_memory_still_applies_defaults);
+    RUN_TEST(test_snmp_fingerprint_uses_little_stack);
     RUN_TEST(test_first_save_goes_to_slot_a_and_survives_reload);
     RUN_TEST(test_saves_alternate_slots_and_newest_wins);
     RUN_TEST(test_corrupt_newest_copy_falls_back_to_previous);
