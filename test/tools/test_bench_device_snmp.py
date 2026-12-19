@@ -29,6 +29,38 @@ class FingerprintTests(unittest.TestCase):
         self.assertFalse(bench_device.has_snmp_default({"snmpfp": "x"}))
 
 
+class SnmpValueRuleTests(unittest.TestCase):
+    """check_snmp_values follows the firmware (lib/netconfig parseTrapTarget, formatTrapAddress;
+    option 4's '-' clears a field), so a profile it accepts is stored on the board as written."""
+
+    def check(self, **kw):
+        values = dict(community="rfit", sys_contact="", sys_location="", trap="", trap_version="2c")
+        values.update(kw)
+        bench_device.check_snmp_values(**values)
+
+    def test_check_trap_refuses_ipv6_not_in_the_form_the_board_stores(self):
+        # The board stores RFC 5952 text (test_netconfig formatIPv6 vectors): another spelling
+        # would never match the profile's fingerprint
+        for text, stored in (("2001:0db8:0:0:1:0:0:1", "2001:db8::1:0:0:1"), ("2001:DB8::1", "2001:db8::1"),
+                             ("2001:db8:0:0::1", "2001:db8::1")):
+            with self.assertRaisesRegex(BenchError, "write it as %s" % stored, msg=text):
+                self.check(trap=text)
+
+    def test_check_trap_accepts_ipv6_in_the_stored_form(self):
+        for text in ("2001:db8::1:0:0:1", "2001:db8:0:1:1:1:1:1", "fd00::10"):
+            self.check(trap=text)
+
+    def test_check_trap_refuses_ipv6_the_board_cannot_use(self):
+        for text in ("fe80::1", "::1", "::", "ff02::1", "::ffff:10.0.0.1", "fe80::1%eth0", "2001:db8::1%2"):
+            with self.assertRaisesRegex(BenchError, "global or ULA unicast", msg=text):
+                self.check(trap=text)
+
+    def test_check_refuses_a_lone_dash_which_the_menu_reads_as_clear(self):
+        for field in ("community", "sys_contact", "sys_location"):
+            with self.assertRaisesRegex(BenchError, "-", msg=field):
+                self.check(**{field: "-"})
+
+
 class SetSnmpTests(unittest.TestCase):
     def test_set_snmp_sends_answers_in_menu_order(self):
         board = FakeBoard(snmp=True)

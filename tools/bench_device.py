@@ -342,6 +342,11 @@ def check_snmp_values(community: str, sys_contact: str, sys_location: str, trap:
         raise BenchError("sysContact must be 0-%d printable characters" % SYS_TEXT_MAX)
     if not _printable(sys_location, 0, SYS_TEXT_MAX):
         raise BenchError("sysLocation must be 0-%d printable characters" % SYS_TEXT_MAX)
+    # Option 4 reads a lone "-" as "clear this field" (and refuses an empty community)
+    for name, value in (("the SNMP community", community), ("sysContact", sys_contact),
+                        ("sysLocation", sys_location)):
+        if value == "-":
+            raise BenchError("%s cannot be a lone - (the device menu reads it as \"clear\")" % name)
     if trap_version not in TRAP_VERSIONS:
         raise BenchError("trap version must be 1 or 2c")
     if trap not in ("", "dhcp"):
@@ -349,8 +354,15 @@ def check_snmp_values(community: str, sys_contact: str, sys_location: str, trap:
             addr = ipaddress.ip_address(trap)
         except ValueError:
             raise BenchError("trap destination %r is not an IPv4 or IPv6 address, dhcp or empty" % trap)
-        if addr.version == 6 and trap_version != "2c":
-            raise BenchError("an IPv6 trap destination needs trap version 2c")
+        if addr.version == 6:
+            # lib/netconfig parseTrapTarget: not ::/8, multicast or link-local (no zone either)
+            if "%" in trap or addr.packed[0] in (0x00, 0xFF) or addr.is_link_local:
+                raise BenchError("an IPv6 trap destination must be a global or ULA unicast address")
+            if trap_version != "2c":
+                raise BenchError("an IPv6 trap destination needs trap version 2c")
+        if str(addr) != trap:
+            # The board stores the address as formatTrapAddress writes it (RFC 5952)
+            raise BenchError("trap destination: write it as %s (the form the device stores)" % addr)
 
 
 # What option 4 asks after each answer, so a refused answer is noticed (src/cli.cpp promptSnmp)
