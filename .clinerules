@@ -61,7 +61,9 @@
    - Must provide visual feedback via onboard LED
    - Must reset all settings to defaults:
      * DHCP enabled
-     * Community string to "public"
+     * Community string to "public", or to the SNMP bench default
+       (hidden command snmpdefault: community, sysContact, sysLocation,
+       trap destination and version) when the bench stored one
      * Clear all statistics
      * Clear stored network settings
 

@@ -71,8 +71,8 @@ void factoryResetPoll() {
     if (!resetRequested) return;
     uint32_t start = millis();
     Serial.printf("\r\nFactory reset after %lu ms hold\r\n", (unsigned long)lastEventHeldMs);
-    settingsDefaults(currentSettings);
-    bool saved = saveSettings();
+    // Factory defaults, with the bench's SNMP settings when it stored them (snmpdefault)
+    bool saved = resetSettingsToFactory();
     // Update server URL and shared key: back to the bench defaults (updatedefault), else off
     if (!resetUpdateSettingsToBenchDefaults()) saved = false;
     // NTP and syslog servers: back to DHCP

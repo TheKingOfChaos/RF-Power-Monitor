@@ -129,6 +129,14 @@ static void printUpdateDefaultLine() {
     delete d;
 }
 
+/// "SNMP default: set (a factory reset restores it)", only when the bench set one (snmpdefault)
+static void printSnmpDefaultLine() {
+    Settings* d = new (std::nothrow) Settings;  // heap: core 0's stack is small
+    if (d == nullptr) return;
+    if (loadSnmpBenchDefaults(*d)) Serial.println("SNMP default: set (a factory reset restores it)");
+    delete d;
+}
+
 /// Ask for the update server URL (option 10)
 static void promptUpdateUrl() {
     const char* current = currentUpdateSettings.fromDhcp ? "dhcp"
@@ -331,6 +339,7 @@ static void printStatus() {
     }
     printUpdateServerLine();
     printUpdateDefaultLine();
+    printSnmpDefaultLine();
     char timeLine[160];
     timeServiceStatusText(timeLine, sizeof(timeLine));
     Serial.printf("Time: %s\r\n", timeLine);
@@ -402,6 +411,9 @@ static void printBenchInfo() {
     struct Work {
         WebFirmware fw;
         UpdateSettings updateDefault;
+        Settings snmpDefault;
+        char snmpFp[SNMP_FINGERPRINT_HEX + 1];
+        char snmpDefaultFp[SNMP_FINGERPRINT_HEX + 1];
         char block[BENCH_INFO_MAX];
     };
     Work* w = new (std::nothrow) Work;
@@ -426,6 +438,12 @@ static void printBenchInfo() {
     if (haveDefault) {
         info.updateDefault = w->updateDefault.fromDhcp ? "dhcp" : w->updateDefault.url[0] ? w->updateDefault.url : "none";
         info.updateDefaultKey = w->updateDefault.hasKey;
+    }
+    snmpFingerprint(currentSettings, w->snmpFp);
+    info.snmpFp = w->snmpFp;
+    if (loadSnmpBenchDefaults(w->snmpDefault)) {
+        snmpFingerprint(w->snmpDefault, w->snmpDefaultFp);
+        info.snmpDefaultFp = w->snmpDefaultFp;
     }
     if (formatBenchInfo(info, w->block, sizeof(w->block)) == 0) {
         Serial.println("benchinfo: does not fit");
@@ -682,6 +700,16 @@ static void handleLine(const char* line) {
             } else {
                 Serial.println("Update server default removed (a factory reset turns check-ins off)");
             }
+            Serial.print("> ");
+        } else if (strcmp(line, "snmpdefault") == 0) {
+            // Hidden bench tool command: keep the SNMP settings (option 4) through factory resets
+            Serial.println(saveSnmpBenchDefaults() ? "SNMP default saved (a factory reset restores it)"
+                                                   : "Failed to save the SNMP default");
+            Serial.print("> ");
+        } else if (strcmp(line, "snmpdefault clear") == 0) {
+            // Hidden bench tool command: remove the SNMP default (a factory reset then sets community public)
+            Serial.println(clearSnmpBenchDefaults() ? "SNMP default removed (a factory reset sets community public)"
+                                                    : "Failed to remove the SNMP default");
             Serial.print("> ");
         } else if (strcmp(line, "hwrev") == 0 || strncmp(line, "hwrev ", 6) == 0) {
             // Hidden bench tool command: show or store the board revision (entPhysicalHardwareRev)

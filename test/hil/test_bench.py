@@ -11,6 +11,8 @@ test_unlock_allows_option_7_again replaces the device default web password
 board whose password is locked, i.e. printed on its label.
 test_updatedefault_keeps_option_10_as_the_bench_default changes option 10 and
 puts it back (needs RFPOWER_UPDATE_KEY when the device has a key, see device.py).
+test_snmpdefault_reports_matching_fingerprint stores the SNMP settings as the SNMP
+default and removes it again; it skips on a board that already has one (3.9.0).
 """
 
 import re
@@ -89,6 +91,23 @@ class BenchCommandsTest(unittest.TestCase):
         self.assertNotIn("c7c7", self.dev.log)  # the key is never printed
         self.assertRegex(self.dev.status()["raw"],
                          r"Update server default: http://192\.0\.2\.9:8074, key set \(a factory reset restores it\)")
+
+    def test_snmpdefault_reports_matching_fingerprint(self):
+        before = self.dev.bench_info()
+        if "snmpdefault" not in before:
+            self.skipTest("firmware older than 3.9.0 (no SNMP default)")
+        if before["snmpdefault"] != "none":
+            self.skipTest("the device has an SNMP default; this test would replace it")
+        self.assertRegex(before["snmpfp"], r"^[0-9a-f]{16}$")
+        out = self.dev.send("snmpdefault", expect=r"SNMP default (saved|Failed).*\r?\n|Failed.*\r?\n")
+        self.addCleanup(self.dev.send, "snmpdefault clear", r"SNMP default removed.*\r?\n")
+        self.assertIn("SNMP default saved (a factory reset restores it)", out)
+        info = self.dev.bench_info()
+        self.assertEqual(info["snmpfp"], info["snmpdefault"])
+        self.assertIn("SNMP default: set (a factory reset restores it)", self.dev.status()["raw"])
+        out = self.dev.send("snmpdefault clear", expect=r"SNMP default removed.*\r?\n|Failed.*\r?\n")
+        self.assertIn("a factory reset sets community public", out)
+        self.assertEqual("none", self.dev.bench_info()["snmpdefault"])
 
     def test_lock_and_password_survive_reboot(self):
         if self.dev.status()["mode"] != "DHCP":

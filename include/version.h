@@ -3,7 +3,7 @@
 /// Firmware version (semantic versioning), reported in sysDescr and at boot.
 /// tools/fw_release.py --test-version builds test images with another one (update site HIL test)
 #ifndef FIRMWARE_VERSION
-#define FIRMWARE_VERSION "3.8.0"
+#define FIRMWARE_VERSION "3.9.0"
 #endif
 
 // The board revision (ENTITY-MIB entPhysicalHardwareRev) is no longer built in: one image runs on

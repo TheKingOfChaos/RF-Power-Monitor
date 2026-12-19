@@ -301,7 +301,7 @@ Save? (y/n): y
 SNMP settings saved and active
 ```
 
-Confirm with `y`. The new settings are saved to flash and work at once; no restart. A factory reset restores `public`, the default name `RF-Power-<MAC tail>`, empty contact and location, no trap destination and v2c traps.
+Confirm with `y`. The new settings are saved to flash and work at once; no restart. A factory reset restores `public`, the default name `RF-Power-<MAC tail>`, empty contact and location, no trap destination and v2c traps. On a board set up at the bench with SNMP settings (firmware 3.9.0 and later; status screen `SNMP default: set (a factory reset restores it)`) a factory reset restores those instead: the community, contact, location, trap destination and trap version the bench gave it; the name still goes back to `RF-Power-<MAC tail>`.
 
 ### 5. Access log
 

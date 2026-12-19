@@ -22,6 +22,8 @@ static const char* const LOG_PATH_A = "test/timelog_a.json";
 static const char* const LOG_PATH_B = "test/timelog_b.json";
 static const char* const HWREV_PATH_A = "test/hw_revision.txt";
 static const char* const HWREV_PATH_B = "test/hw_revision_b.txt";
+static const char* const SNMP_DEFAULT_PATH_A = "test/snmp_default_a.json";
+static const char* const SNMP_DEFAULT_PATH_B = "test/snmp_default_b.json";
 
 static void removeTestFiles() {
     LittleFS.remove(PATH_A);
@@ -34,6 +36,8 @@ static void removeTestFiles() {
     LittleFS.remove(LOG_PATH_B);
     LittleFS.remove(HWREV_PATH_A);
     LittleFS.remove(HWREV_PATH_B);
+    LittleFS.remove(SNMP_DEFAULT_PATH_A);
+    LittleFS.remove(SNMP_DEFAULT_PATH_B);
 }
 
 /// Whole contents of a test file ("" if missing), for checking what a store wrote
@@ -669,6 +673,122 @@ static void test_hw_revision_store_unchanged_by_settings_and_update_factory_rese
     TEST_ASSERT_EQUAL_STRING("3\n", readRaw(HWREV_PATH_B).c_str());
 }
 
+// ---- SNMP bench default (hidden command snmpdefault) ----
+
+/// Fill s with factory defaults plus the bench's SNMP settings
+static void fillSnmpBench(Settings& s, const char* community) {
+    settingsDefaults(s);
+    strcpy(s.community, community);
+    strcpy(s.sysContact, "ops@example.com");
+    strcpy(s.sysLocation, "Rack 4");
+    s.trapFromDhcp = true;
+    s.trapVersion = TRAP_VERSION_V1;
+}
+
+static void test_snmp_bench_defaults_round_trip() {
+    static Settings s, loaded;
+    SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    bench.load(s);
+    fillSnmpBench(s, "rfit");
+    TEST_ASSERT_TRUE(bench.save(s));
+    SettingsStore fresh(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    TEST_ASSERT_NOT_EQUAL(SettingsSlot::None, fresh.load(loaded));
+    TEST_ASSERT_EQUAL_STRING("rfit", loaded.community);
+    TEST_ASSERT_EQUAL_STRING("Rack 4", loaded.sysLocation);
+    TEST_ASSERT_TRUE(loaded.trapFromDhcp);
+}
+
+static void test_snmp_bench_defaults_corrupt_copy_uses_other() {
+    static Settings s, loaded;
+    SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    bench.load(s);
+    fillSnmpBench(s, "first");
+    TEST_ASSERT_TRUE(bench.save(s));   // slot A
+    fillSnmpBench(s, "second");
+    TEST_ASSERT_TRUE(bench.save(s));   // slot B, newest
+    writeRaw(SNMP_DEFAULT_PATH_B, "{\"community\":\"sec");  // half-written
+    SettingsStore fresh(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    TEST_ASSERT_EQUAL(SettingsSlot::A, fresh.load(loaded));
+    TEST_ASSERT_EQUAL_STRING("first", loaded.community);
+}
+
+static void test_snmp_bench_defaults_none_when_cleared() {
+    static Settings s, loaded;
+    SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    bench.load(s);
+    fillSnmpBench(s, "rfit");
+    TEST_ASSERT_TRUE(bench.save(s));
+    TEST_ASSERT_TRUE(bench.save(s));
+    TEST_ASSERT_TRUE(bench.clear());
+    TEST_ASSERT_FALSE(LittleFS.exists(SNMP_DEFAULT_PATH_A));
+    TEST_ASSERT_FALSE(LittleFS.exists(SNMP_DEFAULT_PATH_B));
+    SettingsStore fresh(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    TEST_ASSERT_EQUAL(SettingsSlot::None, fresh.load(loaded));
+    TEST_ASSERT_EQUAL_STRING("public", loaded.community);
+}
+
+static void test_factory_reset_overlay_restores_profile_community() {
+    static Settings s, out, loaded;
+    SettingsStore current(PATH_A, PATH_B);
+    SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    bench.load(s);
+    fillSnmpBench(s, "rfit");
+    TEST_ASSERT_TRUE(bench.save(s));
+    current.load(s);
+    fillStaticSettings(s, "192.168.50.20");
+    strcpy(s.community, "changed-in-field");
+    strcpy(s.sysName, "field-name");
+    TEST_ASSERT_TRUE(current.save(s));
+
+    TEST_ASSERT_TRUE(factoryResetSettings(current, bench, out));
+    TEST_ASSERT_EQUAL_STRING("rfit", out.community);
+    TEST_ASSERT_EQUAL_STRING("ops@example.com", out.sysContact);
+    TEST_ASSERT_TRUE(out.trapFromDhcp);
+    TEST_ASSERT_EQUAL_UINT8(TRAP_VERSION_V1, out.trapVersion);
+    TEST_ASSERT_TRUE(out.dhcpEnabled);           // network back to factory defaults
+    TEST_ASSERT_EQUAL_STRING("", out.sysName);  // sysName is per board, not in the default
+    SettingsStore fresh(PATH_A, PATH_B);
+    TEST_ASSERT_NOT_EQUAL(SettingsSlot::None, fresh.load(loaded));
+    TEST_ASSERT_EQUAL_STRING("rfit", loaded.community);
+    TEST_ASSERT_TRUE(loaded.dhcpEnabled);
+}
+
+static void test_factory_reset_without_default_is_public() {
+    static Settings s, out;
+    SettingsStore current(PATH_A, PATH_B);
+    SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    current.load(s);
+    fillStaticSettings(s, "192.168.50.21");
+    strcpy(s.community, "changed-in-field");
+    TEST_ASSERT_TRUE(current.save(s));
+    TEST_ASSERT_TRUE(factoryResetSettings(current, bench, out));
+    TEST_ASSERT_EQUAL_STRING("public", out.community);
+    TEST_ASSERT_TRUE(out.dhcpEnabled);
+}
+
+static void factoryResetOnce() {
+    static SettingsStore current(PATH_A, PATH_B);
+    static SettingsStore bench(SNMP_DEFAULT_PATH_A, SNMP_DEFAULT_PATH_B);
+    static Settings s;
+    bench.load(s);
+    fillSnmpBench(s, "rfit");
+    bench.save(s);
+    current.load(s);
+    factoryResetSettings(current, bench, s);
+}
+
+static void test_factory_reset_settings_uses_little_stack() {
+    if ((size_t)rp2040.getFreeStack() < STACK_PROBE_SPAN + 512) {
+        TEST_IGNORE_MESSAGE("not enough free stack to probe");
+    }
+    size_t used = measureStackUse(factoryResetOnce);
+    char msg[64];
+    snprintf(msg, sizeof(msg), "factory reset used %u bytes of stack", (unsigned)used);
+    Serial.println(msg);
+    TEST_ASSERT_LESS_THAN_MESSAGE(STACK_PROBE_SPAN, used, "probe span exhausted, usage unknown");
+    TEST_ASSERT_LESS_OR_EQUAL_MESSAGE(SAVE_LOAD_STACK_BUDGET, used, msg);
+}
+
 void setup() {
     // The boot program starts every image with the watchdog armed (~8.3 s);
     // these tests run longer than that in setup() and do not feed it
@@ -685,6 +805,12 @@ void setup() {
     LittleFS.mkdir("test");
 
     RUN_TEST(test_empty_store_loads_defaults);
+    RUN_TEST(test_snmp_bench_defaults_round_trip);
+    RUN_TEST(test_snmp_bench_defaults_corrupt_copy_uses_other);
+    RUN_TEST(test_snmp_bench_defaults_none_when_cleared);
+    RUN_TEST(test_factory_reset_overlay_restores_profile_community);
+    RUN_TEST(test_factory_reset_without_default_is_public);
+    RUN_TEST(test_factory_reset_settings_uses_little_stack);
     RUN_TEST(test_first_save_goes_to_slot_a_and_survives_reload);
     RUN_TEST(test_saves_alternate_slots_and_newest_wins);
     RUN_TEST(test_corrupt_newest_copy_falls_back_to_previous);

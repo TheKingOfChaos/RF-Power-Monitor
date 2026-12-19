@@ -48,6 +48,9 @@ public:
      */
     bool save(Settings& s);
 
+    /// Remove both copies (the next load gives defaults, the next save starts at slot A)
+    bool clear();
+
     /// Slot that the last load() or save() selected
     SettingsSlot activeSlot() const { return _active; }
 
@@ -93,3 +96,34 @@ uint8_t removeLegacyFiles();
  * @return true if saved and verified
  */
 bool saveSettings();
+
+/// Paths of the SNMP bench default (hidden command snmpdefault): kept through a factory reset
+extern const char* const SNMP_BENCH_DEFAULTS_FILE_A;
+extern const char* const SNMP_BENCH_DEFAULTS_FILE_B;
+
+/**
+ * @brief Settings after a factory reset: factory defaults, with the SNMP bench default's
+ *        SNMP settings (applySnmpBenchDefaults) when one is stored, saved to current
+ * @param current      Store of the settings in use (loaded before, so it knows its slots)
+ * @param snmpDefaults Store of the SNMP bench default (left unchanged)
+ * @param out          Receives the settings now in use
+ * @return false if saving failed or there was no memory for the default
+ */
+bool factoryResetSettings(SettingsStore& current, SettingsStore& snmpDefaults, Settings& out);
+
+/// factoryResetSettings on the default stores, into currentSettings (factory reset button)
+bool resetSettingsToFactory();
+
+/**
+ * @brief Keep the SNMP settings of currentSettings as the SNMP bench default (snmpdefault)
+ *
+ * Only the SNMP fields are stored (community, sysContact, sysLocation, trap destination,
+ * trap from DHCP, trap version) over factory defaults; sysName and the network are not.
+ */
+bool saveSnmpBenchDefaults();
+
+/// Remove the SNMP bench default (snmpdefault clear): a factory reset then sets community public
+bool clearSnmpBenchDefaults();
+
+/// The SNMP bench default into out; false (out = factory defaults) if none is stored
+bool loadSnmpBenchDefaults(Settings& out);

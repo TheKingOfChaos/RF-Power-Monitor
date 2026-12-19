@@ -1,6 +1,7 @@
 #include "settings.h"
 
 #include <LittleFS.h>
+#include <new>
 
 #include "ab_files.h"
 
@@ -17,7 +18,11 @@ static const char* const LEGACY_FILES[] = {
 Settings currentSettings;
 bool settingsLoaded = false;
 
+const char* const SNMP_BENCH_DEFAULTS_FILE_A = "data/snmp_default_a.json";
+const char* const SNMP_BENCH_DEFAULTS_FILE_B = "data/snmp_default_b.json";
+
 static SettingsStore defaultStore(SETTINGS_FILE_A, SETTINGS_FILE_B);
+static SettingsStore snmpBenchStore(SNMP_BENCH_DEFAULTS_FILE_A, SNMP_BENCH_DEFAULTS_FILE_B);
 
 // Work buffers kept off the stack: core 0 has only 8 KB of stack, shared with
 // USB, lwIP and W5500 interrupts, and saves are triggered deep in the menu.
@@ -129,4 +134,48 @@ bool saveSettings() {
                       (unsigned long)currentSettings.sequence);
     }
     return ok;
+}
+
+bool SettingsStore::clear() {
+    bool ok = true;
+    const char* paths[] = {_pathA, _pathB};
+    for (const char* path : paths) {
+        if (LittleFS.exists(path) && !LittleFS.remove(path)) ok = false;
+    }
+    _active = SettingsSlot::None;
+    _activeSequence = 0;
+    return ok;
+}
+
+bool factoryResetSettings(SettingsStore& current, SettingsStore& snmpDefaults, Settings& out) {
+    Settings* bench = new (std::nothrow) Settings;  // heap: core 0's stack is small
+    if (bench == nullptr) return false;
+    bool haveDefault = snmpDefaults.load(*bench) != SettingsSlot::None;
+    settingsDefaults(out);
+    if (haveDefault) applySnmpBenchDefaults(out, *bench);
+    delete bench;
+    return current.save(out);
+}
+
+bool resetSettingsToFactory() {
+    return factoryResetSettings(defaultStore, snmpBenchStore, currentSettings);
+}
+
+bool saveSnmpBenchDefaults() {
+    Settings* s = new (std::nothrow) Settings;
+    if (s == nullptr) return false;
+    snmpBenchStore.load(*s);  // the store learns its active copy and sequence
+    settingsDefaults(*s);
+    applySnmpBenchDefaults(*s, currentSettings);
+    bool ok = snmpBenchStore.save(*s);
+    delete s;
+    return ok;
+}
+
+bool clearSnmpBenchDefaults() {
+    return snmpBenchStore.clear();
+}
+
+bool loadSnmpBenchDefaults(Settings& out) {
+    return snmpBenchStore.load(out) != SettingsSlot::None;
 }

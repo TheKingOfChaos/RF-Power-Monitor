@@ -297,6 +297,10 @@ An item is only ticked when it is implemented **and** its tests exist and pass (
 - [x] LibreNMS syslog receiver in the Docker test setup: `syslogng` sidecar, RFC 5424 source on UDP 5140 (`librenms/test/syslog-ng-rfc5424.conf`), `enable_syslog` — device messages on its Logs → Syslog tab (2026-11-07, docs/LIBRENMS.md)
 - [x] DHCPv6 option 31 (SNTP servers, RFC 4075) also on networks with only the M flag: the device's own DHCPv6 client asks for it and hands the servers to lwIP's SNTP (3.6.1) — native `test_dhcp6_message` (`test_build_asks_for_sntp_servers_*`, `test_parse_*sntp*`, truncation and corruption), `test_dhcp6_client` (`*sntp*`), sanitizers, HIL `test_dhcp6.py` `test_managed_flag_alone_gives_ntp_server_from_option_31`
 
+## 24. Bench program with a GUI (3.9.0, plan docs/superpowers/plans/2026-12-19-bench-gui.md)
+- [x] SNMP bench default (`snmpdefault`, `snmpdefault clear`), restored by a factory reset; `benchinfo` `snmpfp`/`snmpdefault` — `test/native/test_settings_codec`, `test_bench_info`, `test/embedded/test_settings_store`, HIL `test_bench.py`
+- [ ] Bench program (Tkinter, profiles, database, SVG/PNG/PDF labels, Windows and Linux builds)
+
 ## Notes
 - SNMP must be v1 and v2c (no v3) and our own code; networking may use libraries
 - RAM after 3.4.0: static 49.6 % (130,040 bytes), about 1 KB below the 50 % limit then. The limit was raised to 60 % on 2026-11-07 (about 27 KB of room) for SNTP and syslog; static RAM with them (3.6.0): 52.8 %, 3.6.1: 52.9 %
