@@ -46,7 +46,8 @@ class WorkerView(ttk.Frame):
         self._build()
         self.reload_profiles()
         self.refresh_devices()
-        self.after(100, self._poll)
+        self._after = self.after(100, self._poll)
+        self.bind("<Destroy>", lambda e: e.widget is self and self.after_cancel(self._after))
 
     # ---- layout ----
     def _build(self):
@@ -225,7 +226,7 @@ class WorkerView(ttk.Frame):
                 self._handle(self.events.get_nowait())
         except queue.Empty:
             pass
-        self.after(100, self._poll)
+        self._after = self.after(100, self._poll)
 
     def _handle(self, ev):
         kind = ev[0]
