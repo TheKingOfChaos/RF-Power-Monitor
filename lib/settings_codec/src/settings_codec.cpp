@@ -52,6 +52,15 @@ void settingsDefaults(Settings& s) {
     s.sequence = 0;
 }
 
+void applySnmpBenchDefaults(Settings& s, const Settings& bench) {
+    copyField(s.community, sizeof(s.community), bench.community);
+    copyField(s.sysContact, sizeof(s.sysContact), bench.sysContact);
+    copyField(s.sysLocation, sizeof(s.sysLocation), bench.sysLocation);
+    copyField(s.trapTarget, sizeof(s.trapTarget), bench.trapTarget);
+    s.trapFromDhcp = bench.trapFromDhcp;
+    s.trapVersion = bench.trapVersion;
+}
+
 size_t settingsToJson(const Settings& s, char* buf, size_t size) {
     // Strings are stored by pointer, so the document only needs the object
     StaticJsonDocument<JSON_OBJECT_SIZE(JSON_FIELDS)> doc;

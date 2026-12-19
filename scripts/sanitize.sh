@@ -22,7 +22,7 @@ fi
 # suite -> libraries it needs
 declare -A SUITES=(
     [test_netconfig]="netconfig"
-    [test_bench_info]="bench_info"
+    [test_bench_info]="bench_info settings_codec netconfig monocypher"
     [test_hw_revision]="hw_revision"
     [test_settings_codec]="settings_codec netconfig"
     [test_power_debouncer]="power_monitor"

@@ -108,6 +108,15 @@ enum class SettingsSlot : uint8_t { None, A, B };
 void settingsDefaults(Settings& s);
 
 /**
+ * @brief Copy the bench's SNMP settings over s (factory reset with an SNMP bench default,
+ *        hidden menu command snmpdefault): community, sysContact, sysLocation, trapTarget,
+ *        trapFromDhcp and trapVersion. sysName and the network settings stay as they are in s.
+ * @param s     Settings to change, usually fresh factory defaults
+ * @param bench The stored bench default, assumed valid (it passed settingsFromJson)
+ */
+void applySnmpBenchDefaults(Settings& s, const Settings& bench);
+
+/**
  * @brief Serialize settings to compact JSON
  * @param buf  Output buffer
  * @param size Buffer size in bytes, SETTINGS_JSON_MAX is always enough

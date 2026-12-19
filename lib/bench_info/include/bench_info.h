@@ -28,6 +28,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <settings_codec.h>
 
 /// Room for the whole block with the longest values (32-character hostname, 16-character
 /// version, 127-character update URL, 15-character revision code)
@@ -55,3 +56,17 @@ struct BenchInfo {
  *         '\0' when size > 0)
  */
 size_t formatBenchInfo(const BenchInfo& info, char* out, size_t size);
+
+/// Length of an SNMP settings fingerprint in hex characters (8 bytes)
+static const size_t SNMP_FINGERPRINT_HEX = 16;
+
+/**
+ * @brief Fingerprint of the SNMP settings, so the bench tool can check what a board holds
+ *        without the community being printed: lowercase hex of an 8-byte BLAKE2b (not keyed)
+ *        over community "\n" sysContact "\n" sysLocation "\n" trap "\n" version, where trap
+ *        is "dhcp" when trapFromDhcp, else trapTarget, and version is "1" or "2c".
+ *        tools/bench_device.py snmp_fingerprint() computes the same.
+ * @param s   Settings (only the SNMP fields are used)
+ * @param out Receives SNMP_FINGERPRINT_HEX characters and a terminator
+ */
+void snmpFingerprint(const Settings& s, char out[SNMP_FINGERPRINT_HEX + 1]);

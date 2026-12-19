@@ -1,6 +1,8 @@
 #include "bench_info.h"
 
 #include <stdio.h>
+#include <string.h>
+#include <monocypher.h>
 
 /// The value, or "" for nullptr
 static const char* text(const char* s) { return s != nullptr ? s : ""; }
@@ -33,4 +35,28 @@ size_t formatBenchInfo(const BenchInfo& info, char* out, size_t size) {
         return 0;
     }
     return (size_t)n;
+}
+
+/// Add text and, unless last, the "\n" separator to the hash
+static void hashField(crypto_blake2b_ctx* ctx, const char* text, bool last) {
+    crypto_blake2b_update(ctx, (const uint8_t*)text, strlen(text));
+    if (!last) crypto_blake2b_update(ctx, (const uint8_t*)"\n", 1);
+}
+
+void snmpFingerprint(const Settings& s, char out[SNMP_FINGERPRINT_HEX + 1]) {
+    crypto_blake2b_ctx ctx;
+    crypto_blake2b_init(&ctx, SNMP_FINGERPRINT_HEX / 2);
+    hashField(&ctx, s.community, false);
+    hashField(&ctx, s.sysContact, false);
+    hashField(&ctx, s.sysLocation, false);
+    hashField(&ctx, s.trapFromDhcp ? "dhcp" : s.trapTarget, false);
+    hashField(&ctx, s.trapVersion == TRAP_VERSION_V1 ? "1" : "2c", true);
+    uint8_t hash[SNMP_FINGERPRINT_HEX / 2];
+    crypto_blake2b_final(&ctx, hash);
+    static const char HEX[] = "0123456789abcdef";
+    for (size_t i = 0; i < sizeof(hash); i++) {
+        out[2 * i] = HEX[hash[i] >> 4];
+        out[2 * i + 1] = HEX[hash[i] & 0x0f];
+    }
+    out[SNMP_FINGERPRINT_HEX] = '\0';
 }

@@ -4,6 +4,7 @@
 #include <unity.h>
 #include <string.h>
 #include <bench_info.h>
+#include <settings_codec.h>
 
 void setUp() {}
 void tearDown() {}
@@ -131,6 +132,67 @@ static void test_format_bench_info_longest_hostname_fits() {
     TEST_ASSERT_NOT_NULL(strstr(out, "hostname=abcdefghijklmnopqrstuvwxyz012345\r\n"));
 }
 
+// snmpFingerprint: vectors from Python hashlib.blake2b(text, digest_size=8), also in test/tools
+static Settings snmpSample() {
+    Settings s;
+    settingsDefaults(s);
+    strcpy(s.community, "rfit");
+    strcpy(s.sysContact, "ops@example.com");
+    strcpy(s.sysLocation, "Rack 4");
+    strcpy(s.trapTarget, "10.0.0.9");  // kept for switching back; the fingerprint says dhcp
+    s.trapFromDhcp = true;
+    s.trapVersion = TRAP_VERSION_V2C;
+    return s;
+}
+
+static void test_snmp_fingerprint_factory_defaults_matches_python_vector() {
+    Settings s;
+    settingsDefaults(s);
+    char fp[SNMP_FINGERPRINT_HEX + 1];
+    snmpFingerprint(s, fp);
+    TEST_ASSERT_EQUAL_STRING("42baf062bad85691", fp);
+}
+
+static void test_snmp_fingerprint_trap_from_dhcp_uses_dhcp_text() {
+    Settings s = snmpSample();
+    char fp[SNMP_FINGERPRINT_HEX + 1];
+    snmpFingerprint(s, fp);
+    TEST_ASSERT_EQUAL_STRING("1687a70717a59a39", fp);
+}
+
+static void test_snmp_fingerprint_ipv6_trap_target() {
+    Settings s = snmpSample();
+    strcpy(s.trapTarget, "2001:db8::162");
+    s.trapFromDhcp = false;
+    char fp[SNMP_FINGERPRINT_HEX + 1];
+    snmpFingerprint(s, fp);
+    TEST_ASSERT_EQUAL_STRING("14579425df9c3cc7", fp);
+}
+
+static void test_snmp_fingerprint_community_case_matters() {
+    Settings s = snmpSample();
+    strcpy(s.community, "Rfit");
+    char fp[SNMP_FINGERPRINT_HEX + 1];
+    snmpFingerprint(s, fp);
+    TEST_ASSERT_EQUAL_STRING("a162cded0d296e62", fp);
+}
+
+static void test_snmp_fingerprint_longest_values_terminated() {
+    Settings s = snmpSample();
+    memset(s.community, 'c', COMMUNITY_MAX_LENGTH);
+    s.community[COMMUNITY_MAX_LENGTH] = '\0';
+    memset(s.sysContact, 'o', SYS_TEXT_MAX_LENGTH);
+    s.sysContact[SYS_TEXT_MAX_LENGTH] = '\0';
+    memset(s.sysLocation, 'l', SYS_TEXT_MAX_LENGTH);
+    s.sysLocation[SYS_TEXT_MAX_LENGTH] = '\0';
+    char fp[SNMP_FINGERPRINT_HEX + 2];
+    memset(fp, 'X', sizeof(fp));
+    snmpFingerprint(s, fp);
+    TEST_ASSERT_EQUAL_size_t(SNMP_FINGERPRINT_HEX, strlen(fp));
+    TEST_ASSERT_EQUAL_STRING("07a0b64f14aaf9fc", fp);
+    TEST_ASSERT_EQUAL_CHAR('X', fp[SNMP_FINGERPRINT_HEX + 1]);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_format_bench_info_exact_block);
@@ -143,5 +205,10 @@ int main() {
     RUN_TEST(test_format_bench_info_longest_values_fit);
     RUN_TEST(test_format_bench_info_detected_revision_prints_source_detected);
     RUN_TEST(test_format_bench_info_null_revision_prints_empty);
+    RUN_TEST(test_snmp_fingerprint_factory_defaults_matches_python_vector);
+    RUN_TEST(test_snmp_fingerprint_trap_from_dhcp_uses_dhcp_text);
+    RUN_TEST(test_snmp_fingerprint_ipv6_trap_target);
+    RUN_TEST(test_snmp_fingerprint_community_case_matters);
+    RUN_TEST(test_snmp_fingerprint_longest_values_terminated);
     return UNITY_END();
 }

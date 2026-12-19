@@ -618,6 +618,52 @@ static void test_rejects_invalid_static_ipv6() {
     TEST_ASSERT_EQUAL(SettingsParseError::None, settingsFromJson(json, s));
 }
 
+// applySnmpBenchDefaults: a factory reset restores the bench's SNMP settings (hidden command snmpdefault)
+static Settings benchSnmp() {
+    Settings b;
+    settingsDefaults(b);
+    strcpy(b.community, "rfit");
+    strcpy(b.sysContact, "ops@example.com");
+    strcpy(b.sysLocation, "Rack 4");
+    strcpy(b.trapTarget, "10.0.0.9");
+    b.trapFromDhcp = true;
+    b.trapVersion = TRAP_VERSION_V1;
+    strcpy(b.sysName, "bench-name");
+    strcpy(b.staticIP, "10.9.9.9");
+    return b;
+}
+
+static void test_apply_snmp_bench_defaults_copies_snmp_fields_only() {
+    Settings s;
+    settingsDefaults(s);
+    strcpy(s.sysName, "keep-me");
+    strcpy(s.staticIP, "192.168.1.100");
+    Settings b = benchSnmp();
+    applySnmpBenchDefaults(s, b);
+    TEST_ASSERT_EQUAL_STRING("rfit", s.community);
+    TEST_ASSERT_EQUAL_STRING("ops@example.com", s.sysContact);
+    TEST_ASSERT_EQUAL_STRING("Rack 4", s.sysLocation);
+    TEST_ASSERT_EQUAL_STRING("10.0.0.9", s.trapTarget);
+    TEST_ASSERT_TRUE(s.trapFromDhcp);
+    TEST_ASSERT_EQUAL_UINT8(TRAP_VERSION_V1, s.trapVersion);
+    TEST_ASSERT_EQUAL_STRING("keep-me", s.sysName);
+    TEST_ASSERT_EQUAL_STRING("192.168.1.100", s.staticIP);
+}
+
+static void test_apply_snmp_bench_defaults_longest_values() {
+    Settings s;
+    settingsDefaults(s);
+    Settings b = benchSnmp();
+    memset(b.community, 'c', COMMUNITY_MAX_LENGTH);
+    b.community[COMMUNITY_MAX_LENGTH] = '\0';
+    memset(b.sysLocation, 'l', SYS_TEXT_MAX_LENGTH);
+    b.sysLocation[SYS_TEXT_MAX_LENGTH] = '\0';
+    applySnmpBenchDefaults(s, b);
+    TEST_ASSERT_EQUAL_STRING(b.community, s.community);
+    TEST_ASSERT_EQUAL_size_t(COMMUNITY_MAX_LENGTH, strlen(s.community));
+    TEST_ASSERT_EQUAL_STRING(b.sysLocation, s.sysLocation);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_defaults_are_dhcp_and_public);
@@ -667,5 +713,7 @@ int main() {
     RUN_TEST(test_static_ipv6_round_trips_and_is_compared);
     RUN_TEST(test_static_ipv6_works_with_dhcp_for_ipv4);
     RUN_TEST(test_rejects_invalid_static_ipv6);
+    RUN_TEST(test_apply_snmp_bench_defaults_copies_snmp_fields_only);
+    RUN_TEST(test_apply_snmp_bench_defaults_longest_values);
     return UNITY_END();
 }
