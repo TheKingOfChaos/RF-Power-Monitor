@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 
 import bench_label  # noqa: E402
 import bench_label_vector  # noqa: E402
@@ -74,7 +74,7 @@ class SameLayoutTests(unittest.TestCase):
             if not isinstance(item, bench_label.Text):
                 continue
             img = Image.new("L", (472, 472), 0)
-            font = ImageFont.truetype(item.font_path, item.size)
+            font = bench_label._font(item.font_path, item.size)  # as render_ink loads it
             ImageDraw.Draw(img).text((item.x, item.y), item.text, font=font, fill=255, anchor=item.anchor)
             x0, y0, x1, y1 = img.getbbox()
             want = (x0, y0, x1 - 1, y1 - 1)

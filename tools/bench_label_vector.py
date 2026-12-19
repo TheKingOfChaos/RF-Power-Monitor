@@ -11,7 +11,7 @@ import functools
 
 from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 import bench_label
 
@@ -26,7 +26,8 @@ def _ttfont(path):
 
 @functools.lru_cache(maxsize=None)
 def _pil_font(path, size):
-    return ImageFont.truetype(path, size)
+    """The PNG's font (bench_label._font: Pillow's own layout), for the same anchors."""
+    return bench_label._font(path, size)
 
 
 _MEASURE = ImageDraw.Draw(Image.new("1", (1, 1)))

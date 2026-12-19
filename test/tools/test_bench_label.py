@@ -56,6 +56,27 @@ class GoldenTests(unittest.TestCase):
         self.assertEqual("9cb736f43a204b1ff5762c9aeffac7e9f3524846faf8547414a3956d9036458c",
                          hashlib.sha256(bench_label.render_ink(LONG).tobytes()).hexdigest())
 
+    def test_label_fonts_use_basic_layout_on_every_platform(self):
+        # Pillow on Linux lays text out with libraqm when it has it, on Windows without: the
+        # Windows and Linux programs must draw the same label
+        from unittest import mock
+
+        from PIL import ImageFont
+        real = ImageFont.truetype
+        engines = []
+
+        def spy(*args, **kw):
+            engines.append(kw.get("layout_engine"))
+            return real(*args, **kw)
+        import bench_label_vector
+        bench_label_vector._pil_font.cache_clear()
+        with mock.patch.object(bench_label.ImageFont, "truetype", side_effect=spy):
+            bench_label.render_ink(SAMPLE)
+            bench_label_vector.svg(bench_label.layout(SAMPLE))
+        bench_label_vector._pil_font.cache_clear()
+        self.assertTrue(engines)
+        self.assertEqual({ImageFont.Layout.BASIC}, set(engines))
+
     def test_layout_items_are_text_and_rects(self):
         items = bench_label.layout(SAMPLE)
         texts = [i.text for i in items if isinstance(i, bench_label.Text)]

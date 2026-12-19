@@ -60,14 +60,20 @@ def qr_text(d: LabelData) -> str:
     return "RFPM;H=%s;M=%s;S=%s;FW=%s" % (d.hostname, mac, d.serial, d.firmware)
 
 
+def _font(path, size):
+    """The font at size with Pillow's own text layout: libraqm (which Pillow on Linux uses when it
+    has it) places glyphs differently, and the Windows and Linux programs must draw the same label."""
+    return ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.BASIC)
+
+
 def _fit(draw, text, path, size, width):
     """The font from path at size, made smaller in 1-dot steps until text is at most width wide."""
     while size > 6:
-        font = ImageFont.truetype(path, size)
+        font = _font(path, size)
         if draw.textlength(text, font=font) <= width:
             return font
         size -= 1
-    return ImageFont.truetype(path, size)
+    return _font(path, size)
 
 
 @dataclass
@@ -162,7 +168,7 @@ def render_ink(d: LabelData) -> Image.Image:
         if isinstance(item, Rect):
             draw.rectangle((item.x0, item.y0, item.x1, item.y1), fill=0)
         else:
-            font = ImageFont.truetype(item.font_path, item.size)
+            font = _font(item.font_path, item.size)
             draw.text((item.x, item.y), item.text, font=font, fill=0, anchor=item.anchor)
     return img
 
