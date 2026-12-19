@@ -4,7 +4,9 @@ All notable changes to the RF-Power-Monitor firmware are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/): the version is `FIRMWARE_VERSION` in [include/version.h](include/version.h), shown in the boot banner and in sysDescr, and each release has a git tag `vX.Y.Z`.
 
-## [Unreleased]
+## [3.9.0] - 2026-12-19
+
+The bench program with a window (RF Power Bench) for production, and an SNMP default the bench stores on the board so that a factory reset brings the profile's SNMP settings back. Boards without an SNMP default behave as in 3.8.0. Going back to 3.8.0 is safe: it ignores the SNMP default files, and its factory reset sets community `public` again.
 
 ### Added
 - **SNMP bench default (3.9.0)**: the hidden menu command `snmpdefault` keeps the SNMP settings of menu option 4 (community, sysContact, sysLocation, trap destination, trap from DHCP, trap version; not sysName) as the board's SNMP default, in two copies `data/snmp_default_a.json` / `_b.json` of their own (older firmware neither reads nor needs them). `snmpdefault clear` removes it. The status screen shows `SNMP default: set (a factory reset restores it)`. `benchinfo` reports `snmpfp` and `snmpdefault`: 16-hex BLAKE2b fingerprints of the SNMP settings in use and of the default (`none` without one), so the bench program can check them without the community being printed. `lib/settings_codec` `applySnmpBenchDefaults`, `lib/bench_info` `snmpFingerprint` (native tests with vectors shared with Python), `lib/settings` `factoryResetSettings` (embedded tests, stack measured), HIL `test_bench.py`.
