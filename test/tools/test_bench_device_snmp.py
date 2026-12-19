@@ -66,6 +66,39 @@ class SetSnmpTests(unittest.TestCase):
             self.assertEqual([], board.sent)
 
 
+class ChunkedSerial:
+    """A raw serial port whose answer to each line arrives in separate reads, as on the real board:
+    after option 4 is saved the firmware prints its whole menu, which may come after the
+    "saved" line has already been read."""
+
+    def __init__(self, answers):
+        self.answers = answers  # line sent -> list of chunks
+        self.pending = []
+
+    def write(self, data):
+        self.pending += [c.encode() for c in self.answers(data.decode().rstrip("\r"))]
+
+    def read(self, n):
+        return self.pending.pop(0) if self.pending else b""
+
+
+class MenuAfterSaveTests(unittest.TestCase):
+
+    def test_set_snmp_reads_the_menu_after_saving_so_benchinfo_is_read_next(self):
+        board = FakeBoard(snmp=True)
+        menu = "\r\n 9) Show this menu\r\n> "
+
+        def answers(line):
+            out = board.command(line, "")
+            if "saved and active" in out:
+                return [out.replace("> ", ""), menu]  # the menu arrives in a later read
+            return [out]
+        ser = bench_device.BenchSerial("COM9")
+        ser.ser = ChunkedSerial(answers)
+        bench_device.set_snmp(ser, "bench-test", "", "", "dhcp", "2c")
+        self.assertIn("snmpfp", bench_device.read_info(ser))
+
+
 class SnmpDefaultTests(unittest.TestCase):
     def test_set_snmp_default_keeps_settings_and_checks_fingerprint(self):
         board = FakeBoard(snmp=True)
@@ -112,6 +145,28 @@ class BootselTests(unittest.TestCase):
         self.assertEqual(1200, kwargs["baudrate"])
         self.assertFalse(fake.dtr)
         fake.close.assert_called()
+
+    def test_reboot_to_bootsel_port_vanishing_is_not_an_error(self):
+        # The board restarts as soon as DTR drops at 1200 baud: its port is gone before close
+        import serial
+        fake = mock.MagicMock()
+        fake.close.side_effect = serial.SerialException("A device which does not exist was specified.")
+        with mock.patch("serial.Serial", return_value=fake), mock.patch.object(bench_device, "pico_ports",
+                                                                                return_value=[]):
+            bench_device.reboot_to_bootsel("COM9")
+
+    def test_reboot_to_bootsel_error_while_configuring_after_restart_is_not_an_error(self):
+        import serial
+        with mock.patch("serial.Serial", side_effect=serial.SerialException("Cannot configure port")), \
+                mock.patch.object(bench_device, "pico_ports", return_value=[]):
+            bench_device.reboot_to_bootsel("COM9")
+
+    def test_reboot_to_bootsel_port_that_cannot_open_raises(self):
+        import serial
+        with mock.patch("serial.Serial", side_effect=serial.SerialException("could not open port")), \
+                mock.patch.object(bench_device, "pico_ports", return_value=["COM9"]):
+            with self.assertRaisesRegex(BenchError, "COM9"):
+                bench_device.reboot_to_bootsel("COM9")
 
 
 if __name__ == "__main__":

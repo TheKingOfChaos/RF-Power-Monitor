@@ -377,9 +377,11 @@ def set_snmp(ser, community: str, sys_contact: str, sys_location: str, trap: str
                 if "(y/n): " in out:
                     break
                 out = ser.command("", r"\]: |\(y/n\): ")
-            ser.command("n", r"Cancelled[\s\S]*> |> ")
+            ser.command("n", r"Cancelled[\s\S]*" + re.escape(PROMPT) + r"$")
             raise BenchError("the device refused the %s; nothing was saved" % _SNMP_FIELDS[i])
-    out = ser.command("y", r"(saved and active|Failed)[\s\S]*?\r?\n")
+    # The firmware prints its whole menu after option 4: read it up to the prompt, or a later
+    # command would take this menu for its own answer
+    out = ser.command("y", r"(saved and active|Failed)[\s\S]*" + re.escape(PROMPT) + r"$")
     if "SNMP settings saved and active" not in out:
         raise BenchError("the device did not save the SNMP settings")
 
@@ -412,10 +414,21 @@ def clear_update_default(ser) -> None:
 
 def reboot_to_bootsel(port: str) -> None:
     """Restart the board into BOOTSEL: the Arduino core's "1200 baud touch" (open at 1200 baud,
-    DTR off, close). The caller waits for picotool to see the board."""
+    DTR off, close). The caller waits for picotool to see the board.
+
+    The board restarts while the port is still being set up or closed, so a serial error is
+    expected once the port has gone; BenchError if it fails while the port is still there
+    (e.g. PuTTY holds it).
+    """
     import serial
-    s = serial.Serial(port, baudrate=1200)
     try:
-        s.dtr = False
-    finally:
-        s.close()
+        s = serial.Serial(port, baudrate=1200)
+        try:
+            s.dtr = False
+        finally:
+            s.close()
+    except serial.SerialException as e:
+        time.sleep(0.5)
+        if port in pico_ports():
+            raise BenchError("cannot restart the board on %s into BOOTSEL (is PuTTY using the port?): %s"
+                             % (port, e))
