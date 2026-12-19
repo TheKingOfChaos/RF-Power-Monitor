@@ -7,12 +7,14 @@ Schema version 1 (meta.schema_version); a database made by a newer program is re
 
 import csv
 import datetime
+import functools
 import hashlib
 import hmac
 import json
 import os
 import sqlite3
 import sys
+import threading
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bench_device import BenchError  # noqa: E402
@@ -44,12 +46,24 @@ def _now() -> str:
     return datetime.datetime.now().isoformat(timespec="seconds")
 
 
+def _locked(method):
+    """Run method holding the database's lock (the window reads on the main thread while a
+    board run writes on a worker thread)."""
+    @functools.wraps(method)
+    def run(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return run
+
+
 class Database:
-    """The bench database at path (created when new)."""
+    """The bench database at path (created when new). Safe to use from several threads: one
+    connection, every method under one lock."""
 
     def __init__(self, path: str):
         self.path = path
-        self.conn = sqlite3.connect(path)
+        self._lock = threading.RLock()
+        self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         version = None
         try:
@@ -239,3 +253,8 @@ class Database:
             self.conn.backup(out)
         finally:
             out.close()
+
+
+for _name, _value in list(vars(Database).items()):
+    if callable(_value) and not _name.startswith("__") and not isinstance(_value, staticmethod):
+        setattr(Database, _name, _locked(_value))

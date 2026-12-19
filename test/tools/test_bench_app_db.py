@@ -33,6 +33,30 @@ def event(action="new", result="ok", profile_id=None, mac=MAC, time="2026-12-19T
                 profile_id=profile_id, result=result, error="", labels={})
 
 
+class ThreadTests(unittest.TestCase):
+    """The window opens the database on the main thread and runs boards on a worker thread."""
+
+    def test_database_opened_on_one_thread_is_written_from_another(self):
+        import threading
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db = Database(os.path.join(tmp.name, "bench.sqlite3"))
+        self.addCleanup(db.close)
+        errors = []
+
+        def work():
+            try:
+                db.check_writable()
+                db.record(event(), board())
+            except Exception as e:  # noqa: BLE001 - the test reports it
+                errors.append(e)
+        t = threading.Thread(target=work)
+        t.start()
+        t.join(10)
+        self.assertEqual([], errors)
+        self.assertEqual("ok", db.history(MAC)[0]["result"])
+
+
 class DatabaseTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -54,6 +78,7 @@ class DatabaseTests(unittest.TestCase):
             Database(self.path)
         self.db = Database.__new__(Database)
         self.db.conn = sqlite3.connect(":memory:")
+        self.db._lock = __import__("threading").RLock()
 
     def test_profile_round_trip_keeps_key(self):
         pid = self.db.add_profile(profile())

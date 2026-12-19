@@ -130,6 +130,24 @@ class NewBoardTests(OpsTestBase):
         self.assertEqual("1", board.values["locked"])
         self.assertEqual(str(self.pid), self.db.get_meta("last_profile_id"))
 
+    def test_new_board_on_a_worker_thread_with_the_database_opened_on_the_main_thread(self):
+        # As the window runs it: Database and Bench made on the main thread, the run on another
+        import threading
+        _board, fake = new_board_fake()
+        bench = self.bench(fake)
+        out = []
+
+        def work():
+            try:
+                out.append(bench.new_board(self.pid, "3", confirm=lambda q: True))
+            except Exception as e:  # noqa: BLE001 - the test reports it
+                out.append(e)
+        t = threading.Thread(target=work)
+        t.start()
+        t.join(30)
+        self.assertIsInstance(out[0], ops.BoardResult)
+        self.assertEqual("ok", self.events()[-1]["result"])
+
     def test_new_board_steps_reported_in_order(self):
         board, fake = new_board_fake()
         self.bench(fake).new_board(self.pid, "3", confirm=lambda q: True)
