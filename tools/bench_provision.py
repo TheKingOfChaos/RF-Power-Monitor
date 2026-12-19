@@ -138,6 +138,10 @@ class RealIO:
                              "unplug it and plug it in again, then run with --no-flash. picotool: %s"
                              % _picotool_message(r.stdout + r.stderr))
 
+    def reboot_to_bootsel(self, port):
+        """Restart a running board into BOOTSEL (the 1200 baud touch)."""
+        bench_device.reboot_to_bootsel(port)
+
     def pico_ports(self):
         """Serial ports of connected RP2040 boards."""
         return bench_device.pico_ports()
