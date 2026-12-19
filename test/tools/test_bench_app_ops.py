@@ -247,6 +247,53 @@ class UpdateBoardTests(OpsTestBase):
         self.assertEqual(("update", "ok", "3.9.0", "3.9.0"), (ev["action"], ev["result"], ev["firmware_before"],
                                                               ev["firmware_after"]))
 
+    def run_update(self, fake, revision=None, answers=None):
+        """update_board with the profile; answers: question text part -> yes/no (anything else: yes)."""
+        asked = []
+
+        def confirm(q):
+            asked.append(q)
+            return next((a for part, a in (answers or {}).items() if part in q), True)
+        r = self.bench(fake).update_board(firmware=False, profile_id=self.pid, revision=revision,
+                                          choose_port=lambda p: p[0], confirm=confirm)
+        return r, asked
+
+    def test_update_board_keeps_the_boards_stored_revision_when_the_worker_says_no(self):
+        board, fake = self.connected()  # stores rev 3
+        r, asked = self.run_update(fake, revision="2", answers={"rev 2": False})
+        self.assertTrue(any("rev 3" in q and "rev 2" in q for q in asked), asked)
+        self.assertEqual(("3", "rev 3"), (board.values["hwrev"], r.revision))
+
+    def test_update_board_changes_the_stored_revision_after_yes(self):
+        board, fake = self.connected()
+        r, _asked = self.run_update(fake, revision="2", answers={"rev 2": True})
+        self.assertEqual(("2", "rev 2"), (board.values["hwrev"], r.revision))
+
+    def test_update_board_stored_revision_wins_over_the_database(self):
+        board, fake = self.connected()
+        mac = board.values["mac"].upper()
+        self.db.record(dict(time="2026-12-01T10:00:00", mac=mac, action="import", firmware_before="",
+                            firmware_after="", profile_id=None, result="ok", error="", labels={}),
+                       dict(mac=mac, hostname="h", serial="s", revision="rev 2", password="p"))
+        r, asked = self.run_update(fake)
+        self.assertEqual(("3", "rev 3"), (board.values["hwrev"], r.revision))
+        self.assertEqual([], asked)
+
+    def test_update_board_asks_before_replacing_other_snmp_settings(self):
+        board, fake = self.connected()
+        board.snmp_settings["community"] = "other-customer"
+        with self.assertRaises(ops.Stopped):
+            self.run_update(fake, answers={"SNMP settings": False})
+        self.assertEqual("other-customer", board.snmp_settings["community"])
+        self.assertNotIn("4", board.sent)
+        self.assertNotIn("other-customer", self.events()[-1]["error"] or "")
+
+    def test_update_board_does_not_ask_for_factory_or_same_profile_settings(self):
+        board, fake = self.connected()  # community public: factory settings
+        _r, asked = self.run_update(fake)
+        _r, asked2 = self.run_update(fake)  # now the profile's own settings
+        self.assertEqual([], asked + asked2)
+
     def test_update_board_asks_which_port(self):
         board, fake = self.connected(ports=("COM9", "COM10"))
         asked = []

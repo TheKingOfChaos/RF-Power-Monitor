@@ -23,6 +23,10 @@ from bench_device import BenchError  # noqa: E402
 from bench_app import paths, releases  # noqa: E402
 from bench_app.profiles import snmp_fingerprint_of  # noqa: E402
 
+# The SNMP settings of a board fresh from the factory (community public, no traps, 2c): a profile
+# replaces them without asking
+FACTORY_SNMP_FP = bench_device.snmp_fingerprint("public", "", "", "", "2c")
+
 Progress = Callable[[str, str], None]
 NEW_BOARD_STEPS = ("Checking database and firmware", "Waiting for a board in BOOTSEL",
                    "Writing and verifying firmware", "Reading the board", "Locking web password",
@@ -266,6 +270,19 @@ class Bench:
                 raise BenchError("the board's firmware is older than 3.5.0: tick Firmware")
             if info is not None:
                 state.update(mac=info["mac"].upper(), fw_before=info["firmware"])
+            if profile is not None and info is not None and "snmpfp" in info and \
+                    info["snmpfp"] not in (snmp_fingerprint_of(profile), FACTORY_SNMP_FP) and \
+                    not confirm("The board has other SNMP settings than profile \"%s\" (another batch?). "
+                                "Replace them with this profile's?" % profile.name):
+                raise Stopped("Stopped: the board keeps its SNMP settings")
+            wanted = revision or (profile.revision if profile else None)
+            stored_rev = info["hwrev"] if info is not None and bench_device.has_hw_revision(info) and \
+                info["hwrevsource"] == "stored" else None
+            if stored_rev is not None and wanted != stored_rev:
+                # The board knows what it is: change it only when the worker says so
+                if wanted is None or not confirm("The board says it is rev %s; the chosen revision is rev %s. "
+                                                 "Change the board to rev %s?" % (stored_rev, wanted, wanted)):
+                    wanted = stored_rev
             if profile is not None and (info is None or not bench_device.has_snmp_default(info)):
                 if not firmware:
                     self._say("note", "The board needs firmware 3.9.0 or later to keep the profile: "
@@ -300,8 +317,7 @@ class Bench:
             self._step(UPDATE_STEPS[2])
             notes = bench_provision._check(info, None, self.dev, flashed=False)
             known = self.db.board(state["mac"])
-            wanted = revision or (profile.revision if profile else None)
-            if wanted is None and known and known["revision"]:
+            if wanted is None and known and known["revision"]:  # the board stores none
                 label_rev = known["revision"]
             else:
                 label_rev, more = bench_provision._board_revision(ser, info, wanted, flashed=False)

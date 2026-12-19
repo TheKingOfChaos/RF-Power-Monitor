@@ -35,6 +35,13 @@ changes.
 If the program says "Unplug the board, hold BOOTSEL, plug it in again", do that: the board
 could not switch to BOOTSEL by itself.
 
+Two questions may come before anything is changed:
+
+- "The board has other SNMP settings than profile ...": the board was set up for another batch
+  (perhaps another customer). Answer **No** unless the owner told you to move it to this batch.
+- "The board says it is rev ...; the chosen revision is rev ...": the board already knows its
+  revision. Answer **No** to keep the board's own, unless you are sure the box is right.
+
 ## When something goes wrong
 
 A red line says what to do. The most common:
