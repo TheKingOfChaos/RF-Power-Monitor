@@ -3,7 +3,9 @@
 Opt-in: RFPOWER_BENCH_APP_TEST=1. Needs firmware 3.9.0 or later on the board and, when the
 board has an update server key, RFPOWER_UPDATE_KEY (the key is never shown by the device):
 the test profile keeps the board's own update server, so only the SNMP settings change, and
-they are put back afterwards (with the SNMP default as it was).
+they are put back afterwards (with the SNMP default and the password lock as they were). It
+skips when the run would change what it cannot put back (update server from DHCP, an update
+server default other than the update server, an SNMP default other than the settings in use).
 
     pip install -r tools/requirements-bench.txt
     set RFPOWER_BENCH_APP_TEST=1
@@ -63,9 +65,21 @@ class BenchAppTest(unittest.TestCase):
         if key_set and not key:
             dev.close()
             self.skipTest("the board has an update server key: set RFPOWER_UPDATE_KEY so the test can keep it")
+        keep_url = url if url not in ("none", "dhcp") else ""
+        # What the run changes and restore() cannot put back exactly: skip rather than leave it changed
+        if url == "dhcp":
+            dev.close()
+            self.skipTest("the update server comes from DHCP option 225: the profile would fix it")
+        if info["updatedefault"] != (keep_url or "none"):
+            dev.close()
+            self.skipTest("the update server default differs from the update server: the run would replace it")
+        if info["snmpdefault"] not in ("none", info["snmpfp"]):
+            dev.close()
+            self.skipTest("the SNMP default differs from the SNMP settings in use: it could not be restored")
         orig = (st["community"], st["sysName"], st["sysContact"], st["sysLocation"],
                 "dhcp" if (st.get("trapSource") or "").startswith("DHCP") else st["trapTarget"], st["trapVersion"])
         had_default = info["snmpdefault"] != "none"
+        was_locked = info["locked"] == "1"
         dev_signed = info["fwkey"] == bench_device.dev_key_id()  # the test board runs a development build
         dev.close()
 
@@ -73,12 +87,13 @@ class BenchAppTest(unittest.TestCase):
             d = self.device()
             d.set_snmp(*orig)
             d.send("snmpdefault" if had_default else "snmpdefault clear", r"SNMP default \w+.*\r?\n")
+            if not was_locked:  # the run locks the default password
+                d.lock_web_default_password(False)
             d.close()
         self.addCleanup(restore)
 
         db = Database(os.path.join(self.tmp.name, "bench.sqlite3"))
         self.addCleanup(db.close)
-        keep_url = url if url not in ("none", "dhcp") else ""
         profile = Profile(name="HIL", community="bench-test", sys_contact="hil test", sys_location=orig[3],
                           trap="dhcp", trap_version="2c", update_url=keep_url, update_key=key if keep_url else "")
         pid = db.add_profile(profile)
