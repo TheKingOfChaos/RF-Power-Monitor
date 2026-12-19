@@ -36,8 +36,9 @@ CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT);
 
 # Device columns added after the first release; a database made before gets them on open.
 # location, lldp, web: what a 3.7.0+ check-in reports (NULL from older firmware);
-# web_wanted: "on"/"off" asked on the admin page, NULL once the device reports it
-_DEVICE_COLUMNS = ("location", "lldp", "web", "web_wanted")
+# web_wanted: "on"/"off" asked on the admin page, NULL once the device reports it;
+# hwrev: the board revision a 3.10.0+ check-in reports (NULL from older firmware)
+_DEVICE_COLUMNS = ("location", "lldp", "web", "web_wanted", "hwrev")
 
 
 class Store:
@@ -150,15 +151,16 @@ class Store:
         with self._lock:
             self._db.execute(
                 "INSERT INTO devices (serial, hostname, ipv4, ipv6, mac, version, slot, trial, update_state, fail, "
-                "last, first_seen, last_seen, location, lldp, web) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+                "last, first_seen, last_seen, location, lldp, web, hwrev) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
                 "ON CONFLICT(serial) DO UPDATE SET "
                 "hostname=excluded.hostname, ipv4=excluded.ipv4, ipv6=excluded.ipv6, mac=excluded.mac, "
                 "version=excluded.version, slot=excluded.slot, trial=excluded.trial, "
                 "update_state=excluded.update_state, fail=excluded.fail, last=excluded.last, "
-                "last_seen=excluded.last_seen, location=excluded.location, lldp=excluded.lldp, web=excluded.web",
+                "last_seen=excluded.last_seen, location=excluded.location, lldp=excluded.lldp, web=excluded.web, "
+                "hwrev=excluded.hwrev",
                 (f["serial"], f["hostname"], f["ipv4"], json.dumps(f["ipv6"]), f["mac"], f["version"], f["slot"],
                  int(f["trial"]), f["update"], f["fail"], f["last"], now, now, f.get("location"), f.get("lldp"),
-                 f.get("web")))
+                 f.get("web"), f.get("hwrev")))
             self._db.execute("UPDATE devices SET web_wanted=NULL WHERE serial=? AND web_wanted=web", (f["serial"],))
             self._db.commit()
 

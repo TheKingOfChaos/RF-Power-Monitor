@@ -4,6 +4,13 @@ All notable changes to the RF-Power-Monitor firmware are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/): the version is `FIRMWARE_VERSION` in [include/version.h](include/version.h), shown in the boot banner and in sysDescr, and each release has a git tag `vX.Y.Z`.
 
+## [3.10.0] - 2026-12-19
+
+The board revision on the update site. Going back to 3.9.0 is safe: the site accepts check-ins with and without the revision.
+
+### Added
+- **Board revision on the update site**: a check-in also carries `hwrev`, the board revision code (`1.1`, `2`, `3`, or `2/3` when nothing is stored on the board and GP29 can only tell rev 2 or 3; the same as `benchinfo`'s `hwrev`), after `web` and before the nonce. The site's device list (`/`) shows it in a new column Rev (`2/3` as `2 or 3`); it stays empty for firmware before 3.10.0, and a downgrade clears it. The site stores it in a new `hwrev` column, added to an existing database when the site starts. The firmware only sends a code the site accepts (1 to 15 of `[0-9A-Za-z./-]`), so a check-in cannot fail on it. `lib/update_client` `update_protocol` (native tests, new shared vector `checkin_hwrev` in `update-server/tests/vectors.json`), `update-server` (parser, store and page tests), HIL `test_update_server.py`.
+
 ## [3.9.0] - 2026-12-19
 
 The bench program with a window (RF Power Bench) for production, and an SNMP default the bench stores on the board so that a factory reset brings the profile's SNMP settings back. Boards without an SNMP default behave as in 3.8.0. Going back to 3.8.0 is safe: it ignores the SNMP default files, and its factory reset sets community `public` again.

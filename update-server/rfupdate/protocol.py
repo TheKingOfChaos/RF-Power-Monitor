@@ -2,7 +2,8 @@
 
 Check-in body: LF-terminated key=value lines in a fixed order, authenticated by
 the X-RFPower-Auth header, a keyed BLAKE2b MAC (32 bytes, hex) over the body.
-Firmware 3.7.0 and later add location, lldp and web before the nonce.
+Firmware 3.7.0 and later add location, lldp and web before the nonce; 3.10.0 and
+later add hwrev (the board revision, lib/hw_revision) after web.
 Reply: lines, then "auth=" MAC(key, nonce + "\\n" + every byte before the auth line).
 A "web=on" / "web=off" line before the auth line is only for a device whose
 check-in had web: older firmware refuses a reply with it.
@@ -17,9 +18,11 @@ BODY_MAX = 1024
 IPV6_MAX = 4
 _NONCE = re.compile(r"[0-9a-f]{32}")
 _HEX64 = re.compile(r"[0-9a-fA-F]{64}")
+# A board revision code: "1.1", "2", "3", "2/3" today; the same rule as the firmware's builder
+_HWREV = re.compile(r"[0-9A-Za-z./-]{1,15}")
 
 # Fixed field order; "ipv6" (0-4 lines) comes between ipv4 and mac, the 3.7.0
-# fields (all three or none) between last and nonce
+# fields (all three or none) between last and nonce, then the 3.10.0 hwrev (only after them)
 _BEFORE = ("serial", "hostname", "ipv4")
 _AFTER = ("mac", "version", "slot", "trial", "update", "fail", "last")
 _NEWER = ("location", "lldp", "web")
@@ -42,7 +45,7 @@ def parse_checkin(body: bytes) -> dict:
 
     The result has the keys of the format, "ipv6" as a list and "trial" as a bool;
     "location", "lldp" and "web" are None from firmware older than 3.7.0, else
-    strings ("web" is "on" or "off").
+    strings ("web" is "on" or "off"); "hwrev" is None from firmware older than 3.10.0.
     """
     if len(body) > BODY_MAX:
         raise ValueError("check-in too long")
@@ -63,7 +66,7 @@ def parse_checkin(body: bytes) -> dict:
             raise ValueError("not key=value: %r" % line)
         pairs.append((key, value))
 
-    fields = {"ipv6": [], "location": None, "lldp": None, "web": None}
+    fields = {"ipv6": [], "location": None, "lldp": None, "web": None, "hwrev": None}
     i = 0
     for name in _BEFORE:
         if i >= len(pairs) or pairs[i][0] != name:
@@ -88,6 +91,11 @@ def parse_checkin(body: bytes) -> dict:
             i += 1
         if fields["web"] not in ("on", "off"):
             raise ValueError("bad web state")
+        if i < len(pairs) and pairs[i][0] == "hwrev":
+            if not _HWREV.fullmatch(pairs[i][1]):
+                raise ValueError("bad hwrev")
+            fields["hwrev"] = pairs[i][1]
+            i += 1
     if i >= len(pairs) or pairs[i][0] != "nonce":
         raise ValueError("expected nonce")
     fields["nonce"] = pairs[i][1]

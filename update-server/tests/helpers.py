@@ -48,12 +48,20 @@ class FakeDevice:
         self.location = None  # the 3.7.0 fields: None leaves all three out (older firmware)
         self.lldp = None
         self.web = None
+        self.hwrev = None  # 3.10.0: the board revision, only with the 3.7.0 fields
         self.counter = 0
 
     def newer(self, location="Rack 3", lldp="r169, port ge-0/0/9", web="on"):
         """Check in as firmware 3.7.0 and later does: with location, lldp and web."""
         self.version = "3.7.0"
         self.location, self.lldp, self.web = location, lldp, web
+        return self
+
+    def with_hwrev(self, hwrev="2"):
+        """Check in as firmware 3.10.0 and later does: the 3.7.0 fields and the board revision."""
+        self.newer()
+        self.version = "3.10.0"
+        self.hwrev = hwrev
         return self
 
     def body(self, nonce=None):
@@ -66,6 +74,8 @@ class FakeDevice:
                   "last=" + self.last]
         if self.web is not None:
             lines += ["location=" + self.location, "lldp=" + self.lldp, "web=" + self.web]
+            if self.hwrev is not None:
+                lines += ["hwrev=" + self.hwrev]
         lines += ["nonce=" + nonce]
         return "".join(line + "\n" for line in lines).encode("ascii"), nonce
 

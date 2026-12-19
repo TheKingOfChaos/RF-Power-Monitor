@@ -122,6 +122,14 @@ def web_text(d):
     return esc(d["web"])
 
 
+def rev_text(d):
+    """A device's board revision for the pages, escaped: the code it reports ("1.1", "2", "3"),
+    "2 or 3" for "2/3" (nothing stored, GP29 tells only that), or "" from firmware before 3.10.0."""
+    if d["hwrev"] is None:
+        return ""
+    return "2 or 3" if d["hwrev"] == "2/3" else esc(d["hwrev"])
+
+
 def ago(seconds):
     seconds = max(0, int(seconds))
     if seconds < 90:
@@ -328,17 +336,17 @@ class Handler(BaseHTTPRequestHandler):
                 upd_text = "%s: %s" % (esc(d["update_version"]), esc(d["update_status"]))
                 if d["update_detail"]:
                     upd_text += " (%s)" % esc(d["update_detail"])
-            rows.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
+            rows.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
                         '<td>%s <span class="text-secondary">%s</span></td><td>%s</td></tr>'
-                        % (esc(d["hostname"]), esc(d["serial"]), esc(d["ipv4"]), esc(d["location"]),
+                        % (esc(d["hostname"]), esc(d["serial"]), esc(d["ipv4"]), rev_text(d), esc(d["location"]),
                            esc(d["lldp"]), web_text(d), fw, state, ago(now - d["last_seen"]), upd_text))
-        body = (table("<th>Hostname</th><th>Serial</th><th>IPv4</th><th>Location</th><th>Switch port</th>"
+        body = (table("<th>Hostname</th><th>Serial</th><th>IPv4</th><th>Rev</th><th>Location</th><th>Switch port</th>"
                       "<th>Web</th><th>Firmware</th><th>Last check-in</th><th>Update</th>", "".join(rows))
                 if rows else '<p class="mb-0">No device has checked in yet.</p>')
         self.page("Devices", card("Devices", body) +
                   note("Devices check in every 5 minutes and are offline after 15 minutes without one. Location, "
-                       "switch port and web come from firmware 3.7.0 and later; older firmware checks in every 30 "
-                       "minutes (offline after 65)."))
+                       "switch port and web come from firmware 3.7.0 and later, the board revision (Rev) from "
+                       "3.10.0 and later; older firmware checks in every 30 minutes (offline after 65)."))
 
     def login_page(self, message="", status=200):
         """The device's login card: logo, Log in, User and Password."""

@@ -34,6 +34,20 @@ bool isPrintable(const char* s) {
     return true;
 }
 
+/// A board revision code the site accepts: 1..UPDATE_HWREV_MAX of [0-9A-Za-z./-]
+/// (update-server/rfupdate/protocol.py _HWREV)
+bool hwrevOk(const char* s) {
+    size_t len = strnlen(s, UPDATE_HWREV_MAX + 1);
+    if (len == 0 || len > UPDATE_HWREV_MAX) return false;
+    for (size_t i = 0; i < len; i++) {
+        char c = s[i];
+        bool ok = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '.' ||
+                  c == '/' || c == '-';
+        if (!ok) return false;
+    }
+    return true;
+}
+
 /// Appends lines to a buffer, remembering whether everything fitted
 struct LineWriter {
     char* out;
@@ -95,6 +109,8 @@ size_t buildCheckinBody(const CheckinInfo& in, char* out, size_t size) {
     w.line("location", in.location);
     w.line("lldp", in.lldp);
     w.line("web", in.webOn ? "on" : "off");
+    if (!hwrevOk(in.hwrev)) w.ok = false;
+    w.line("hwrev", in.hwrev);
     w.line("nonce", in.nonce);
     if (!w.ok) {
         out[0] = '\0';

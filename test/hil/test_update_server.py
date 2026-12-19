@@ -250,6 +250,12 @@ class UpdateServerTest(unittest.TestCase):
         self.assertEqual(st["switch"], r["lldp"])  # the status screen's "Switch:" line, or "none seen"
         self.assertEqual("on" if st["webEnabled"] else "off", r["web"])
 
+    def test_checkin_reports_board_revision(self):
+        # 3.10.0: the code benchinfo reports ("1.1", "2", "3", or "2/3" when only GP29 tells)
+        hwrev = self.dev.bench_info()["hwrev"]
+        self.checkin(r"^ok$")
+        self.assertEqual(hwrev, self.row()["hwrev"])
+
     def want_web(self, on):
         store = self.store()
         try:

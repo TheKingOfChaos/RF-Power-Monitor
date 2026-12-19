@@ -127,6 +127,17 @@ class ApiTest(unittest.TestCase):
         r = self.row(now=T0 + 10)
         self.assertEqual((None, None, None), (r["location"], r["lldp"], r["web"]))
 
+    def test_hwrev_checkin_stores_the_board_revision(self):
+        self.assertEqual((200, ["status=ok"]), self.checkin(dev=self.dev.with_hwrev("2/3")))
+        self.assertEqual("2/3", self.row()["hwrev"])
+
+    def test_checkin_without_hwrev_after_one_with_clears_it(self):
+        # A downgrade to firmware before 3.10.0: the revision is no longer reported
+        self.checkin(dev=self.dev.with_hwrev("3"))
+        self.dev.hwrev = None
+        self.checkin(now=T0 + 10)
+        self.assertIsNone(self.row(now=T0 + 10)["hwrev"])
+
     def test_web_request_is_sent_until_the_device_reports_it(self):
         self.checkin(dev=self.dev.newer(web="off"))
         self.assertEqual(1, self.store.set_web_wanted([SERIAL], True))

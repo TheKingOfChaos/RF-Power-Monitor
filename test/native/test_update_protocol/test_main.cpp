@@ -35,6 +35,13 @@ const char* CHECKIN_WEB =
     "location=Rack 3, room 112\nlldp=r169, port ge-0/0/9\nweb=off\nnonce=00112233445566778899aabbccddeeff\n";
 const char* CHECKIN_WEB_MAC = "5dd1fcae8bbcb5531d08b44b1340b172423a6ed137962e4782459580203919de";
 
+// 3.10.0: hwrev (the board revision) after web
+const char* CHECKIN_HWREV =
+    "serial=E6656438E739A527\nhostname=rf-power-3ba527\nipv4=10.132.0.98\nipv6=fe80::6438:e7ff:fe3b:a527\n"
+    "mac=66:38:e7:3b:a5:27\nversion=3.10.0\nslot=A\ntrial=0\nupdate=idle\nfail=\nlast=none\n"
+    "location=Rack 3, room 112\nlldp=r169, port ge-0/0/9\nweb=off\nhwrev=2\nnonce=00112233445566778899aabbccddeeff\n";
+const char* CHECKIN_HWREV_MAC = "44346f642266913f4c452fafb80305a89a453ad70353818f6a1b7e489822fb47";
+
 const char* REPLY_OK = "status=ok\nauth=374a87119fe2a56013337b9e2284bdc58273ea9e92c1fd4c34e527cd03a93abc\n";
 const char* REPLY_UPDATE =
     "status=update\nversion=3.4.1\npath=/releases/3.4.1.upd\n"
@@ -70,8 +77,8 @@ void signedReply(const char* lines, char* out, size_t size) {
     snprintf(out, size, "%sauth=%s\n", lines, mac);
 }
 
-/// The fields of CHECKIN_WEB
-CheckinInfo infoWeb() {
+/// The fields of CHECKIN_HWREV
+CheckinInfo infoHwrev() {
     CheckinInfo in;
     memset(&in, 0, sizeof(in));
     strcpy(in.serial, "E6656438E739A527");
@@ -80,12 +87,13 @@ CheckinInfo infoWeb() {
     strcpy(in.ipv6[0], "fe80::6438:e7ff:fe3b:a527");
     in.ipv6Count = 1;
     strcpy(in.mac, "66:38:e7:3b:a5:27");
-    strcpy(in.version, "3.7.0");
+    strcpy(in.version, "3.10.0");
     in.slot = 'A';
     strcpy(in.last, "none");
     strcpy(in.location, "Rack 3, room 112");
     strcpy(in.lldp, "r169, port ge-0/0/9");
     in.webOn = false;
+    strcpy(in.hwrev, "2");
     strcpy(in.nonce, NONCE);
     return in;
 }
@@ -116,6 +124,7 @@ CheckinInfo infoLongest() {
     longest(in.location);
     longest(in.lldp);
     in.webOn = true;
+    longest(in.hwrev);
     strcpy(in.nonce, NONCE);
     return in;
 }
@@ -143,19 +152,21 @@ static void test_mac_matches_python_vectors() {
     TEST_ASSERT_EQUAL_STRING(CHECKIN4_MAC, mac);
     updateMacHex(key, (const uint8_t*)CHECKIN_WEB, strlen(CHECKIN_WEB), mac);
     TEST_ASSERT_EQUAL_STRING(CHECKIN_WEB_MAC, mac);
+    updateMacHex(key, (const uint8_t*)CHECKIN_HWREV, strlen(CHECKIN_HWREV), mac);
+    TEST_ASSERT_EQUAL_STRING(CHECKIN_HWREV_MAC, mac);
 }
 
 static void test_build_checkin_body_matches_vector() {
     char out[1024];
-    CheckinInfo in = infoWeb();
+    CheckinInfo in = infoHwrev();
     size_t n = buildCheckinBody(in, out, sizeof(out));
-    TEST_ASSERT_EQUAL(strlen(CHECKIN_WEB), n);
-    TEST_ASSERT_EQUAL_STRING(CHECKIN_WEB, out);
+    TEST_ASSERT_EQUAL(strlen(CHECKIN_HWREV), n);
+    TEST_ASSERT_EQUAL_STRING(CHECKIN_HWREV, out);
 }
 
 static void test_build_checkin_body_with_four_ipv6_keeps_older_lines() {
-    // CHECKIN4 (3.4.0 layout) with the 3.7.0 lines before the nonce
-    CheckinInfo in = infoWeb();
+    // CHECKIN4 (3.4.0 layout) with the 3.7.0 and 3.10.0 lines before the nonce
+    CheckinInfo in = infoHwrev();
     strcpy(in.serial, "E6614103E7452D2F");
     strcpy(in.hostname, "rfpm-lab");
     in.ipv4[0] = '\0';
@@ -177,7 +188,7 @@ static void test_build_checkin_body_with_four_ipv6_keeps_older_lines() {
     strcpy(in.nonce, "ffeeddccbbaa99887766554433221100");
     char want[1024];
     const char* nonceLine = strstr(CHECKIN4, "nonce=");
-    snprintf(want, sizeof(want), "%.*slocation=\nlldp=none seen\nweb=on\n%s", (int)(nonceLine - CHECKIN4), CHECKIN4,
+    snprintf(want, sizeof(want), "%.*slocation=\nlldp=none seen\nweb=on\nhwrev=2\n%s", (int)(nonceLine - CHECKIN4), CHECKIN4,
              nonceLine);
     char out[1024];
     TEST_ASSERT_EQUAL(strlen(want), buildCheckinBody(in, out, sizeof(out)));
@@ -194,27 +205,60 @@ static void test_build_checkin_body_longest_fields_fit_site_limit() {
 }
 
 static void test_build_checkin_body_returns_zero_when_too_small() {
-    CheckinInfo in = infoWeb();
+    CheckinInfo in = infoHwrev();
     char out[1024];
-    TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, strlen(CHECKIN_WEB)));  // no room for the NUL
-    TEST_ASSERT_EQUAL(strlen(CHECKIN_WEB), buildCheckinBody(in, out, strlen(CHECKIN_WEB) + 1));
+    TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, strlen(CHECKIN_HWREV)));  // no room for the NUL
+    TEST_ASSERT_EQUAL(strlen(CHECKIN_HWREV), buildCheckinBody(in, out, strlen(CHECKIN_HWREV) + 1));
 }
 
 static void test_build_checkin_body_rejects_newline_in_field() {
-    CheckinInfo in = infoWeb();
+    CheckinInfo in = infoHwrev();
     strcpy(in.hostname, "evil\nupdate=x");
     char out[1024];
     TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, sizeof(out)));
 }
 
 static void test_build_checkin_body_rejects_control_character_in_location_and_lldp() {
-    CheckinInfo in = infoWeb();
+    CheckinInfo in = infoHwrev();
     strcpy(in.location, "room\nweb=on");
     char out[1024];
     TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, sizeof(out)));
-    in = infoWeb();
+    in = infoHwrev();
     strcpy(in.lldp, "r169\x7f");
     TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, sizeof(out)));
+}
+
+static void test_build_checkin_body_writes_every_hwrev_code() {
+    // lib/hw_revision: the stored codes and "2/3" (nothing stored, GP29 shows rev 2 or 3)
+    const char* codes[] = {"1.1", "2", "3", "2/3"};
+    for (const char* code : codes) {
+        CheckinInfo in = infoHwrev();
+        strcpy(in.hwrev, code);
+        char out[1024];
+        TEST_ASSERT_GREATER_THAN_MESSAGE(0, buildCheckinBody(in, out, sizeof(out)), code);
+        char want[32];
+        snprintf(want, sizeof(want), "\nweb=off\nhwrev=%s\nnonce=", code);
+        TEST_ASSERT_NOT_NULL_MESSAGE(strstr(out, want), code);
+    }
+}
+
+static void test_build_checkin_body_rejects_empty_hwrev() {
+    // The site refuses "hwrev=": the check-in would fail, so it is not sent
+    CheckinInfo in = infoHwrev();
+    in.hwrev[0] = '\0';
+    char out[1024];
+    TEST_ASSERT_EQUAL(0, buildCheckinBody(in, out, sizeof(out)));
+}
+
+static void test_build_checkin_body_rejects_hwrev_outside_site_rule() {
+    // Only [0-9A-Za-z./-], as update-server/rfupdate/protocol.py _HWREV
+    const char* bad[] = {"rev 2", "2;3", "<b>", "2\nweb=on", "2\t", "\xc3\xa6"};
+    for (const char* b : bad) {
+        CheckinInfo in = infoHwrev();
+        strcpy(in.hwrev, b);
+        char out[1024];
+        TEST_ASSERT_EQUAL_MESSAGE(0, buildCheckinBody(in, out, sizeof(out)), b);
+    }
 }
 
 static void test_parse_reply_ok_with_valid_auth() {
@@ -431,6 +475,9 @@ int main(int, char**) {
     RUN_TEST(test_build_checkin_body_returns_zero_when_too_small);
     RUN_TEST(test_build_checkin_body_rejects_newline_in_field);
     RUN_TEST(test_build_checkin_body_rejects_control_character_in_location_and_lldp);
+    RUN_TEST(test_build_checkin_body_writes_every_hwrev_code);
+    RUN_TEST(test_build_checkin_body_rejects_empty_hwrev);
+    RUN_TEST(test_build_checkin_body_rejects_hwrev_outside_site_rule);
     RUN_TEST(test_parse_reply_ok_with_valid_auth);
     RUN_TEST(test_parse_reply_ok_with_web_on_vector);
     RUN_TEST(test_parse_reply_update_with_web_off_vector);

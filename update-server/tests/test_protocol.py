@@ -21,7 +21,7 @@ CASES = {c["name"]: c for c in VECTORS["cases"]}
 
 class ProtocolTest(unittest.TestCase):
     def test_mac_matches_vectors(self):
-        for name in ("checkin0", "checkin4", "checkin_web"):
+        for name in ("checkin0", "checkin4", "checkin_web", "checkin_hwrev"):
             c = CASES[name]
             self.assertEqual(c["mac"], protocol.mac_hex(KEY, c["body"].encode()))
 
@@ -56,6 +56,51 @@ class ProtocolTest(unittest.TestCase):
         self.assertEqual("off", f["web"])
         self.assertEqual("3.7.0", f["version"])
         self.assertEqual(NONCE, f["nonce"])
+
+    def test_parse_checkin_web_vector_has_no_hwrev(self):
+        self.assertIsNone(protocol.parse_checkin(CASES["checkin_web"]["body"].encode())["hwrev"])
+
+    def test_parse_checkin_hwrev_vector_reads_hwrev(self):
+        f = protocol.parse_checkin(CASES["checkin_hwrev"]["body"].encode())
+        self.assertEqual("2", f["hwrev"])
+        self.assertEqual("3.10.0", f["version"])
+        self.assertEqual("off", f["web"])
+        self.assertEqual(NONCE, f["nonce"])
+
+    def test_parse_checkin_accepts_every_firmware_hwrev_code(self):
+        # lib/hw_revision: the stored codes and "2/3" (GP29 shows rev 2 or 3)
+        for code in ("1.1", "2", "3", "2/3"):
+            body = CASES["checkin_hwrev"]["body"].replace("hwrev=2\n", "hwrev=%s\n" % code)
+            self.assertEqual(code, protocol.parse_checkin(body.encode())["hwrev"], code)
+
+    def test_parse_checkin_accepts_hwrev_of_15_characters(self):
+        body = CASES["checkin_hwrev"]["body"].replace("hwrev=2\n", "hwrev=%s\n" % ("9" * 15))
+        self.assertEqual("9" * 15, protocol.parse_checkin(body.encode())["hwrev"])
+
+    def test_parse_checkin_rejects_bad_hwrev_value(self):
+        for bad in ("", "9" * 16, "rev 2", "2;3", "<b>", "2\t"):
+            body = CASES["checkin_hwrev"]["body"].replace("hwrev=2\n", "hwrev=%s\n" % bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                protocol.parse_checkin(body.encode())
+
+    def test_parse_checkin_rejects_hwrev_without_the_newer_lines(self):
+        body = CASES["checkin0"]["body"].replace("nonce=", "hwrev=2\nnonce=")
+        with self.assertRaises(ValueError):
+            protocol.parse_checkin(body.encode())
+
+    def test_parse_checkin_rejects_hwrev_out_of_place(self):
+        body = CASES["checkin_hwrev"]["body"]
+        for moved in (body.replace("web=off\nhwrev=2\n", "hwrev=2\nweb=off\n"),
+                      body.replace("hwrev=2\nnonce=" + NONCE + "\n", "nonce=" + NONCE + "\nhwrev=2\n"),
+                      body.replace("hwrev=2\n", "hwrev=2\nhwrev=2\n")):
+            with self.assertRaises(ValueError, msg=moved):
+                protocol.parse_checkin(moved.encode())
+
+    def test_parse_checkin_hwrev_vector_rejects_every_truncation(self):
+        body = CASES["checkin_hwrev"]["body"].encode()
+        for cut in range(len(body) - 1):
+            with self.assertRaises(ValueError, msg=str(cut)):
+                protocol.parse_checkin(body[:cut])
 
     def test_parse_checkin_accepts_empty_location(self):
         body = CASES["checkin_web"]["body"].replace("location=Rack 3, room 112\n", "location=\n")

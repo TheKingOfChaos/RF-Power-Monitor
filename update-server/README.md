@@ -4,11 +4,12 @@ A small website that every RF-Power-Monitor (firmware 3.4.0 or newer) checks in 
 every 5 minutes (firmware before 3.7.0: every 30), and that installs a firmware
 release on the devices you choose.
 
-- **Devices** (`/`, no login): hostname, serial number, IPv4 address, SNMP location,
+- **Devices** (`/`, no login): hostname, serial number, IPv4 address, board revision
+  (Rev: `1.1`, `2`, `3`, or `2 or 3` when none is stored on the board), SNMP location,
   switch port (LLDP), web interface on/off, firmware version and slot, last check-in,
   online/offline (offline after 15 minutes without a check-in; firmware before 3.7.0:
   65 minutes) and the state of an update. Location, switch port and web come from
-  firmware 3.7.0 and later.
+  firmware 3.7.0 and later, the revision from 3.10.0 and later.
 - **Admin** (`/admin`, login with user name and password; user `admin` unless
   `RFUPDATE_ADMIN_USER` says otherwise): upload a signed release (`release/rf-power-monitor-<version>.upd`
   from `tools/fw_release.py`), tick devices and pick a release, switch a device's web

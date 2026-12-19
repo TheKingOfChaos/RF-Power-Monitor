@@ -118,6 +118,24 @@ class WebTest(unittest.TestCase):
         self.assertNotIn(b"IPv6", page)
         self.assertNotIn(b"2001:db8::5", page)
 
+    def test_device_list_shows_board_revision(self):
+        self.checkin(FakeDevice().with_hwrev("1.1"))
+        _, _, page = self.request("GET", "/")
+        self.assertIn(b"<th>Rev</th>", page)
+        self.assertIn(b"<td>1.1</td>", page)
+
+    def test_device_list_shows_detected_rev_2_or_3_in_words(self):
+        self.checkin(FakeDevice().with_hwrev("2/3"))
+        _, _, page = self.request("GET", "/")
+        self.assertIn(b"<td>2 or 3</td>", page)
+        self.assertNotIn(b"2/3", page)
+
+    def test_device_list_rev_empty_for_older_firmware(self):
+        self.checkin(FakeDevice().newer())
+        _, _, page = self.request("GET", "/")
+        self.assertIn(b"<th>Rev</th>", page)
+        self.assertIn(b"</td><td></td><td>Rack 3</td>", page)  # Rev, between IPv4 and Location
+
     def test_device_list_escapes_location_and_lldp(self):
         self.checkin(FakeDevice().newer(location="<b>x</b>", lldp="<script>y</script>"))
         _, _, page = self.request("GET", "/")

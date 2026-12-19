@@ -22,6 +22,7 @@
 #include "fw_update_service.h"
 #include "host_stats.h"
 #include "hostname.h"
+#include "hw_revision_service.h"
 #include "http_fetch.h"
 #include "lldp_service.h"
 #include "net_stats.h"
@@ -148,6 +149,7 @@ void startCheckin(uint32_t now) {
     snprintf(in.location, sizeof(in.location), "%s", currentSettings.sysLocation);
     lldpServiceSwitchText(in.lldp, sizeof(in.lldp));
     in.webOn = webEnabled();
+    snprintf(in.hwrev, sizeof(in.hwrev), "%s", hwRevisionCode());
     randomNonce();
     snprintf(in.nonce, sizeof(in.nonce), "%s", nonce);
 

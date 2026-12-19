@@ -145,8 +145,9 @@ class StoreUpgradeTest(unittest.TestCase):
             rows = store.device_rows(200.0)
             self.assertEqual(1, len(rows))
             self.assertEqual("old-host", rows[0]["hostname"])
-            self.assertEqual((None, None, None, None),
-                             (rows[0]["location"], rows[0]["lldp"], rows[0]["web"], rows[0]["web_wanted"]))
+            self.assertEqual((None, None, None, None, None),
+                             (rows[0]["location"], rows[0]["lldp"], rows[0]["web"], rows[0]["web_wanted"],
+                              rows[0]["hwrev"]))
         finally:
             store.close()
 

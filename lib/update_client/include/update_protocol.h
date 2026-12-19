@@ -36,6 +36,8 @@ static const size_t UPDATE_PATH_MAX = 127;
 static const size_t UPDATE_IPV6_MAX = 4;
 /// Longest LLDP text in a check-in ("<switch>, port <port>", lib/lldp lldpSwitchText)
 static const size_t UPDATE_LLDP_MAX = 143;
+/// Longest board revision code in a check-in (lib/hw_revision: "1.1", "2", "3", "2/3")
+static const size_t UPDATE_HWREV_MAX = 15;
 
 /// What a check-in reports (all strings NUL terminated)
 struct CheckinInfo {
@@ -54,13 +56,17 @@ struct CheckinInfo {
     char location[64];                               ///< SNMP sysLocation, may be empty
     char lldp[UPDATE_LLDP_MAX + 1];                  ///< Switch and port from LLDP, "none seen" without one
     bool webOn;                                      ///< The web interface is switched on
+    char hwrev[UPDATE_HWREV_MAX + 1];                ///< Board revision code (3.10.0), 1-15 of [0-9A-Za-z./-]
     char nonce[UPDATE_NONCE_HEX + 1];                ///< Fresh random nonce, lowercase hex
 };
 
 /**
  * @brief Write the check-in body
- * @return Its length (out is NUL terminated), or 0 when it does not fit or a
- *         field holds a control character (which could forge a line)
+ *
+ * Firmware 3.7.0 added location, lldp and web, 3.10.0 hwrev after them, all before the nonce.
+ * @return Its length (out is NUL terminated), or 0 when it does not fit, a field holds a
+ *         control character (which could forge a line), or hwrev is empty or holds anything
+ *         but [0-9A-Za-z./-] (the site refuses such a check-in)
  */
 size_t buildCheckinBody(const CheckinInfo& in, char* out, size_t size);
 
