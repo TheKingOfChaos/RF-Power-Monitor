@@ -32,6 +32,38 @@ def qr_box():
     return x0, x0, size
 
 
+LONG = LabelData(hostname="abcdefghijklmnopqrstuvwxyz012345", mac="2C:CF:67:A1:B2:C3", serial="E6614103E7A1B2C3",
+                 firmware="3.10.12", password="k7mq2xr9tp", revision="rev 1.1", date="2026-12-19")
+
+
+class GoldenTests(unittest.TestCase):
+    """The printed PNG must not change when the layout moves into bench_label.layout() (2026-12-19).
+    The hashes depend on Pillow's FreeType; a Pillow upgrade that moves glyphs changes them."""
+
+    def test_render_ink_unchanged_after_layout_refactor(self):
+        import hashlib
+        self.assertEqual("672b9dde337561eb0be9de9c6d7d6b424ad9f0898aad38639abd32203c0fc636",
+                         hashlib.sha256(bench_label.render_ink(SAMPLE).tobytes()).hexdigest())
+        self.assertEqual("9cb736f43a204b1ff5762c9aeffac7e9f3524846faf8547414a3956d9036458c",
+                         hashlib.sha256(bench_label.render_ink(LONG).tobytes()).hexdigest())
+
+    def test_layout_items_are_text_and_rects(self):
+        items = bench_label.layout(SAMPLE)
+        texts = [i.text for i in items if isinstance(i, bench_label.Text)]
+        self.assertEqual(["RF Power Monitor", "rev 2", "RF-Power-A1B2C3", "MAC", "2C:CF:67:A1:B2:C3", "User",
+                          "admin", "PW", "k7mq2xr9tp", "2026-11-07", "FW 3.5.0", "S/N E6614103E7A1B2C3"], texts)
+        self.assertTrue(any(isinstance(i, bench_label.Rect) for i in items))
+
+    def test_save_label_files_names(self):
+        with tempfile.TemporaryDirectory() as d:
+            files = bench_label.save_label_files(SAMPLE, d)
+            self.assertEqual({"png", "preview", "svg", "pdf"}, set(files))
+            for key, name in (("png", "RF-Power-A1B2C3.png"), ("preview", "RF-Power-A1B2C3-preview.png"),
+                              ("svg", "RF-Power-A1B2C3.svg"), ("pdf", "RF-Power-A1B2C3.pdf")):
+                self.assertEqual(os.path.join(d, name), files[key])
+                self.assertTrue(os.path.getsize(files[key]) > 0)
+
+
 class LabelTests(unittest.TestCase):
     def test_qr_text_format(self):
         self.assertEqual("RFPM;H=RF-Power-A1B2C3;M=2CCF67A1B2C3;S=E6614103E7A1B2C3;FW=3.5.0",

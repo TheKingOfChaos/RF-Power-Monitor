@@ -70,58 +70,77 @@ def _fit(draw, text, path, size, width):
     return ImageFont.truetype(path, size)
 
 
-def _text(draw, x, y, text, font):
-    """Draw text with its top at y; return the y below it."""
+@dataclass
+class Text:
+    """Text drawn as Pillow draws it: at (x, y) with anchor "la" (left, ascender) or "ls" (left, baseline)."""
+    x: float
+    y: float
+    text: str
+    font_path: str
+    size: int
+    anchor: str
+
+
+@dataclass
+class Rect:
+    """A filled rectangle, corners included (Pillow's rectangle): x0..x1, y0..y1 in dots."""
+    x0: int
+    y0: int
+    x1: int
+    y1: int
+
+
+def _text(draw, items, x, y, text, font, path):
+    """Add text with its top at y; return the y below it."""
     left, top, right, bottom = draw.textbbox((x, y), text, font=font, anchor="la")
-    draw.text((x, y - (top - y)), text, font=font, fill=0, anchor="la")
+    items.append(Text(x, y - (top - y), text, path, font.size, "la"))
     return y + (bottom - top)
 
 
-def _qr(text):
-    """The QR code as an image: ink (0) for dark modules, quiet zone included."""
+def _qr_rects(text, x0, y0):
+    """The QR code's dark modules as rectangles, the quiet zone starting at (x0, y0); and its size in dots."""
     qr = segno.make(text, error=QR_ERROR, boost_error=False)
     n = len(qr.matrix)
-    size = (n + 2 * QR_BORDER_MODULES) * QR_MODULE_DOTS
-    img = Image.new("1", (size, size), 1)
-    draw = ImageDraw.Draw(img)
+    rects = []
     for r, row in enumerate(qr.matrix):
         for c, dark in enumerate(row):
             if dark:
-                x = (QR_BORDER_MODULES + c) * QR_MODULE_DOTS
-                y = (QR_BORDER_MODULES + r) * QR_MODULE_DOTS
-                draw.rectangle((x, y, x + QR_MODULE_DOTS - 1, y + QR_MODULE_DOTS - 1), fill=0)
-    return img
+                x = x0 + (QR_BORDER_MODULES + c) * QR_MODULE_DOTS
+                y = y0 + (QR_BORDER_MODULES + r) * QR_MODULE_DOTS
+                rects.append(Rect(x, y, x + QR_MODULE_DOTS - 1, y + QR_MODULE_DOTS - 1))
+    return rects, (n + 2 * QR_BORDER_MODULES) * QR_MODULE_DOTS
 
 
-def render_ink(d: LabelData) -> Image.Image:
-    """The image to print: 472 x 472, mode "1", ink (ribbon) black on white."""
-    img = Image.new("1", (SIZE_DOTS, SIZE_DOTS), 1)
-    draw = ImageDraw.Draw(img)
+def layout(d: LabelData) -> list:
+    """Everything on the label, as Text and Rect items in dots of the 472 x 472 image, top to bottom.
+    render_ink draws these with Pillow; bench_label_vector draws them as SVG and PDF."""
+    draw = ImageDraw.Draw(Image.new("1", (SIZE_DOTS, SIZE_DOTS), 1))  # for measuring only
+    items = []
     left, right = MARGIN_DOTS, SIZE_DOTS - MARGIN_DOTS
     width = right - left
 
     y = MARGIN_DOTS
-    y = _text(draw, left, y, "RF Power Monitor", _fit(draw, "RF Power Monitor", SANS_BOLD, TITLE_DOTS, width))
-    y = _text(draw, left, y + GAP_DOTS, d.revision, _fit(draw, d.revision, SANS, REVISION_DOTS, width))
+    y = _text(draw, items, left, y, "RF Power Monitor",
+              _fit(draw, "RF Power Monitor", SANS_BOLD, TITLE_DOTS, width), SANS_BOLD)
+    y = _text(draw, items, left, y + GAP_DOTS, d.revision, _fit(draw, d.revision, SANS, REVISION_DOTS, width), SANS)
     y += GAP_DOTS + 2
-    draw.rectangle((left, y, right - 1, y + RULE_DOTS - 1), fill=0)
+    items.append(Rect(left, y, right - 1, y + RULE_DOTS - 1))
     y += RULE_DOTS + GAP_DOTS + 2
-    y = _text(draw, left, y, d.hostname, _fit(draw, d.hostname, SANS_BOLD, HOSTNAME_DOTS, width))
+    y = _text(draw, items, left, y, d.hostname, _fit(draw, d.hostname, SANS_BOLD, HOSTNAME_DOTS, width), SANS_BOLD)
     y += GAP_DOTS + 2
 
     for label, value in (("MAC", d.mac.upper()), ("User", WEB_USER), ("PW", d.password)):
         value_font = _fit(draw, value, MONO, DETAIL_VALUE_DOTS, width - DETAIL_LABEL_WIDTH)
-        label_font = ImageFont.truetype(SANS_BOLD, DETAIL_LABEL_DOTS)
         # Both parts on one baseline
         base = y + value_font.getmetrics()[0]
-        draw.text((left, base), label, font=label_font, fill=0, anchor="ls")
-        draw.text((left + DETAIL_LABEL_WIDTH, base), value, font=value_font, fill=0, anchor="ls")
+        items.append(Text(left, base, label, SANS_BOLD, DETAIL_LABEL_DOTS, "ls"))
+        items.append(Text(left + DETAIL_LABEL_WIDTH, base, value, MONO, value_font.size, "ls"))
         y = base + value_font.getmetrics()[1] + 2
 
-    qr = _qr(qr_text(d))
-    qr_x = right - qr.size[0]
-    qr_y = SIZE_DOTS - MARGIN_DOTS - qr.size[1]
-    img.paste(qr, (qr_x, qr_y))
+    qr_size = _qr_rects(qr_text(d), 0, 0)[1]
+    qr_x = right - qr_size
+    qr_y = SIZE_DOTS - MARGIN_DOTS - qr_size
+    items.extend(_qr_rects(qr_text(d), qr_x, qr_y)[0])
 
     # Bottom left, bottom-aligned with the QR code's last module row
     small_width = qr_x - left - GAP_DOTS
@@ -130,8 +149,21 @@ def render_ink(d: LabelData) -> Image.Image:
     bottom = SIZE_DOTS - MARGIN_DOTS - QR_BORDER_MODULES * QR_MODULE_DOTS
     for text, font in reversed(list(zip(lines, fonts))):
         ascent, descent = font.getmetrics()
-        draw.text((left, bottom - descent), text, font=font, fill=0, anchor="ls")
+        items.append(Text(left, bottom - descent, text, SANS, font.size, "ls"))
         bottom -= ascent + descent + 2
+    return items
+
+
+def render_ink(d: LabelData) -> Image.Image:
+    """The image to print: 472 x 472, mode "1", ink (ribbon) black on white."""
+    img = Image.new("1", (SIZE_DOTS, SIZE_DOTS), 1)
+    draw = ImageDraw.Draw(img)
+    for item in layout(d):
+        if isinstance(item, Rect):
+            draw.rectangle((item.x0, item.y0, item.x1, item.y1), fill=0)
+        else:
+            font = ImageFont.truetype(item.font_path, item.size)
+            draw.text((item.x, item.y), item.text, font=font, fill=0, anchor=item.anchor)
     return img
 
 
@@ -148,3 +180,18 @@ def save_label(d: LabelData, folder: str) -> tuple:
     render_ink(d).save(ink_path, dpi=(DPI, DPI))
     render_preview(d).save(preview_path, dpi=(DPI, DPI))
     return ink_path, preview_path
+
+
+def save_label_files(d: LabelData, folder: str) -> dict:
+    """Write the label as <hostname>.png (to print, 300 dpi), <hostname>-preview.png, <hostname>.svg and
+    <hostname>.pdf (40 x 40 mm, vector) into folder; return the paths by kind (png, preview, svg, pdf)."""
+    import bench_label_vector
+    ink, preview = save_label(d, folder)
+    items = layout(d)
+    svg_path = os.path.join(folder, d.hostname + ".svg")
+    pdf_path = os.path.join(folder, d.hostname + ".pdf")
+    with open(svg_path, "w", encoding="utf-8") as f:
+        f.write(bench_label_vector.svg(items))
+    with open(pdf_path, "wb") as f:
+        f.write(bench_label_vector.pdf(items))
+    return {"png": ink, "preview": preview, "svg": svg_path, "pdf": pdf_path}
