@@ -1,6 +1,7 @@
-"""Device side of the bench tool (tools/bench_provision.py): the release UF2
-check, the serial connection and the hidden menu commands benchinfo, pwlock,
-updatedefault and hwrev.
+"""Device side of the bench tool (tools/bench_provision.py) and the bench program
+(tools/bench_app): the release UF2 check, the serial connection, menu option 4
+(SNMP settings) and the hidden menu commands benchinfo, pwlock, updatedefault,
+hwrev and snmpdefault.
 
 The device prints its data between BENCHINFO BEGIN and BENCHINFO END, one
 key=value per line (lib/bench_info). The UF2 check reads the slot A header
@@ -8,6 +9,8 @@ key=value per line (lib/bench_info). The UF2 check reads the slot A header
 firmware was signed with; the boot program verifies the signature itself.
 """
 
+import hashlib
+import ipaddress
 import os
 import re
 import struct
@@ -32,6 +35,11 @@ BENCH_KEYS = ("hostname", "mac", "serial", "firmware", "fwkey", "password", "loc
 BENCH_KEYS_HWREV = ("hwrev", "hwrevsource")
 HW_REVISIONS = ("1.1", "2", "3")  # what hwrev stores (lib/hw_revision HW_REVISIONS)
 HW_REVISION_RE = re.compile(r"^(?:rev\s*)?(\S+)$", re.IGNORECASE)
+# Optional keys, from firmware 3.9.0: fingerprints of the SNMP settings in use and of the SNMP default
+BENCH_KEYS_SNMP = ("snmpfp", "snmpdefault")
+COMMUNITY_MAX = 31     # lib/settings_codec COMMUNITY_MAX_LENGTH
+SYS_TEXT_MAX = 63      # lib/settings_codec SYS_TEXT_MAX_LENGTH
+TRAP_VERSIONS = ("1", "2c")
 UPDATE_URL_MAX = 127  # lib/update_client update_settings.h
 UPDATE_URL_RE = re.compile(r"^http://\S+$")
 UPDATE_KEY_RE = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -308,3 +316,106 @@ def pico_ports() -> list:
     """Serial ports of connected RP2040 boards (USB VID 0x2E8A)."""
     from serial.tools import list_ports
     return sorted(p.device for p in list_ports.comports() if p.vid == PICO_VID)
+
+
+def has_snmp_default(info: dict) -> bool:
+    """True if the device firmware keeps an SNMP default (3.9.0 and later: snmpfp in benchinfo)."""
+    return all(k in info for k in BENCH_KEYS_SNMP)
+
+
+def snmp_fingerprint(community: str, sys_contact: str, sys_location: str, trap: str, trap_version: str) -> str:
+    """The firmware's snmpFingerprint (lib/bench_info): 8-byte BLAKE2b in hex over the five values
+    joined by newlines; trap is "", "dhcp" or an address, trap_version "1" or "2c"."""
+    text = "\n".join((community, sys_contact, sys_location, trap, trap_version))
+    return hashlib.blake2b(text.encode("ascii"), digest_size=8).hexdigest()
+
+
+def _printable(text: str, low: int, high: int) -> bool:
+    return low <= len(text) <= high and all(0x20 <= ord(c) <= 0x7E for c in text)
+
+
+def check_snmp_values(community: str, sys_contact: str, sys_location: str, trap: str, trap_version: str) -> None:
+    """BenchError for a value the device would refuse (the firmware's rules); never shows the community."""
+    if not _printable(community, 1, COMMUNITY_MAX):
+        raise BenchError("the SNMP community must be 1-%d printable characters" % COMMUNITY_MAX)
+    if not _printable(sys_contact, 0, SYS_TEXT_MAX):
+        raise BenchError("sysContact must be 0-%d printable characters" % SYS_TEXT_MAX)
+    if not _printable(sys_location, 0, SYS_TEXT_MAX):
+        raise BenchError("sysLocation must be 0-%d printable characters" % SYS_TEXT_MAX)
+    if trap_version not in TRAP_VERSIONS:
+        raise BenchError("trap version must be 1 or 2c")
+    if trap not in ("", "dhcp"):
+        try:
+            addr = ipaddress.ip_address(trap)
+        except ValueError:
+            raise BenchError("trap destination %r is not an IPv4 or IPv6 address, dhcp or empty" % trap)
+        if addr.version == 6 and trap_version != "2c":
+            raise BenchError("an IPv6 trap destination needs trap version 2c")
+
+
+# What option 4 asks after each answer, so a refused answer is noticed (src/cli.cpp promptSnmp)
+_SNMP_NEXT = ("Hostname (sysName) [", "sysContact [", "sysLocation [", "Trap destination IP or dhcp [",
+              "Trap version (1/2c) [", "Save? (y/n): ")
+_SNMP_FIELDS = ("community", "sysName", "sysContact", "sysLocation", "trap destination", "trap version")
+
+
+def set_snmp(ser, community: str, sys_contact: str, sys_location: str, trap: str, trap_version: str) -> None:
+    """Set the SNMP settings with menu option 4 (sysName is kept) and check the device saved them.
+
+    BenchError for a value the device would refuse (checked before anything is sent), or when
+    the device refuses an answer (option 4 is then cancelled) or does not save; messages never
+    hold the community.
+    """
+    check_snmp_values(community, sys_contact, sys_location, trap, trap_version)
+    answers = (community, "", sys_contact or "-", sys_location or "-", trap or "-", trap_version)
+    ser.command("4", r"Community \[[^\n]*\]: ")
+    for i, answer in enumerate(answers):
+        out = ser.command(answer, r"\]: |\(y/n\): ")
+        if _SNMP_NEXT[i] not in out:
+            # Keep every value from here on, then say no: nothing is saved
+            for _ in range(len(answers)):
+                if "(y/n): " in out:
+                    break
+                out = ser.command("", r"\]: |\(y/n\): ")
+            ser.command("n", r"Cancelled[\s\S]*> |> ")
+            raise BenchError("the device refused the %s; nothing was saved" % _SNMP_FIELDS[i])
+    out = ser.command("y", r"(saved and active|Failed)[\s\S]*?\r?\n")
+    if "SNMP settings saved and active" not in out:
+        raise BenchError("the device did not save the SNMP settings")
+
+
+def set_snmp_default(ser, expected_fp: str) -> None:
+    """Keep the SNMP settings as the SNMP default (snmpdefault) and check that the settings in use
+    and the default both have the fingerprint expected_fp; BenchError otherwise."""
+    info = read_info(ser)
+    if not has_snmp_default(info):
+        raise BenchError("the device firmware %s cannot keep an SNMP default (3.9.0 and later can): "
+                         "update its firmware first" % info["firmware"])
+    if info["snmpfp"] != expected_fp:
+        raise BenchError("the device's SNMP settings are not the profile's (fingerprint differs)")
+    ser.command("snmpdefault", r"(SNMP default saved|Failed).*\r?\n")
+    info = read_info(ser)
+    if info["snmpdefault"] != expected_fp:
+        raise BenchError("the device did not keep the SNMP settings as its SNMP default")
+
+
+def clear_update_default(ser) -> None:
+    """Turn the update server off (option 10: none, key cleared) and remove the bench default
+    (updatedefault); BenchError unless benchinfo then says updatedefault=none."""
+    ser.command("10", r"Update server URL [^\n]*\]: ")
+    ser.command("none", r"Shared key [^\n]*\]: ")
+    ser.command("clear", r"(saved|failed|must)[\s\S]*> ")
+    ser.command("updatedefault", r"(Update server default (saved|removed)|Failed).*\r?\n")
+    if read_info(ser)["updatedefault"] != "none":
+        raise BenchError("the device still has an update server default")
+
+
+def reboot_to_bootsel(port: str) -> None:
+    """Restart the board into BOOTSEL: the Arduino core's "1200 baud touch" (open at 1200 baud,
+    DTR off, close). The caller waits for picotool to see the board."""
+    import serial
+    s = serial.Serial(port, baudrate=1200)
+    try:
+        s.dtr = False
+    finally:
+        s.close()

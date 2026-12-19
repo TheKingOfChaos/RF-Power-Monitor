@@ -234,7 +234,8 @@ def _single_port(io, port):
 
 
 def _check(info, fw, dev, flashed):
-    """Refuse device data that must not go on a label; warn about the rest."""
+    """Refuse device data that must not go on a label; return notes about the rest (for the person at the bench)."""
+    notes = []
     bench_device.check_key(info["fwkey"], dev, "the device firmware")
     if not HOSTNAME_RE.match(info["hostname"]):
         raise BenchError("hostname %r cannot be used (1-32 letters, digits and '-'; it is also the label's file "
@@ -247,22 +248,23 @@ def _check(info, fw, dev, flashed):
     if info["hostname"] != expected:
         if flashed:
             raise BenchError("hostname %s does not match the MAC (expected %s)" % (info["hostname"], expected))
-        print("Note: hostname %s was set by hand (automatic name: %s); it goes on the label" %
-              (info["hostname"], expected))
+        notes.append("Note: hostname %s was set by hand (automatic name: %s); it goes on the label" %
+                     (info["hostname"], expected))
     if info["lost"] == "1":
-        print("Warning: the device lost its locked default password and made a new one; "
-              "the new label has the new password, replace the old label")
+        notes.append("Warning: the device lost its locked default password and made a new one; "
+                     "the new label has the new password, replace the old label")
+    return notes
 
 
 def _board_revision(ser, info, wanted, flashed):
-    """Store the board revision on the device and return the label text ("rev 3").
+    """Store the board revision on the device; return the label text ("rev 3") and notes.
 
     wanted: the --revision code, or None. Firmware before 3.8.0 cannot store it:
     the label then says wanted, or LEGACY_REVISION.
     """
     if not bench_device.has_hw_revision(info):
-        print("Note: firmware %s cannot store the board revision (3.8.0 and later can)" % info["firmware"])
-        return "rev " + wanted if wanted else LEGACY_REVISION
+        note = "Note: firmware %s cannot store the board revision (3.8.0 and later can)" % info["firmware"]
+        return ("rev " + wanted if wanted else LEGACY_REVISION), [note]
     stored = info["hwrevsource"] == "stored"
     code = wanted
     if code is None:
@@ -274,11 +276,12 @@ def _board_revision(ser, info, wanted, flashed):
             raise BenchError("this board is rev 2 or rev 3 (GP29 cannot tell them apart): run again with %s"
                              "--revision 2 or --revision 3" % ("--no-flash " if flashed else ""))
     if stored and info["hwrev"] == code:
-        return "rev " + code
+        return "rev " + code, []
+    notes = []
     if stored:
-        print("Note: the board said rev %s; it is now rev %s" % (info["hwrev"], code))
+        notes.append("Note: the board said rev %s; it is now rev %s" % (info["hwrev"], code))
     bench_device.set_hw_revision(ser, code)
-    return "rev " + code
+    return "rev " + code, notes
 
 
 def _label_and_log(info, revision, update_url, out, io):
@@ -322,8 +325,11 @@ def _device_run(args, io):
     try:
         ser.wait_for_menu()
         info = bench_device.read_info(ser)
-        _check(info, fw, args.dev, flashed=fw is not None)
-        revision = _board_revision(ser, info, wanted, flashed=fw is not None)
+        for note in _check(info, fw, args.dev, flashed=fw is not None):
+            print(note)
+        revision, notes = _board_revision(ser, info, wanted, flashed=fw is not None)
+        for note in notes:
+            print(note)
         bench_device.lock(ser)
         if settings:
             bench_device.set_update_default(ser, settings["url"], settings["key"])
