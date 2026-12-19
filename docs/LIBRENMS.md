@@ -35,7 +35,7 @@ The device works in LibreNMS as a plain SNMP device out of the box: it answers S
 
 The temperature sensors set their low limit explicitly to −20 °C (the RP2040's minimum rating): without it LibreNMS sets a low limit 10 °C below the first reading (29.4 °C in the test), which alarms as soon as the room cools down. The CPU sensor keeps the index `boardTemperature.0` from before the MIB object was renamed `cpuTemperature`, so an existing installation keeps its graph after updating the definitions; replace the MIB file in LibreNMS together with the YAML files. The ambient limits suit a room with equipment; change them per device in LibreNMS if the box sits somewhere warmer.
 
-**Alerts for outages longer than 60 s.** A mains loss turns "Mains power" yellow (warning, generic state 1), which no rule in LibreNMS's collection alerts on, so short outages stay out of the alert log. Once mains has been gone for 60 s without a break, the device sets `mainsPowerAlarm` and "Mains lost over 60 s" turns critical (generic state 2). To be alerted, add the "State Sensor Critical" rule from LibreNMS's rule collection (Alerts → Alert Rules → Create rule from collection); a fresh installation has no alert rules. The alert recovers when mains returns.
+**Alerts for outages longer than 60 s.** A mains loss turns "Mains power" yellow (warning, generic state 1), which no rule in LibreNMS's collection alerts on, so short outages stay out of the alert log. Once mains has been gone for 60 s without a break, the device sets `mainsPowerAlarm` and "Mains lost over 60 s" turns critical (generic state 2). To be alerted, run `librenms/alert_rules.py` ([Alert rules for the boards](#alert-rules-for-the-boards)), or add the "State Sensor Critical" rule from LibreNMS's rule collection (Alerts → Alert Rules → Create rule from collection); a fresh installation has no alert rules. The alert recovers when mains returns.
 
 The 60 s is decided on the device, not with the rule's delay: LibreNMS creates the alert, and its entry in the alert log, at the poll that sees the sensor critical, and the rule's delay only holds back notifications (e-mail and other transports). It also only checks rules when it polls, and the device's mains state alone does not say how long mains has been gone.
 
@@ -122,6 +122,30 @@ LibreNMS by default tries to add every LLDP/CDP neighbour it learns as a new dev
 ```
 
 Checked 2026-11-01 with LibreNMS 26.9.1 in the Docker setup below (`autodiscovery.xdp` off): discovery logs `LLDP: 1 neighbors`, and the device's link is local port `eth0` → `r169`, port `ge-0/0/9.0` (a Juniper EX2200-C that is not in LibreNMS); no device was added.
+
+## Alert rules for the boards
+
+`librenms/alert_rules.py` sets up the alerts once for every board, on any LibreNMS (Python standard library, through LibreNMS's API). It creates a dynamic device group **RF-Power-Monitor** (every device with OS `rfpowermonitor`), which each board joins by itself when it is added, and these rules, mapped to that group only:
+
+| Rule | Severity | Alerts when |
+|---|---|---|
+| RF-Power-Monitor: device down | critical | the board answers neither ping nor SNMP |
+| RF-Power-Monitor: mains lost over 60 s | critical | *Mains lost over 60 s* is critical (mains gone 60 s without a break); recovers when mains returns |
+| RF-Power-Monitor: firmware rolled back | warning | *Firmware last update* shows a rollback or a fallback of the boot program |
+| RF-Power-Monitor: temperature out of range | warning | *CPU* or *Ambient* is above its high limit or below its low limit |
+| RF-Power-Monitor: no update site check-in for 24 h | warning | *Minutes since update site check-in* passes its high limit (1440) |
+
+A short mains loss alerts on nothing, as above. Make an API token for an admin user (Settings → API → Create API access token), keep it in a file, and run:
+
+```bash
+python librenms/alert_rules.py --url http://<librenms> --token-file <file> [--dry-run]
+```
+
+The token is never printed. Run it again whenever you like, for example after updating these definitions: it creates what is missing, puts back a rule or the group that differs, and says `unchanged` for the rest. The rules send no notifications until you give them a transport (e-mail, Teams, ...) in LibreNMS.
+
+**With LibreNMS's collection rules as well.** Rules from the collection ("State Sensor Critical", "Device Down", "Sensor over limit", ...) apply to every device, so a board problem would alert twice. `--exclude-boards-from-global` changes each rule that applies to every device to "every device except the RF-Power-Monitor group"; rules mapped to some devices, groups or locations are left alone. LibreNMS's API cannot keep a rule's legacy timing (the collection rules' `delay`, `interval`, `count`, `mute`): an update writes the rule's settings anew. The script therefore skips such a rule and says what would be lost; add `--drop-legacy-timing` to change it anyway. That timing only holds back notifications (transports), not the alert itself.
+
+Tested on 2026-12-19 with LibreNMS in the Docker setup below and two boards: both joined the group, the Pi next to them did not, and with mains cut through a smart outlet "mains lost over 60 s" opened 68 s after the loss (the device's 60 s, then the mains trap) and recovered 3 s after mains returned. On Windows, use `http://127.0.0.1:8070` for the Docker setup: `localhost` tries IPv6 first and waits about 20 s on every call. Tests: `python -m unittest discover -s test/tools -p test_librenms_alert_rules.py`.
 
 ## Traps
 
@@ -231,6 +255,7 @@ The compose network has IPv6 (`enable_ipv6`, NATed by Docker), so the containers
 |---|---|
 | [librenms/os_detection/rfpowermonitor.yaml](../librenms/os_detection/rfpowermonitor.yaml) | Matches sysObjectID `.1.3.6.1.4.1.63050`; OS name, type, icon, MIB directory, overview graphs |
 | [librenms/os_discovery/rfpowermonitor.yaml](../librenms/os_discovery/rfpowermonitor.yaml) | Version and hardware from sysDescr; the state, temperature and count sensors |
+| [librenms/alert_rules.py](../librenms/alert_rules.py) | The RF-Power-Monitor device group and the board alert rules, through LibreNMS's API ([Alert rules for the boards](#alert-rules-for-the-boards)) |
 | [librenms/plugins/RFPowerMonitor/](../librenms/plugins/RFPowerMonitor/) | Optional plugin: the Switch box (LLDP neighbour) on the device's Overview page |
 | [mibs/RF-POWER-MONITOR-MIB.txt](../mibs/RF-POWER-MONITOR-MIB.txt) | Lets LibreNMS resolve the `RF-POWER-MONITOR-MIB::` names |
 | [librenms/test/snmptrap-agent-addr.php](../librenms/test/snmptrap-agent-addr.php) | Docker setup only: matches traps to the device by the address in them (v1 agent-addr, v2c snmpTrapAddress.0), which Docker's port forwarding would otherwise hide, and polls the sensors after a mains trap so the alert follows within seconds |

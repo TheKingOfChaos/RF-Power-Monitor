@@ -4,6 +4,11 @@ All notable changes to the RF-Power-Monitor firmware are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/): the version is `FIRMWARE_VERSION` in [include/version.h](include/version.h), shown in the boot banner and in sysDescr, and each release has a git tag `vX.Y.Z`.
 
+## [Unreleased]
+
+### Added
+- **LibreNMS alert rules for every board**: `librenms/alert_rules.py` creates, through LibreNMS's API, a dynamic device group RF-Power-Monitor (OS `rfpowermonitor`, joined by each board when it is added) and five rules mapped to it: device down, mains lost over 60 s, firmware rolled back, temperature out of range, no update site check-in for 24 h. Safe to run again (creates what is missing, puts back what differs). `--exclude-boards-from-global` makes rules for every device (LibreNMS's collection rules) skip the boards so a problem alerts once; a rule whose legacy delay/interval the API would drop is skipped unless `--drop-legacy-timing`. Tests against a fake API that behaves like LibreNMS's (`test/tools/test_librenms_alert_rules.py`), checked live with a mains cut. docs/LIBRENMS.md "Alert rules for the boards". No firmware change.
+
 ## [3.10.0] - 2026-12-19
 
 The board revision on the update site. Going back to 3.9.0 is safe: the site accepts check-ins with and without the revision.

@@ -138,7 +138,7 @@ If you don't want the web page at all, turn it off with menu option `8`.
    ![LibreNMS: the device page with its sensors](images/librenms/device-overview.png)
 
 3. **Traps**: set up snmptrapd on the LibreNMS server as described in the LibreNMS documentation; the device's traps then appear in its event log.
-4. **Alert**: the standard rule **"State Sensor Critical"** alerts when *Mains lost over 60 s* goes critical, which happens when mains has been gone for 60 s. A shorter outage only shows as a warning and does not alert. Check under Alerts → Alert Rules that the rule exists and is on (ON); add a transport (e-mail, Teams, ...) to it if you want to be notified, not only see the alert in LibreNMS.
+4. **Alert**: run `python librenms/alert_rules.py --url http://<librenms> --token-file <file>` once with an admin API token: every board then gets the RF-Power-Monitor alert rules (device down, mains lost over 60 s, firmware rolled back, temperature, update site check-in), also boards added later ([docs/LIBRENMS.md](LIBRENMS.md#alert-rules-for-the-boards)). Without it, the standard rule **"State Sensor Critical"** alerts when *Mains lost over 60 s* goes critical, which happens when mains has been gone for 60 s. A shorter outage only shows as a warning and does not alert. Check under Alerts → Alert Rules that the rule exists and is on (ON); add a transport (e-mail, Teams, ...) to it if you want to be notified, not only see the alert in LibreNMS.
 
    ![LibreNMS: alert rules, with "State Sensor Critical"](images/librenms/alert-rules.png)
 
