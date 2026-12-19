@@ -164,5 +164,34 @@ class SelfTestTests(unittest.TestCase):
         self.assertEqual(1, self.run_main([Check("picotool", True), Check("data folder", False, "fix")]))
 
 
+class ErrorDialogTests(unittest.TestCase):
+    """The Windows program has no console: an error must reach the worker as a dialog and a file."""
+
+    def test_start_error_shows_dialog_and_writes_file(self):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"RF_POWER_BENCH_DATA": d}), \
+                mock.patch("bench_app.db.Database", side_effect=BenchError("the database is broken")), \
+                mock.patch.object(gui, "show_error") as shown:
+            self.assertEqual(1, gui.main([]))
+            with open(os.path.join(d, "logs", "error.txt"), encoding="utf-8") as f:
+                text = f.read()
+        self.assertIn("the database is broken", shown.call_args[0][0])
+        self.assertIn("the database is broken", text)
+
+    def test_button_error_shows_dialog(self):
+        try:
+            root = tk.Tk()
+        except tk.TclError:
+            self.skipTest("no display")
+        root.withdraw()
+        self.addCleanup(root.destroy)
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"RF_POWER_BENCH_DATA": d}), \
+                mock.patch.object(gui, "show_error") as shown:
+            gui.install_error_handler(root)
+            root.report_callback_exception(OSError, OSError("disk full"), None)
+        self.assertIn("disk full", shown.call_args[0][0])
+
+
 if __name__ == "__main__":
     unittest.main()

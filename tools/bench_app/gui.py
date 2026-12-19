@@ -13,6 +13,8 @@ import queue
 import subprocess
 import sys
 import threading
+import time
+import traceback
 import tkinter as tk
 from tkinter import messagebox, ttk
 
@@ -340,12 +342,59 @@ class WorkerView(ttk.Frame):
         tree.pack(fill="both", expand=True)
 
 
+def write_error(text: str) -> str:
+    """Append text to logs/error.txt (the Windows program has no console); return the file's path."""
+    path = os.path.join(paths.logs_dir(), "error.txt")
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("%s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), text))
+    except OSError:
+        pass  # nowhere to write: the dialog still shows it
+    return path
+
+
+def show_error(message: str, parent=None) -> None:
+    """An error dialog, also when the window is not (or no longer) there."""
+    own = None
+    try:
+        if parent is None:
+            own = parent = tk.Tk()
+            own.withdraw()
+        messagebox.showerror(TITLE, message, parent=parent)
+    except tk.TclError:
+        pass  # no display: error.txt has it
+    finally:
+        if own is not None:
+            own.destroy()
+
+
+def install_error_handler(root) -> None:
+    """Show an error raised in a button or menu handler instead of losing it."""
+    def report(exc, value, tb):
+        path = write_error("".join(traceback.format_exception(exc, value, tb)))
+        show_error("Something went wrong: %s\n\nDetails are in %s. Tell the owner." % (value, path), root)
+    root.report_callback_exception = report
+
+
 def main(argv=None) -> int:
-    """Start the bench program; --self-test prints the PC checks and exits (0 all ok, 1 otherwise)."""
+    """Start the bench program; --self-test prints the PC checks and exits (0 all ok, 1 otherwise).
+    An error that stops the program is shown in a dialog and written to logs/error.txt (1)."""
     ap = argparse.ArgumentParser(prog="rf-power-bench", description=TITLE)
     ap.add_argument("--self-test", action="store_true", help="check this PC and exit")
     ap.add_argument("--dev", action="store_true", help="accept development-signed releases (testing)")
     args = ap.parse_args(argv)
+    try:
+        return _main(args)
+    except Exception as e:  # noqa: BLE001 - the last place to tell the worker
+        path = write_error(traceback.format_exc())
+        if sys.stderr is not None:  # None in the windowed Windows program
+            print("%s: %s" % (TITLE, e), file=sys.stderr)
+        if not args.self_test:
+            show_error("The bench program stopped: %s\n\nDetails are in %s. Tell the owner." % (e, path))
+        return 1
+
+
+def _main(args) -> int:
     from bench_app.db import Database
     from bench_app.ops import Bench
     db = Database(paths.db_path())
@@ -362,6 +411,7 @@ def main(argv=None) -> int:
             return 0 if all(c.ok for c in results) else 1
         root = tk.Tk()
         root.title(TITLE)
+        install_error_handler(root)
         view = WorkerView(root, bench, db)
         view.pack(fill="both", expand=True)
         try:
