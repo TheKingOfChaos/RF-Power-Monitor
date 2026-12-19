@@ -257,6 +257,26 @@ The label shows `RF Power Monitor`, the board revision (`--revision 1.1`, `2` or
 
 To change the default password of a labelled board: unlock it with the hidden command `pwunlock`, make a new one with menu option 7, then run `--no-flash` to lock it and print a new label.
 
+## Bench program (RF Power Bench)
+
+For production by someone who does not know the project, the same setup runs in a program with a window, for Windows and Linux: **RF Power Bench**. The person at the bench picks a profile and presses a button; you, the owner, prepare the profiles and releases. Their guide: [BENCH_WORKER_GUIDE.md](BENCH_WORKER_GUIDE.md). Design: [docs/superpowers/specs/2026-12-19-bench-gui-design.md](superpowers/specs/2026-12-19-bench-gui-design.md).
+
+**Build it** (from the repository; the result is one file that needs nothing else installed):
+
+- Windows: `python -m pip install -r tools/requirements-bench.txt -r tools/requirements-bench-build.txt`, then `python scripts/build_bench_app.py` → `dist/rf-power-bench.exe` (about 30 MB, with picotool and the signature checker).
+- Linux: `wsl -d Ubuntu -- bash scripts/build_bench_app.sh` → `dist/rf-power-bench-linux`. Built on Ubuntu 24.04, it runs on Linux with glibc 2.39 or newer (Ubuntu 24.04+, Debian 13+). On the Linux bench PC: `sudo apt install picotool`, a udev rule for USB ID 2e8a and the `dialout` group; the program shows the exact commands when they are missing.
+- From the repository without building: `python tools/rf_power_bench.py`. `--self-test` checks the PC and exits (also written to `logs/self-test.txt` in the data folder); `--dev` accepts development-signed releases (testing only).
+
+**First start**: the program asks you for an **admin password** (at least 8 characters; the worker must not know it). The menu **Admin…** opens, with that password:
+
+- **Profiles**: name, SNMP community, sysContact, sysLocation, trap destination (address, `dhcp` or empty) and version, update server URL and key (or none), optionally a board revision and a pinned release. The rules are the firmware's own, so a profile the program accepts works on every board. The key is write-only: after saving the form shows `key set`; an empty key field keeps it. A profile that has been used on a board cannot be changed (the database must say what each board got): **Copy** it, change the copy, **Retire** the old one.
+- **Releases**: **Import release…** takes a release's `-usb.uf2` (field-signed, 3.9.0 or later) into the program's data folder. The worker gets the newest, or the profile's pinned version. A file that changes after import is refused until it is imported again.
+- **Settings**: allow firmware downgrades (off by default), **Import devices.csv…** (boards set up with `tools/bench_provision.py`), **Back up database…**, change the admin password.
+
+What a board gets: the release, the locked default web password, the board revision, the profile's SNMP settings kept as its SNMP default (`snmpdefault`, firmware 3.9.0) and the update server kept as its bench default (`updatedefault`) or removed. The program checks each value on the board afterwards (`benchinfo` fingerprints), then writes the label as PNG (for the NIIMBOT app), SVG and PDF (40 x 40 mm, vector) and adds a row to its database.
+
+**Data folder**: `%APPDATA%\RF-Power-Bench` (Windows), `~/.local/share/rf-power-bench` (Linux), or `RF_POWER_BENCH_DATA`: `bench.sqlite3` (profiles, boards, history, releases), `labels/`, `releases/`, `logs/bench.log`. **The database holds the boards' default web passwords and the update server keys as plain text**: keep the PC and the backups safe; hidden in the program is not the same as encrypted.
+
 ## Firmware signing key
 
 Devices accept a firmware update only when it is signed with **your** key (Ed25519). You create the key once, before the first field device is built. The person who builds releases needs a C++ compiler on the PC (g++ and gcc, as for the unit tests; the signing program is built from the same code the device verifies with) and Python 3.

@@ -353,8 +353,12 @@ def main(argv=None) -> int:
     try:
         results = run_checks(bench.io)
         if args.self_test:
-            for c in results:
-                print("%-24s %s%s" % (c.name, "ok" if c.ok else "MISSING", "" if c.ok else "\n    " + c.fix))
+            # Also to a file: the Windows program has no console to print to
+            report = "".join("%-24s %s%s\n" % (c.name, "ok" if c.ok else "MISSING", "" if c.ok else "\n    " + c.fix)
+                             for c in results)
+            print(report, end="")
+            with open(os.path.join(paths.logs_dir(), "self-test.txt"), "w", encoding="utf-8") as f:
+                f.write(report)
             return 0 if all(c.ok for c in results) else 1
         root = tk.Tk()
         root.title(TITLE)

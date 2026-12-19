@@ -299,7 +299,8 @@ An item is only ticked when it is implemented **and** its tests exist and pass (
 
 ## 24. Bench program with a GUI (3.9.0, plan docs/superpowers/plans/2026-12-19-bench-gui.md)
 - [x] SNMP bench default (`snmpdefault`, `snmpdefault clear`), restored by a factory reset; `benchinfo` `snmpfp`/`snmpdefault` — `test/native/test_settings_codec`, `test_bench_info`, `test/embedded/test_settings_store`, HIL `test_bench.py`
-- [ ] Bench program (Tkinter, profiles, database, SVG/PNG/PDF labels, Windows and Linux builds)
+- [x] Bench program (Tkinter, profiles, database, SVG/PNG/PDF labels, Windows and Linux builds) — `test/tools/test_bench_app_*.py`, `test_bench_label_vector.py`, `test_build_bench_app.py`; both builds start and pass `--self-test` (Windows; Linux in WSL without picotool/udev)
+- [ ] Bench program on the real board (HIL `test_bench_app.py`) and tried by the owner
 
 ## Notes
 - SNMP must be v1 and v2c (no v3) and our own code; networking may use libraries

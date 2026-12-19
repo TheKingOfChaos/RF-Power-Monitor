@@ -148,6 +148,17 @@ class SelfTestTests(unittest.TestCase):
                 mock.patch("builtins.print"):
             return gui.main(["--self-test"])
 
+    def test_self_test_writes_report_file(self):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.dict(os.environ, {"RF_POWER_BENCH_DATA": d}), \
+                mock.patch.object(gui, "run_checks", return_value=[Check("data folder", False, "fix it")]), \
+                mock.patch("builtins.print"):
+            gui.main(["--self-test"])
+            with open(os.path.join(d, "logs", "self-test.txt"), encoding="utf-8") as f:
+                text = f.read()
+        self.assertIn("data folder", text)
+        self.assertIn("fix it", text)
+
     def test_self_test_exit_code(self):
         self.assertEqual(0, self.run_main([Check("picotool", True)]))
         self.assertEqual(1, self.run_main([Check("picotool", True), Check("data folder", False, "fix")]))
