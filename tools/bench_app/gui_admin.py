@@ -13,7 +13,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bench_device import HW_REVISIONS, BenchError  # noqa: E402
-from bench_app import releases  # noqa: E402
+from bench_app import paths, releases  # noqa: E402
 from bench_app.profiles import Profile, validate_profile  # noqa: E402
 
 TITLE = "RF Power Bench: Admin"
@@ -246,6 +246,12 @@ class AdminView(tk.Toplevel):
         ttk.Checkbutton(f, text="Allow firmware downgrades", variable=self.downgrade_var,
                         command=lambda: self.db.set_meta("allow_downgrade",
                                                          "1" if self.downgrade_var.get() else "0")).pack(anchor="w")
+        self.labels_dir_var = tk.StringVar()
+        self._show_labels_dir()
+        row = ttk.Frame(f)
+        row.pack(anchor="w", fill="x", pady=3)
+        ttk.Label(row, textvariable=self.labels_dir_var).pack(side="left")
+        ttk.Button(row, text="Change\u2026", command=self.choose_labels_dir).pack(side="left", padx=6)
         for text, cmd in (("Import devices.csv\u2026", self.import_csv), ("Back up database\u2026", self.backup),
                           ("Change admin password\u2026", self.change_password)):
             ttk.Button(f, text=text, command=cmd).pack(anchor="w", pady=3)
@@ -255,6 +261,16 @@ class AdminView(tk.Toplevel):
         self.settings_msg = tk.StringVar()
         ttk.Label(f, textvariable=self.settings_msg).pack(anchor="w")
         return f
+
+    def _show_labels_dir(self):
+        self.labels_dir_var.set("Labels folder: %s" % (self.db.get_meta("labels_dir") or paths.labels_dir()))
+
+    def choose_labels_dir(self):
+        """Ask for the folder new labels are saved in (cancel keeps the setting)."""
+        path = filedialog.askdirectory(parent=self, title="Labels folder", mustexist=True)
+        if path:
+            self.db.set_meta("labels_dir", os.path.normpath(path))
+            self._show_labels_dir()
 
     def import_csv(self):
         path = filedialog.askopenfilename(parent=self, title="devices.csv", filetypes=(("CSV", "*.csv"),))

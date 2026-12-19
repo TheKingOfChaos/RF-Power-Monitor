@@ -275,7 +275,7 @@ For production by someone who does not know the project, the same setup runs in 
 
 What a board gets: the release, the locked default web password, the board revision, the profile's SNMP settings kept as its SNMP default (`snmpdefault`, firmware 3.9.0) and the update server kept as its bench default (`updatedefault`) or removed. The program checks each value on the board afterwards (`benchinfo` fingerprints), then writes the label as PNG (for the NIIMBOT app), SVG and PDF (40 x 40 mm, vector) and adds a row to its database.
 
-**Data folder**: `%APPDATA%\RF-Power-Bench` (Windows), `~/.local/share/rf-power-bench` (Linux), or `RF_POWER_BENCH_DATA`: `bench.sqlite3` (profiles, boards, history, releases), `labels/`, `releases/`, `logs/bench.log`. **The database holds the boards' default web passwords and the update server keys as plain text**: keep the PC and the backups safe; hidden in the program is not the same as encrypted.
+**Data folder**: `%APPDATA%\RF-Power-Bench` (Windows), `~/.local/share/rf-power-bench` (Linux), or `RF_POWER_BENCH_DATA`: `bench.sqlite3` (profiles, boards, history, releases), `labels/` (or the folder chosen in Admin, Settings, Labels folder), `releases/`, `logs/bench.log`. **The database holds the boards' default web passwords and the update server keys as plain text**: keep the PC and the backups safe; hidden in the program is not the same as encrypted.
 
 ## Firmware signing key
 

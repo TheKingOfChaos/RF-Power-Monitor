@@ -73,12 +73,17 @@ class Bench:
                  log_path=None):
         self.db = db
         self.io = io or bench_provision.RealIO()
-        self.labels_dir = labels_dir or paths.labels_dir()
+        self._labels_dir = labels_dir
         self.progress = progress
         self.dev = dev
         self.log = _logger(log_path or os.path.join(paths.logs_dir(), "bench.log"))
         self._lock = threading.Lock()
         self._secrets = ()
+
+    @property
+    def labels_dir(self) -> str:
+        """Where labels go: the folder given to Bench, else the admin's setting, else the default."""
+        return self._labels_dir or self.db.get_meta("labels_dir") or paths.labels_dir()
 
     def close(self) -> None:
         """Close bench.log (the program's end, or a test's)."""

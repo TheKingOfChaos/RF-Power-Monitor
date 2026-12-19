@@ -148,6 +148,15 @@ class NewBoardTests(OpsTestBase):
         self.assertIsInstance(out[0], ops.BoardResult)
         self.assertEqual("ok", self.events()[-1]["result"])
 
+    def test_new_board_labels_go_to_the_folder_set_in_admin(self):
+        folder = os.path.join(self.tmp.name, "chosen")
+        self.db.set_meta("labels_dir", folder)
+        _board, fake = new_board_fake()
+        b = ops.Bench(self.db, io=fake, log_path=os.path.join(self.tmp.name, "bench.log"))
+        self.addCleanup(b.close)
+        r = b.new_board(self.pid, "3", confirm=lambda q: True)
+        self.assertEqual(folder, os.path.dirname(r.labels["pdf"]))
+
     def test_new_board_steps_reported_in_order(self):
         board, fake = new_board_fake()
         self.bench(fake).new_board(self.pid, "3", confirm=lambda q: True)

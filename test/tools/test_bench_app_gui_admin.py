@@ -5,6 +5,7 @@ import sys
 import tempfile
 import tkinter as tk
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -86,6 +87,21 @@ class AdminTests(unittest.TestCase):
         a.select_profile(pid)
         a.retire_profile(confirm=lambda q: True)
         self.assertEqual(["X v2"], [p.name for p in self.db.profiles()])
+
+    def test_labels_folder_chosen_in_settings_is_stored(self):
+        folder = os.path.join(self.tmp.name, "my labels")
+        os.makedirs(folder)
+        with mock.patch.object(gui_admin.filedialog, "askdirectory", return_value=folder):
+            a = self.admin()
+            a.choose_labels_dir()
+        self.assertEqual(folder, self.db.get_meta("labels_dir"))
+        self.assertIn(folder, a.labels_dir_var.get())
+
+    def test_labels_folder_cancel_keeps_the_setting(self):
+        self.db.set_meta("labels_dir", self.tmp.name)
+        with mock.patch.object(gui_admin.filedialog, "askdirectory", return_value=""):
+            self.admin().choose_labels_dir()
+        self.assertEqual(self.tmp.name, self.db.get_meta("labels_dir"))
 
     def test_wrong_password_does_not_open(self):
         errors = []
