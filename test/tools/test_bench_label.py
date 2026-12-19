@@ -38,10 +38,19 @@ LONG = LabelData(hostname="abcdefghijklmnopqrstuvwxyz012345", mac="2C:CF:67:A1:B
 
 class GoldenTests(unittest.TestCase):
     """The printed PNG must not change when the layout moves into bench_label.layout() (2026-12-19).
-    The hashes depend on Pillow's FreeType; a Pillow upgrade that moves glyphs changes them."""
+    The hashes depend on Pillow and its FreeType (glyph rasterising differs between builds), so
+    they are checked only with the versions they were made with: re-pin them after an upgrade."""
+
+    PINNED = ("13.0.0", "2.14.3")  # Pillow, FreeType
 
     def test_render_ink_unchanged_after_layout_refactor(self):
         import hashlib
+
+        import PIL
+        from PIL import features
+        built = (PIL.__version__, features.version("freetype2"))
+        if built != self.PINNED:
+            self.skipTest("hashes pinned with Pillow %s / FreeType %s, this is %s / %s" % (self.PINNED + built))
         self.assertEqual("672b9dde337561eb0be9de9c6d7d6b424ad9f0898aad38639abd32203c0fc636",
                          hashlib.sha256(bench_label.render_ink(SAMPLE).tobytes()).hexdigest())
         self.assertEqual("9cb736f43a204b1ff5762c9aeffac7e9f3524846faf8547414a3956d9036458c",
