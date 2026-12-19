@@ -57,6 +57,18 @@ class ThreadTests(unittest.TestCase):
         self.assertEqual("ok", db.history(MAC)[0]["result"])
 
 
+class SearchWildcardTests(unittest.TestCase):
+    def test_search_treats_percent_and_underscore_as_text(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db = Database(os.path.join(tmp.name, "bench.sqlite3"))
+        self.addCleanup(db.close)
+        db.record(event(), board())
+        self.assertEqual(1, len(db.search("A1B2")))
+        self.assertEqual([], db.search("%"))
+        self.assertEqual([], db.search("RF_Power"))
+
+
 class DatabaseTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

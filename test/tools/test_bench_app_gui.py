@@ -47,6 +47,9 @@ class FakeBench:
         self.calls.append(("reprint", mac))
         return {"png": "x.png"}
 
+    def interrupted(self):
+        self.calls.append(("interrupted",))
+
 
 class GuiTests(unittest.TestCase):
     def setUp(self):
@@ -85,6 +88,27 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(v.update_btn.instate(["disabled"]))
         self.bench.release.set()
         self.assertTrue(self.pump(lambda: not v.new_btn.instate(["disabled"])))
+
+    def test_reprint_disabled_and_no_second_run_while_running(self):
+        v = self.view()
+        v.start_new()
+        self.assertTrue(self.pump(lambda: v.reprint_btn.instate(["disabled"])))
+        v.start_update()  # e.g. a key shortcut while the first run goes on
+        self.root.update()
+        self.assertEqual(["new"], [c[0] for c in self.bench.calls])
+        self.bench.release.set()
+        self.assertTrue(self.pump(lambda: not v.reprint_btn.instate(["disabled"])))
+
+    def test_close_while_running_asks_and_records_the_interruption(self):
+        v = self.view()
+        self.assertTrue(v.on_close(ask=lambda q: self.fail("asked while idle")))
+        v.start_new()
+        self.assertTrue(self.pump(lambda: v.new_btn.instate(["disabled"])))
+        self.assertFalse(v.on_close(ask=lambda q: False))
+        self.assertNotIn(("interrupted",), self.bench.calls)
+        self.assertTrue(v.on_close(ask=lambda q: True))
+        self.assertIn(("interrupted",), self.bench.calls)
+        self.bench.release.set()
 
     def test_steps_shown_from_progress_queue(self):
         v = self.view()

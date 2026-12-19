@@ -44,6 +44,7 @@ class WorkerView(ttk.Frame):
         self.events = queue.Queue()
         self.bench.progress = lambda kind, text: self.events.put(("progress", kind, text))
         self.result = None
+        self.busy = False
         self._step_lines = []
         self._build()
         self.reload_profiles()
@@ -102,7 +103,8 @@ class WorkerView(ttk.Frame):
         self.search_var.trace_add("write", lambda *a: self.refresh_devices())
         ttk.Entry(bar, textvariable=self.search_var, width=24).pack(side="left", padx=4)
         ttk.Button(bar, text="History", command=self._history).pack(side="right")
-        ttk.Button(bar, text="Reprint", command=self.start_reprint).pack(side="right", padx=4)
+        self.reprint_btn = ttk.Button(bar, text="Reprint", command=self.start_reprint)
+        self.reprint_btn.pack(side="right", padx=4)
         cols = ("time", "hostname", "mac", "serial", "firmware", "profile")
         self.tree = ttk.Treeview(devices, columns=cols, show="headings", height=8)
         for c, w in zip(cols, (140, 150, 130, 140, 70, 140)):
@@ -137,8 +139,21 @@ class WorkerView(ttk.Frame):
 
     # ---- runs ----
     def _set_busy(self, busy):
-        for b in (self.new_btn, self.update_btn):
+        self.busy = busy
+        for b in (self.new_btn, self.update_btn, self.reprint_btn):
             b.state(["disabled"] if busy else ["!disabled"])
+
+    def on_close(self, ask=None) -> bool:
+        """The window's close button: during a run ask first, and record the run as interrupted.
+        True when the window may close."""
+        if not self.busy:
+            return True
+        ask = ask or (lambda q: messagebox.askyesno(TITLE, q, icon="warning", parent=self))
+        if not ask("A board is being set up. Closing now leaves it half done (use Update connected "
+                   "board on it afterwards).\n\nClose anyway?"):
+            return False
+        self.bench.interrupted()
+        return True
 
     def _clear(self):
         self._step_lines = []
@@ -150,6 +165,8 @@ class WorkerView(ttk.Frame):
         self.details_btn.pack_forget()
 
     def _run(self, fn):
+        if self.busy:  # one run at a time (the buttons are disabled; this covers anything else)
+            return
         self._clear()
         self._set_busy(True)
 
@@ -414,6 +431,7 @@ def _main(args) -> int:
         install_error_handler(root)
         view = WorkerView(root, bench, db)
         view.pack(fill="both", expand=True)
+        root.protocol("WM_DELETE_WINDOW", lambda: view.on_close() and root.destroy())
         try:
             from bench_app.gui_admin import install_admin_menu
             install_admin_menu(root, db, view, dev=args.dev)

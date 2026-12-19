@@ -418,7 +418,9 @@ def clear_update_default(ser) -> None:
     (updatedefault); BenchError unless benchinfo then says updatedefault=none."""
     ser.command("10", r"Update server URL [^\n]*\]: ")
     ser.command("none", r"Shared key [^\n]*\]: ")
-    ser.command("clear", r"(saved|failed|must)[\s\S]*> ")
+    out = ser.command("clear", r"(saved|failed|must|could not)[\s\S]*" + re.escape(PROMPT) + r"$")
+    if "Update server settings saved" not in out:
+        raise BenchError("the device did not save the update server settings (option 10)")
     ser.command("updatedefault", r"(Update server default (saved|removed)|Failed).*\r?\n")
     if read_info(ser)["updatedefault"] != "none":
         raise BenchError("the device still has an update server default")

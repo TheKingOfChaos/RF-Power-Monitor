@@ -103,6 +103,18 @@ class AdminTests(unittest.TestCase):
             self.admin().choose_labels_dir()
         self.assertEqual(self.tmp.name, self.db.get_meta("labels_dir"))
 
+    def test_admin_without_password_asks_to_set_it_instead_of_wrong_password(self):
+        db = Database(os.path.join(self.tmp.name, "fresh.sqlite3"))
+        self.addCleanup(db.close)
+        answers = iter(["new owner pw", "new owner pw"])
+        errors = []
+        a = gui_admin.open_admin(self.root, db, None, ask=lambda *x, **k: next(answers),
+                                 error=lambda *x, **k: errors.append(x))
+        self.assertIsNotNone(a)
+        a.destroy()
+        self.assertTrue(db.check_admin_password("new owner pw"))
+        self.assertEqual([], errors)
+
     def test_wrong_password_does_not_open(self):
         errors = []
         self.assertIsNone(gui_admin.open_admin(self.root, self.db, None, ask=lambda *a, **k: "wrong",

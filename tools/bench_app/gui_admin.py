@@ -43,7 +43,12 @@ def ensure_admin_password(root, db, ask=simpledialog.askstring, warn=messagebox.
 
 
 def open_admin(root, db, view, dev=False, ask=simpledialog.askstring, error=messagebox.showerror):
-    """Ask the admin password and open the admin view; None when cancelled or wrong."""
+    """Ask the admin password and open the admin view; None when cancelled or wrong. With no
+    admin password yet (the first start's question was cancelled), set one first."""
+    if not db.has_admin_password():
+        if not ensure_admin_password(root, db, ask=ask, warn=error):
+            return None
+        return AdminView(root, db, view, dev=dev)
     pw = ask(TITLE, "Admin password:", show="*", parent=root)
     if not pw or not db.check_admin_password(pw):
         if pw:

@@ -20,6 +20,12 @@ def good(**kw):
 
 
 class ProfileRuleTests(unittest.TestCase):
+    def test_profile_repr_hides_community_and_key(self):
+        text = repr(Profile(name="Customer X", community="s3cret-community", update_key="ab" * 32))
+        self.assertIn("Customer X", text)
+        self.assertNotIn("s3cret-community", text)
+        self.assertNotIn("ab" * 32, text)
+
     def assertRefused(self, p, word):
         msgs = validate_profile(p)
         self.assertTrue(any(word in m for m in msgs), msgs)

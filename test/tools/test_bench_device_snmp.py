@@ -156,6 +156,18 @@ class UpdateDefaultRemovalTests(unittest.TestCase):
         self.assertEqual("none", bench_device.read_info(board)["updatedefault"])
         self.assertEqual("", board.update_key)
 
+    def test_clear_update_default_raises_when_option_10_not_saved(self):
+        class Full(FakeBoard):
+            def command(self, line, until, timeout=5.0):
+                if line == "clear" and self._menu10 == "key":
+                    self._menu10 = None
+                    return "*****\r\nUpdate settings could not be saved (flash full)\r\n> "
+                return super().command(line, until, timeout)
+        board = Full(snmp=True)
+        with self.assertRaisesRegex(BenchError, "did not save"):
+            bench_device.clear_update_default(board)
+        self.assertNotIn("updatedefault", board.sent)
+
     def test_clear_update_default_raises_when_still_set(self):
         class Sticky(FakeBoard):
             def command(self, line, until, timeout=5.0):

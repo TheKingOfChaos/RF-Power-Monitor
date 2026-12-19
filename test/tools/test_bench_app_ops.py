@@ -157,6 +157,40 @@ class NewBoardTests(OpsTestBase):
         r = b.new_board(self.pid, "3", confirm=lambda q: True)
         self.assertEqual(folder, os.path.dirname(r.labels["pdf"]))
 
+    def test_interrupted_records_a_failed_event_for_the_board_in_progress(self):
+        _board, fake = new_board_fake()
+        bench = self.bench(fake)
+        bench.progress = lambda kind, text: bench.interrupted() if text == "Applying profile" and kind == "step" \
+            else None
+        r = bench.new_board(self.pid, "3", confirm=lambda q: True)
+        failed = [e for e in self.events() if e["result"] == "failed"]
+        self.assertEqual(1, len(failed))
+        self.assertEqual((r.mac, "new"), (failed[0]["mac"], failed[0]["action"]))
+        self.assertIn("window was closed", failed[0]["error"])
+
+    def test_interrupted_without_a_run_records_nothing(self):
+        _board, fake = new_board_fake()
+        self.bench(fake).interrupted()
+        self.assertEqual([], self.events())
+
+    def test_new_board_file_error_is_not_called_unplugged(self):
+        _board, fake = new_board_fake()
+        blocker = os.path.join(self.tmp.name, "a file")
+        open(blocker, "w").close()
+        b = ops.Bench(self.db, io=fake, labels_dir=os.path.join(blocker, "labels"),
+                      log_path=os.path.join(self.tmp.name, "bench.log"))
+        self.addCleanup(b.close)
+        with self.assertRaises(BenchError) as cm:
+            b.new_board(self.pid, "3", confirm=lambda q: True)
+        self.assertNotIn("unplugged", str(cm.exception))
+        self.assertIn("file", str(cm.exception))
+
+    def test_scrub_masks_a_short_community_only_as_a_whole_word(self):
+        _board, fake = new_board_fake()
+        b = self.bench(fake)
+        b._secrets = ("x", KEY)
+        self.assertEqual("box xenon ***=*** key ***", b._scrub("box xenon x=x key " + KEY))
+
     def test_new_board_steps_reported_in_order(self):
         board, fake = new_board_fake()
         self.bench(fake).new_board(self.pid, "3", confirm=lambda q: True)

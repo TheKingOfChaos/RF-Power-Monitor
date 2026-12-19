@@ -18,8 +18,9 @@ labels. You never type settings: the owner prepares them as **profiles**.
 2. **Hold the BOOTSEL button** on the board and plug in the USB cable. Let go once the
    steps start moving.
 3. Wait until every step has a tick (about a minute). Do not unplug meanwhile.
-4. Click **Print PNG**: the NIIMBOT app opens the label. Print it on a 40 x 40 mm black label
-   (white ribbon) and stick it on the board.
+4. Click **Print PNG**: the label opens in the PC's program for pictures (the owner sets which
+   one, e.g. the printer's app). Print it on a 40 x 40 mm black label (white ribbon) and stick it
+   on the board.
 5. Unplug the board. Next board: back to step 1.
 
 If the program asks "This board was set up before ... Set it up again?": answer **No** unless

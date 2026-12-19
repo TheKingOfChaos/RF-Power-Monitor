@@ -10,6 +10,7 @@ import datetime
 import logging
 import logging.handlers
 import os
+import re
 import sys
 import threading
 from dataclasses import dataclass, field
@@ -34,6 +35,8 @@ NEW_BOARD_STEPS = ("Checking database and firmware", "Waiting for a board in BOO
 UPDATE_STEPS = ("Reading the board", "Updating firmware", "Applying profile", "Making label")
 TOUCH_BOOTSEL_S = 15
 UNPLUGGED = "The board was unplugged or its port closed: plug it in and use Update connected board."
+FILE_ERROR = "A file could not be written or read (%s): tell the owner."
+SCRUB_ANYWHERE_MIN = 4  # shorter secrets are masked as whole words only
 
 
 class Stopped(BenchError):
@@ -79,6 +82,7 @@ class Bench:
         self.log = _logger(log_path or os.path.join(paths.logs_dir(), "bench.log"))
         self._lock = threading.Lock()
         self._secrets = ()
+        self._run = None  # (action, state, profile_id) of the run going on, for interrupted()
 
     @property
     def labels_dir(self) -> str:
@@ -93,10 +97,25 @@ class Bench:
 
     # ---- helpers ----
     def _scrub(self, text: str) -> str:
+        """text without the run's secrets. A short one (a community may be 1 character) is masked
+        only as a whole word, or every such letter in the text would turn into ***."""
         for s in self._secrets:
-            if s:
+            if len(s) >= SCRUB_ANYWHERE_MIN:
                 text = text.replace(s, "***")
+            elif s:
+                text = re.sub(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(s), "***", text)
         return text
+
+    def interrupted(self) -> None:
+        """The window is closing during a run: record it as failed for the board in progress (the
+        run's thread ends with the program). Nothing when no run is going on."""
+        run = self._run
+        if run is None:
+            return
+        action, state, profile_id = run
+        self.log.error("%s interrupted: the window was closed", action)
+        self.db.record(self._event(action, state.get("mac", ""), "failed", state.get("fw_before", ""),
+                                   profile_id=profile_id, error="the window was closed during the run"), None)
 
     def _say(self, kind, text):
         text = self._scrub(text)
@@ -120,7 +139,9 @@ class Bench:
         """Record a failed event and turn e into a BenchError with a sentence for the worker."""
         import serial
         detail = self._scrub("%s" % e)
-        if isinstance(e, serial.SerialException) or (isinstance(e, OSError) and not isinstance(e, BenchError)):
+        if isinstance(e, OSError) and not isinstance(e, serial.SerialException) and e.filename:
+            message = FILE_ERROR % detail  # a label, database or release file, not the board
+        elif isinstance(e, serial.SerialException) or (isinstance(e, OSError) and not isinstance(e, BenchError)):
             message = UNPLUGGED
         else:
             message = detail
@@ -184,6 +205,7 @@ class Bench:
         try:
             return self._new_board(profile_id, revision, confirm)
         finally:
+            self._run = None
             self._lock.release()
 
     def _new_board(self, profile_id, revision, confirm):
@@ -192,6 +214,7 @@ class Bench:
         profile = self.db.profile(profile_id)
         self._secrets = (profile.update_key, profile.community)
         state = {}
+        self._run = ("new", state, profile_id)
         ser = None
         try:
             fw = releases.choose_release(self.db, profile.release, self.dev)
@@ -250,6 +273,7 @@ class Bench:
         try:
             return self._update_board(firmware, profile_id, revision, choose_port, confirm)
         finally:
+            self._run = None
             self._lock.release()
 
     def _update_board(self, firmware, profile_id, revision, choose_port, confirm):
@@ -263,6 +287,7 @@ class Bench:
         if not port:
             raise Stopped("Stopped: no board chosen")
         state = {}
+        self._run = ("update", state, profile_id)
         ser = None
         try:
             self._step(UPDATE_STEPS[0])

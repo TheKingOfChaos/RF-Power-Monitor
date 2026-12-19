@@ -3,7 +3,7 @@ each with a fix in plain words when it is missing.
 
 Windows: picotool (bundled), the WinUSB driver on the BOOTSEL interface (Zadig, once per PC).
 Linux: picotool from the system (sudo apt install picotool), a udev rule for USB ID 2e8a and
-the dialout group for the serial port.
+the serial port's group (dialout, or uucp on Fedora and Arch).
 """
 
 import glob
@@ -36,6 +36,27 @@ def _user_groups():
         return []
 
 
+def _serial_group():
+    """The group that may open the board's serial port: the group of a serial device that is there,
+    else dialout (Debian, Ubuntu) or uucp (Fedora, Arch), whichever this system has."""
+    try:
+        import grp  # Linux only
+    except ImportError:
+        return "dialout"
+    for dev in glob.glob("/dev/ttyACM*") + glob.glob("/dev/ttyUSB*"):
+        try:
+            return grp.getgrgid(os.stat(dev).st_gid).gr_name
+        except (OSError, KeyError):
+            continue
+    for name in ("dialout", "uucp"):
+        try:
+            grp.getgrnam(name)
+            return name
+        except KeyError:
+            continue
+    return "dialout"
+
+
 def _udev_has_pico():
     for path in glob.glob("/etc/udev/rules.d/*") + glob.glob("/lib/udev/rules.d/*"):
         try:
@@ -66,7 +87,7 @@ def _data_writable():
 
 
 def run_checks(io, platform=None, user_groups=_user_groups, udev_has_pico=_udev_has_pico, fwsign_ok=_fwsign_ok,
-               data_writable=_data_writable) -> list:
+               data_writable=_data_writable, serial_group=_serial_group) -> list:
     """The checks for this PC, in the order the program shows them."""
     platform = platform or sys.platform
     linux = platform != "win32"
@@ -85,10 +106,11 @@ def run_checks(io, platform=None, user_groups=_user_groups, udev_has_pico=_udev_
                              "  echo '%s' | sudo tee %s\n"
                              "  sudo udevadm control --reload-rules\n"
                              "then unplug and plug in the board." % (UDEV_RULE, UDEV_FILE)))
-        ok = "dialout" in user_groups()
+        group = serial_group()
+        ok = group in user_groups()
         results.append(Check("serial port access", ok, "" if ok else
                              "Let the program open the board's serial port: run\n"
-                             "  sudo usermod -aG dialout $USER\n"
+                             "  sudo usermod -aG %s $USER\n" % group +
                              "then log out and in again."))
     else:
         results.append(Check("USB access to BOOTSEL", True,

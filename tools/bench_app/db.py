@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import sqlite3
 import sys
 import threading
@@ -201,15 +202,16 @@ class Database:
     def search(self, text: str) -> list:
         """Boards whose hostname, MAC or serial contains text (case ignored), newest first, with the
         firmware and profile of their last successful event."""
-        like = "%" + text.strip().lower() + "%"
+        # % and _ are text here, not LIKE wildcards
+        like = "%" + re.sub(r"([\\%_])", r"\\\1", text.strip().lower()) + "%"
         rows = self.conn.execute(
             "SELECT b.*, "
             " (SELECT firmware_after FROM events e WHERE e.mac=b.mac AND e.result='ok' "
             "  ORDER BY e.time DESC, e.id DESC LIMIT 1) AS firmware, "
             " (SELECT p.name FROM events e JOIN profiles p ON p.id=e.profile_id WHERE e.mac=b.mac "
             "  AND e.result='ok' ORDER BY e.time DESC, e.id DESC LIMIT 1) AS profile "
-            "FROM boards b WHERE lower(b.hostname) LIKE ? OR lower(b.mac) LIKE ? "
-            " OR lower(replace(b.mac, ':', '')) LIKE ? OR lower(b.serial) LIKE ? "
+            "FROM boards b WHERE lower(b.hostname) LIKE ? ESCAPE '\\' OR lower(b.mac) LIKE ? ESCAPE '\\' "
+            " OR lower(replace(b.mac, ':', '')) LIKE ? ESCAPE '\\' OR lower(b.serial) LIKE ? ESCAPE '\\' "
             "ORDER BY b.last_seen DESC", (like, like, like, like))
         return [dict(r) for r in rows]
 

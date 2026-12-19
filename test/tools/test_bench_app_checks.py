@@ -22,13 +22,13 @@ class FakeIO:
             raise checks.BenchError("picotool not found")
 
 
-def run(io=None, platform="linux", groups=("dialout",), udev=True, fwsign=True, data_ok=True):
+def run(io=None, platform="linux", groups=("dialout",), udev=True, fwsign=True, data_ok=True, serial_group="dialout"):
     with tempfile.TemporaryDirectory() as d:
         env = {"RF_POWER_BENCH_DATA": os.path.join(d, "data")}
         with mock.patch.dict(os.environ, env):
             return checks.run_checks(io or FakeIO(), platform=platform, user_groups=lambda: list(groups),
                                      udev_has_pico=lambda: udev, fwsign_ok=lambda: fwsign,
-                                     data_writable=lambda: data_ok)
+                                     data_writable=lambda: data_ok, serial_group=lambda: serial_group)
 
 
 def by_name(results):
@@ -53,6 +53,21 @@ class ChecksTests(unittest.TestCase):
         c = by_name(run(groups=("users",)))["serial port access"]
         self.assertFalse(c.ok)
         self.assertIn("sudo usermod -aG dialout", c.fix)
+
+    def test_uucp_group_accepted_where_serial_ports_use_it(self):
+        self.assertTrue(by_name(run(groups=("uucp",), serial_group="uucp"))["serial port access"].ok)
+        c = by_name(run(groups=("users",), serial_group="uucp"))["serial port access"]
+        self.assertFalse(c.ok)
+        self.assertIn("sudo usermod -aG uucp", c.fix)
+
+    def test_serial_group_is_the_group_of_the_serial_devices(self):
+        import types
+        fake_grp = types.SimpleNamespace(getgrgid=lambda gid: types.SimpleNamespace(gr_name="uucp"),
+                                         getgrnam=lambda name: None)
+        with mock.patch.object(checks.glob, "glob", return_value=["/dev/ttyACM0"]), \
+                mock.patch.object(checks.os, "stat", return_value=types.SimpleNamespace(st_gid=14)), \
+                mock.patch.dict(sys.modules, {"grp": fake_grp}):
+            self.assertEqual("uucp", checks._serial_group())
 
     def test_no_udev_rule_gives_exact_rule(self):
         c = by_name(run(udev=False))["USB access to BOOTSEL"]

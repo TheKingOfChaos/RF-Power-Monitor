@@ -5,7 +5,7 @@ profile the program accepts is one every board accepts."""
 import os
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -20,13 +20,13 @@ VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 class Profile:
     """One batch's settings. update_key is never shown once saved; sysName is per board, not here."""
     name: str
-    community: str
+    community: str = field(repr=False)
     sys_contact: str = ""
     sys_location: str = ""
     trap: str = ""                  # "", "dhcp", IPv4 or IPv6 address
     trap_version: str = "2c"        # "1" or "2c"
     update_url: str = ""            # "" = no update server
-    update_key: str = ""            # 64 hex when update_url is set
+    update_key: str = field(default="", repr=False)  # 64 hex when update_url is set
     revision: Optional[str] = None  # "1.1", "2", "3" or None (the worker picks)
     release: Optional[str] = None   # pinned firmware version, or None (the newest imported)
     id: Optional[int] = None
