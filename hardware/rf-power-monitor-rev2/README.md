@@ -106,7 +106,7 @@ First board, 2026-12-17 and 18, on USB power (no WIZPoE-P1):
 | Board revision | GP29 reads rev 2 or 3, as designed; stored as rev 2 by `tools/bench_provision.py --revision 2` |
 | CPU and ambient temperature (TMP1075 on I2C0) | 41.4 °C and 29.3 °C read |
 | Ethernet (W5500, 25 MHz crystal, magnetics, RJ45) | Works: 100 Mbit/s link, DHCP address, IPv6 (SLAAC), LLDP neighbour (switch r169), SNMP v2c get (entPhysicalHardwareRev `RF-Power-Monitor rev 2`), web page HTTP 200, update site check-in ok. 0 errors after ~1000 frames |
-| Mains sense (U6, U7, GP27), mains LEDs | Works: loss and return seen by unplugging and by switching the Dirigera outlet (2026-12-18); mains HIL tests pass (status screen, SNMP, no alarm for a short loss, alarm after 60 s). Green LED on with mains seen; red not checked by eye. Traps not tested (UDP 162 held by LibreNMS) |
+| Mains sense (U6, U7, GP27), mains LEDs | Works: loss and return seen by unplugging and by switching the Dirigera outlet (2026-12-18); mains HIL tests pass (status screen, SNMP, no alarm for a short loss, alarm after 60 s). Green LED on with mains seen; red not checked by eye. Trap HIL tests pass in v1 and v2c (2026-12-19): coldStart, authenticationFailure, mainsPowerLost/Restored and mainsPowerLostTooLong with the Dirigera outlet |
 | PoE (WIZPoE-P1) | Not tested |
 | Rails, crystal and ripple measurements (`design/tests.json`) | Not taken |
 
