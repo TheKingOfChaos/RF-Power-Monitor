@@ -79,6 +79,8 @@ If upload fails, hold BOOTSEL while plugging in the Pico and copy `.pio\build\pi
 
 ## License
 
-MIT
+[MIT](LICENSE).
 
 The web page includes Bootstrap's CSS, Copyright 2011-2024 The Bootstrap Authors, MIT license (https://github.com/twbs/bootstrap/blob/main/LICENSE).
+
+Other files from third parties keep their own terms: Monocypher ([license](lib/monocypher/LICENCE.md)), the fonts in `tools/fonts/` ([license](tools/fonts/LICENSE)), and the KiCad library parts (footprints and 3D models, CC-BY-SA 4.0 with an exception for designs made with them).
