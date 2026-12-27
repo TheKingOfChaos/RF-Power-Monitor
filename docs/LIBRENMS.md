@@ -111,7 +111,7 @@ Since 2.7.0 the device answers the standard LLDP-MIB (`lldpLocPortTable`, `lldpR
 ./lnms device:discover <device> -m discovery-protocols
 ```
 
-With the plugin in `librenms/plugins/RFPowerMonitor` (copied to `app/Plugins/`, see Install) the device's **Overview** page also has a **Switch** box under the system box: the switch's name, its port, its system description and the device port LLDP was seen on, or "No switch seen" when discovery found none. It shows the same links as the Neighbours tab, so it changes at the same time, with each discovery. LibreNMS turns a newly copied plugin on by itself (Overview → Plugins → Plugin Admin lists it), and the box only appears on RF-Power-Monitor devices. Checked 2026-11-02 with LibreNMS 26.10.2.
+With the plugin in `librenms/plugins/RFPowerMonitor` (copied to `app/Plugins/`, see Install) the device's **Overview** page also has a **Switch** box under the system box: the switch's name, its port, its system description and the device port LLDP was seen on, or "No switch seen" when discovery found none. It shows the same links as the Neighbours tab, so it changes at the same time, with each discovery. LibreNMS turns a newly copied plugin on by itself (Overview → Plugins → Plugin Admin lists it), and the box only appears on RF-Power-Monitor devices. Checked 2026-11-02 with LibreNMS 26.10.2, and 2026-12-27 with LibreNMS 26.12.2 (a simulated device). A plugin copied before 2026-12-27 breaks the device's page in LibreNMS 26.12.2: copy it again.
 
 Junos sends its port as a number (its ifIndex, e.g. `523`) and the name only as description; LibreNMS labels the remote port with the port ID, so the device serves the name (`ge-0/0/9.0`) instead, as on its status screen.
 

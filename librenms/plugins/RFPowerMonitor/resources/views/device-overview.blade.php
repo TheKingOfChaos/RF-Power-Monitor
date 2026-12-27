@@ -1,5 +1,5 @@
 {{-- "Switch" box on the device Overview: the LLDP neighbour, rows styled like the system box --}}
-<x-device.overview.panel :title="$title" icon="fa fa-sitemap" :href="route('device', ['device' => $device, 'tab' => 'neighbours'])">
+<x-device.overview.panel :title="$title" icon="fa fa-sitemap" :href="$neighboursUrl">
     <div class="tw:divide-y tw:divide-gray-300 tw:dark:divide-zinc-800">
         @forelse($links as $link)
             <div class="tw:grid tw:grid-cols-3 tw:items-center tw:gap-2.5 tw:px-2 tw:py-1 tw:hover:bg-neutral-100 tw:dark:hover:bg-dark-gray-300">
