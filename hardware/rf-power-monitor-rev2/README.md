@@ -54,6 +54,8 @@ Flash it like a Pico: hold BOOTSEL (SW1) while plugging in USB-C, or let `pio ru
 
 ## Connectors
 
+For wiring, LEDs, test points and a board map, see the [hardware reference](docs/hardware.md).
+
 Positions are in mm from the board's top-left corner.
 
 | Ref | Connector | Position | Signals |
@@ -64,7 +66,7 @@ Positions are in mm from the board's top-left corner.
 | J3 | SWD, 1x3 2.54 mm, not fitted | 78.8, 10.0 | 1 SWCLK, 2 GND, 3 SWDIO (Pico order) |
 | U2 | WIZPoE-P1 sockets, 2 x 1x4 2.54 mm | 21.5, 33.5 | VC1+/- (centre taps), VC2+/- (spare pairs), 5 V, GND |
 
-Mounting: 4x M3 (3.2 mm) at (3.5, 60.5), (36.0, 60.5), (96.5, 3.5) and (96.5, 38.0). The tallest parts are J2, J4 and the WIZPoE-P1 on its sockets.
+Mounting: 4x M3 (3.2 mm) at (3.5, 60.5), (63.0, 60.5), (96.5, 3.5) and (96.5, 38.0). The tallest parts are J2, J4 and the WIZPoE-P1 on its sockets.
 
 ## Isolation
 

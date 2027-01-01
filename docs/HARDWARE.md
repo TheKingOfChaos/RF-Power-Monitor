@@ -1,6 +1,6 @@
 # RF-Power-Monitor: hardware
 
-What the firmware runs on, the carrier board and the rev 2 board, and which pin does what. The boards themselves are documented in their own READMEs: [carrier board rev 1.1](../hardware/pico-poe-mains-carrier/README.md) and [rev 2 board](../hardware/rf-power-monitor-rev2/README.md).
+What the firmware runs on, the carrier board and the rev 2 board, and which pin does what. The boards themselves are documented in their own READMEs: [carrier board rev 1.1](../hardware/pico-poe-mains-carrier/README.md) and [rev 2 board](../hardware/rf-power-monitor-rev2/README.md). Wiring, connectors, LEDs and test points: hardware reference for [rev 2](../hardware/rf-power-monitor-rev2/docs/hardware.md) and [rev 3](../hardware/rf-power-monitor-rev3/docs/hardware.md).
 
 ## What you need
 

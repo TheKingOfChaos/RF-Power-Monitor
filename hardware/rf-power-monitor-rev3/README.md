@@ -67,6 +67,8 @@ Flash it like a Pico: hold BOOTSEL (SW1) while plugging in USB-C, or let `pio ru
 
 ## Connectors
 
+For wiring, LEDs, test points and a board map, see the [hardware reference](docs/hardware.md).
+
 Positions are in mm from the board's top-left corner.
 
 | Ref | Connector | Position | Signals |
