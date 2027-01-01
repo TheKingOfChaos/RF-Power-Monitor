@@ -254,5 +254,13 @@
   "ref": "POE_VSS",
   "kind": "dc",
   "expect": "-0.03 to -0.11 V (input current x 1 ohm, below VSS: 0.03 A idle to 0.107 A at full load from 30 V, calcs); overcurrent trips at -0.255 to -0.305 V (ds table 4.3)"
+ },
+ {
+  "id": "v5prot",
+  "what": "Protected 5 V after U9 (TPS25200)",
+  "net": "5V_PROT",
+  "why": "overvoltage clamp in front of U1",
+  "kind": "dc",
+  "expect": "within 50 mV of VSYS; 5.25-5.55 V while VSYS is between 5.55 and 7.6 V; 0 V above 8.45 V"
  }
 ]

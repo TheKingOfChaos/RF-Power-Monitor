@@ -189,6 +189,13 @@ def project_symbols():
         [("1", "REF", "input")], [("2", "K", "passive")], bottom=[("3", "A", "passive")],
         descr="TI TLV431 1.24 V shunt regulator, SOT-23 (DBZ): REF 1, CATHODE 2, ANODE 3 (SLVS139Z table 4-1)",
         ds="https://www.ti.com/lit/ds/symlink/tlv431.pdf")
+    S["TPS25200"] = box(
+        "TPS25200", "U", "TPS25200", 15.24,
+        [("6", "IN", "power_in"), ("4", "EN", "input"), ("3", "~{FAULT}", "open_collector"), (None, "", ""), (None, "", "")],
+        [("1", "OUT", "power_out"), ("2", "ILIM", "passive")],
+        bottom=[("5", "GND", "power_in"), ("7", "PAD", "passive")],
+        descr="TI TPS25200 5 V eFuse with overvoltage clamp, WSON-6 2x2 (SLVSCJ0F table 4-1)",
+        ds="https://www.ti.com/lit/ds/symlink/tps25200.pdf")
     S["TMP1075"] = rev1("TMP1075")
     return S
 

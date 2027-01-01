@@ -139,12 +139,12 @@
    "lcsc": "C141836",
    "mpn": "TLV62569DBVR",
    "mfr": "Texas Instruments",
-   "note": "2 A sync buck, 1.5 MHz: VSYS 4.4-5.25 V to 3V3",
+   "note": "2 A sync buck, 1.5 MHz: 5V_PROT 4.3-5.55 V to 3V3",
    "pins": {
-    "1": "VSYS",
+    "1": "5V_PROT",
     "2": "GND",
     "3": "BUCK_SW",
-    "4": "VSYS",
+    "4": "5V_PROT",
     "5": "BUCK_FB"
    }
   },
@@ -157,6 +157,96 @@
    "lcsc": "C15850",
    "mpn": "CL21A106KAYNNNE",
    "note": "buck input, at U1 pin 4",
+   "pins": {
+    "1": "5V_PROT",
+    "2": "GND"
+   }
+  },
+  {
+   "ref": "U9",
+   "value": "TPS25200DRVR",
+   "sym": "RFPM_Rev2:TPS25200",
+   "fp": "RFPM_Rev2:DRV0006A_WSON-6-1EP_2x2mm_P0.65mm",
+   "block": "power",
+   "lcsc": "C128401",
+   "mpn": "TPS25200DRVR",
+   "mfr": "Texas Instruments",
+   "note": "5 V eFuse: output clamped to 5.55 V max, off above 7.6 V (8.45 V max), input survives 20 V",
+   "pins": {
+    "1": "5V_PROT",
+    "2": "OVP_ILIM",
+    "3": null,
+    "4": "OVP_EN",
+    "5": "GND",
+    "6": "VSYS",
+    "7": "GND"
+   }
+  },
+  {
+   "ref": "R44",
+   "value": "150k",
+   "sym": "Device:R",
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "block": "power",
+   "lcsc": "C25755",
+   "mpn": "0402WGF1503TCE",
+   "note": "U9 current limit 590-710 mA",
+   "pins": {
+    "1": "OVP_ILIM",
+    "2": "GND"
+   }
+  },
+  {
+   "ref": "R45",
+   "value": "300k",
+   "sym": "Device:R",
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "block": "power",
+   "lcsc": "C25774",
+   "mpn": "0402WGF3003TCE",
+   "note": "U9 enable: 300k keeps EN below its 7 V limit (datasheet 7.3.1)",
+   "pins": {
+    "1": "VSYS",
+    "2": "OVP_EN"
+   }
+  },
+  {
+   "ref": "C46",
+   "value": "100nF",
+   "sym": "Device:C",
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "block": "power",
+   "lcsc": "C1525",
+   "mpn": "CL05B104KO5NNNC",
+   "note": "U9 input, at pin 6",
+   "pins": {
+    "1": "VSYS",
+    "2": "GND"
+   }
+  },
+  {
+   "ref": "C47",
+   "value": "22uF",
+   "sym": "Device:C",
+   "fp": "Capacitor_SMD:C_0805_2012Metric",
+   "block": "power",
+   "lcsc": "C45783",
+   "mpn": "CL21A226MAQNNNE",
+   "note": "U9 output",
+   "pins": {
+    "1": "5V_PROT",
+    "2": "GND"
+   }
+  },
+  {
+   "ref": "D107",
+   "value": "SMAJ6.0A",
+   "sym": "Device:D_Zener",
+   "fp": "Diode_SMD:D_SMA",
+   "block": "power",
+   "lcsc": "C364284",
+   "mpn": "SMAJ6.0A",
+   "note": "unidirectional TVS, cathode (pad 1) to VSYS: 6.67-7.37 V breakdown, 10.3 V clamp, below U9's 20 V",
    "pins": {
     "1": "VSYS",
     "2": "GND"
@@ -2736,6 +2826,20 @@
    }
   },
   {
+   "ref": "TP29",
+   "value": "TP_0.5mm",
+   "sym": "Connector:TestPoint",
+   "fp": "RFPM_Rev2:TestPoint_Pad_D0.5mm",
+   "block": "test",
+   "mpn": "Adom_TestPoint_D0.5mm",
+   "note": "probe spot for 5V_PROT (test plan v5prot)",
+   "exclude_from_bom": true,
+   "page": "adom/testpoint-pad-0-5mm",
+   "pins": {
+    "1": "5V_PROT"
+   }
+  },
+  {
    "ref": "H1",
    "value": "M3",
    "sym": "Mechanical:MountingHole",
@@ -2851,6 +2955,14 @@
    "R20.2",
    "C26.1",
    "TP7.1"
+  ],
+  "5V_PROT": [
+   "U1.1",
+   "U1.4",
+   "C3.1",
+   "U9.1",
+   "C47.1",
+   "TP29.1"
   ],
   "AC_L": [
    "J4.1",
@@ -2987,6 +3099,12 @@
    "C2.2",
    "U1.2",
    "C3.2",
+   "U9.5",
+   "U9.7",
+   "R44.2",
+   "C46.2",
+   "C47.2",
+   "D107.2",
    "C4.2",
    "R6.2",
    "T101.7",
@@ -3159,6 +3277,14 @@
   "OPTO_K": [
    "R36.1",
    "U6.2"
+  ],
+  "OVP_EN": [
+   "U9.4",
+   "R45.2"
+  ],
+  "OVP_ILIM": [
+   "U9.2",
+   "R44.1"
   ],
   "POE_BR_N": [
    "D101.2",
@@ -3415,9 +3541,10 @@
    "D1.1",
    "C1.1",
    "C2.1",
-   "U1.1",
-   "U1.4",
-   "C3.1",
+   "U9.6",
+   "R45.1",
+   "C46.1",
+   "D107.1",
    "D106.1",
    "R108.2",
    "C107.1",

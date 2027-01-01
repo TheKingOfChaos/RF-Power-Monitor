@@ -103,6 +103,17 @@ vo_max = VREF431_MAX * (1 + RT * 1.01 / (RB * 0.99))
 out["VOUT"] = round(vo, 3)
 item("Flyback VOUT nominal", round(vo, 3), "V", "TLV431 1.24 V x (1 + 36.5k/12.1k), UG485 5 V values")
 check("VSYS max (TLV431 max, 1 % resistors) within TLV62569 VIN", vo_max, "<= 5.5 V", vo_max <= 5.5)
+# --- overvoltage protection: U9 TPS25200, D107 SMAJ6.0A -------------------------------------------
+# TI SLVSCJ0F: VOVC 5.25/5.4/5.55 V (5.5), OVLO 6.8/7.6/8.45 V, turn-off 0.6 us typ, IN 20 V, EN 7 V abs max,
+# RDS(on) about 0.1 ohm max; figure 8-3: output peak against COUT for a 1 V/us input ramp.
+check("5V_PROT max (U9 clamp) against U1 abs max", 5.55, "< 6 V (TLV62569 6.1)", 5.55 < 6.0)
+check("VSYS max (TLV431 max) below U9 clamp min", vo_max, "< 5.25 V, so U9 does not clamp in normal use", vo_max < 5.25)
+check("D107 clamp against U9 IN abs max", 10.3, "< 20 V", 10.3 < 20)
+check("D107 standoff above VSYS max", 6.0, ">= VSYS max", 6.0 >= vo_max)
+check("U9 current limit min (R44 150k)", 0.590, ">= 0.3 A 3V3 design load at the buck input (4.3 V, 88 %)",
+      0.590 >= i_design * vout / (4.3 * 0.88))
+check("U9 drop at the design load", 0.1 * i_design, "<= 0.05 V", 0.1 * i_design <= 0.05)
+COUT_EFF = 0.35 * 222e-6   # C107, C108, C109 at 5 V bias: 35 % left assumed (X5R 1206, 6.3 V parts)
 check("VSYS min above USB path (4.75 V - B5819W)", vo_min, ">= 4.4 V so PoE carries the load when both are present", vo_min >= 4.4)
 VF = 0.40   # SS34 at 0.5 A
 VOR = NPS * (vo_max + VF)
@@ -122,6 +133,9 @@ check("Duty at full load, VIN 30 V", d_on, "< 75 % DUC max", d_on < 0.75)
 check("DCM at full load (on-duty below CCM boundary)", d_on, f"< {d_ccm:.3f} (VOR/(VIN+VOR))", d_on < d_ccm)
 isec_pk = ipk * NPS
 item("Secondary peak current", round(isec_pk, 2), "A", "Ipk x Np/Ns; SS34 3 A")
+ramp = isec_pk / COUT_EFF * 1e-6
+check("VSYS rise with the feedback lost (V/us)", ramp, "<= 0.1 V/us: 10x slower than figure 8-3's ramp", ramp <= 0.1)
+check("5V_PROT overshoot past the clamp in U9's 0.6 us", 5.55 + ramp * 0.6, "< 6 V (U1 abs max)", 5.55 + ramp * 0.6 < 6.0)
 check("SS34 peak/average", I_OUT_MAX, "<= 3 A avg (SS34)", isec_pk < 3.0 * 2)
 
 # switch drain voltage and clamp (SMAJ30A + ES1D across the primary)

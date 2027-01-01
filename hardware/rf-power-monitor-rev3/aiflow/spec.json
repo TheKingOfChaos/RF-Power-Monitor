@@ -17,6 +17,10 @@
   "viaSignal": 0.6,
   "drillSignal": 0.3,
   "wideNets": {
+    "/5V_PROT": [
+      0.6,
+      0.4
+    ],
     "VSYS": [
       0.6,
       0.4,
@@ -103,6 +107,9 @@
     "VSYS": {
       "amps": 0.6
     },
+    "/5V_PROT": {
+      "amps": 0.6
+    },
     "VBUS": {
       "amps": 0.5
     },
@@ -139,6 +146,12 @@
   },
   "loadsNote": "VSYS 0.6 A covers USB-powered bench use with margin (calcs: 0.13 A typical, flyback designed for 0.5 A); 3V3 design load 0.3 A; flyback: VSEC 1.2 A rms at 0.5 A out (secondary peak 2.72 A, calcs), primary SWO/ISNS/VSS 0.35 A rms (peak 0.74 A), PD input 0.107 A at 30 V full load",
   "hot": {
+    "U9": {
+      "watts": 0.04,
+      "tabNet": "GND",
+      "note": "TPS25200 eFuse: 0.6 A squared x 0.1 ohm worst case; exposed pad is GND",
+      "maxRiseC": 60
+    },
     "U3": {
       "watts": 0.45,
       "note": "W5500 at 100 Mbit/s transmitting: 132 mA x 3.3 V (datasheet 5.4); LQFP-48, no exposed pad",
@@ -179,12 +192,16 @@
   },
   "voltages": {
     "VSYS": 5.0,
+    "/5V_PROT": 5.0,
     "+3V3": 3.33,
     "VBUS": 5.0,
     "/POE_VPOS": 48.0,
     "/VSEC": 5.4
   },
   "sources": {
+    "/5V_PROT": [
+      "U9"
+    ],
     "+3V3": [
       "L1"
     ],

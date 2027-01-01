@@ -56,6 +56,8 @@
 <rect class="p" x="56.6" y="48.2" width="0.9" height="1.7"/>
 <rect class="p" x="52.4" y="46.7" width="1.1" height="0.6"/>
 <rect class="p" x="8.0" y="47.6" width="0.6" height="1.1"/>
+<rect class="p" x="47.4" y="27.8" width="0.6" height="1.1"/>
+<rect class="p" x="60.4" y="28.9" width="2.1" height="1.3"/>
 <rect class="p" x="10.8" y="26.5" width="1.7" height="0.9"/>
 <rect class="p" x="10.8" y="28.8" width="1.7" height="0.9"/>
 <rect class="p" x="10.8" y="30.9" width="1.7" height="0.9"/>
@@ -66,6 +68,7 @@
 <rect class="p" x="14.0" y="45.7" width="3.1" height="4.7"/>
 <rect class="p" x="17.8" y="45.7" width="3.1" height="4.7"/>
 <rect class="p" x="41.8" y="45.7" width="3.1" height="4.7"/>
+<rect class="p" x="52.7" y="39.4" width="4.7" height="3.1"/>
 <rect class="p" x="93.2" y="8.8" width="0.9" height="1.7"/>
 <rect class="p" x="47.3" y="57.9" width="1.3" height="2.1"/>
 <rect class="p" x="51.3" y="57.9" width="1.3" height="2.1"/>
@@ -130,6 +133,8 @@
 <rect class="p" x="1.2" y="51.7" width="1.1" height="0.6"/>
 <rect class="p" x="88.2" y="28.9" width="0.6" height="1.1"/>
 <rect class="p" x="90.8" y="28.9" width="0.6" height="1.1"/>
+<rect class="p" x="51.4" y="25.9" width="0.6" height="1.2"/>
+<rect class="p" x="47.8" y="25.3" width="1.2" height="0.6"/>
 <rect class="p" x="55.0" y="28.1" width="1.2" height="0.6"/>
 <rect class="p" x="53.0" y="28.1" width="1.2" height="0.6"/>
 <rect class="p" x="6.9" y="26.7" width="1.2" height="0.6"/>
@@ -159,6 +164,7 @@
 <rect class="u" x="15.5" y="24.1" width="4.2" height="4.9"/>
 <rect class="u" x="15.8" y="39.8" width="4.1" height="4.1"/>
 <rect class="u" x="4.9" y="49.9" width="4.0" height="5.0"/>
+<rect class="u" x="48.7" y="26.8" width="2.1" height="2.1"/>
 <rect class="u" x="52.7" y="29.5" width="1.7" height="3.0"/>
 <rect class="u" x="52.2" y="49.5" width="1.7" height="3.0"/>
 <text x="31.0" y="44.1" font-size="1.7" text-anchor="middle">T101</text><text x="31.0" y="45.9" font-size="1.7" text-anchor="middle">PoE transformer</text>
@@ -182,6 +188,7 @@
 <text x="17.6" y="27.1" font-size="1.4044117647058818" text-anchor="middle">D102</text>
 <text x="17.9" y="42.4" font-size="1.360294117647062" text-anchor="middle">U101</text>
 <text x="6.9" y="53.0" font-size="1.7" text-anchor="middle">U8</text>
+<text x="47.0" y="28.4" font-size="1.7" text-anchor="middle">U9</text>
 <text x="51.0" y="31.6" font-size="1.7" text-anchor="middle">U1</text>
 <text x="50.5" y="51.6" font-size="1.7" text-anchor="middle">U7</text>
 </svg>

@@ -71,6 +71,7 @@ def snap(v, g=1.27):
 BLOCKS = [
     ("USB-C, VSYS and 3V3 buck", 10, 10, 215, 135,
      "USB VBUS and the on-board PD's 5 V meet on VSYS; D1 keeps PoE out of USB.\n"
+     "U9 clamps 5V_PROT to 5.55 V max (U1: 6 V abs max) and opens above 7.6 V; D107 limits VSYS.\n"
      "TLV62569: VOUT = 0.6 V x (1 + R5/R6) = 3.33 V; 2.2 uH + 22 uF (TI table 4)."),
     ("PoE: RJ45, magnetics, Bob Smith", 220, 10, 405, 135,
      "Mode A: T1 line centre taps -> POE_VC1A/B. Mode B: spare pairs 4/5, 7/8 -> POE_SP45/78; D101/D102 rectify both.\n"
@@ -124,6 +125,12 @@ put("L1", 192, 40, 90)
 put("C4", 205, 65)
 put("R5", 195, 90)
 put("R6", 195, 105)
+put("D107", 92, 105, 270)
+put("C46", 110, 105)
+put("R45", 124, 95)
+put("U9", 147, 105)
+put("R44", 166, 115)
+put("C47", 180, 110)
 # PoE
 put("J2", 250, 60)
 put("T1", 305, 60)

@@ -10,7 +10,7 @@
 
 Seen from above. The dashed red area carries 230 V.
 
-PoE comes in at J2 → bridges D101 and D102 → controller U101 and transformer T101 → 5 V (VSYS) → U1 → 3.3 V for everything else. U102 carries the voltage feedback back across the isolation. Ethernet data goes J2 → T1 → U3 (W5500) → U4 (RP2040). U5 is the 2 MB flash, U8 the temperature sensor. U6 and U7 detect mains.
+PoE comes in at J2 → bridges D101 and D102 → controller U101 and transformer T101 → 5 V (VSYS) → overvoltage protection U9 → U1 → 3.3 V for everything else. U102 carries the voltage feedback back across the isolation. Ethernet data goes J2 → T1 → U3 (W5500) → U4 (RP2040). U5 is the 2 MB flash, U8 the temperature sensor. U6 and U7 detect mains.
 
 ## 230 V wiring
 
@@ -37,7 +37,8 @@ The board is printed `230VAC L N` in one line, but the screws sit one above the 
 
 - The board draws about 0.13 A at 5 V (calculated), about 1.3 W at the switch.
 - PoE and USB may be connected together: D1 keeps the PoE supply out of the USB port.
-- U1 makes 3.3 V from VSYS. Its absolute maximum input is **6 V**, and nothing on the board limits VSYS on the 5 V side (the surge diodes D103 and D104 are on the PoE side).
+- U1 makes 3.3 V. Its absolute maximum input is **6 V**, so U9 sits between VSYS and U1: it holds U1's input at 5.55 V or less, and switches off when VSYS goes above about 7.6 V. The board then restarts when VSYS is normal again.
+- U9 survives 20 V. D107 clamps short spikes on VSYS. U9 also limits the current to 590–710 mA.
 - There are no supply jumpers or solder jumpers.
 
 ## Ethernet and PoE
@@ -115,9 +116,9 @@ Measure against GND, for example TP27.
 | Test point | Signal | Expect |
 |---|---|---|
 | TP1 | USB 5 V (VBUS) | 4.75–5.25 V with USB |
-| TP2 | 5 V supply (VSYS) | 4.89–5.12 V on PoE, about 4.3–4.6 V on USB. **Never above 6 V.** |
+| TP2 | 5 V supply (VSYS) | 4.89–5.12 V on PoE, about 4.3–4.6 V on USB |
 | TP3 | +3.3 V | 3.33 V |
-| TP4 | switch node of U1 | 0 V to VSYS, 1.5 MHz. Slower at light load. |
+| TP4 | switch node of U1 | 0 V to the voltage on TP29, 1.5 MHz. Slower at light load. |
 | TP5 | feedback of U1 | 0.59–0.61 V |
 | TP6 | RP2040 core supply | 1.1 V |
 | TP7 | W5500 analog supply (3V3A) | 3.3 V |
@@ -131,6 +132,7 @@ Measure against GND, for example TP27.
 | TP14, TP15 | I²C: SDA, SCL | 3.3 V, short pulses every 2 s |
 | TP25 | loop measurement point (FB_INJ) | as TP2 |
 | TP27 | GND | 0 V |
+| TP29 | 5 V after U9 (5V_PROT, printed `PROT`) | within 50 mV of TP2. **Never above 6 V.** 0 V with 5 V on TP2: U9 is off |
 
 ### PoE side
 

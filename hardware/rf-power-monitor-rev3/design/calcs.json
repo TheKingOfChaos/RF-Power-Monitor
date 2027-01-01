@@ -386,6 +386,48 @@
    "note": ""
   },
   {
+   "name": "5V_PROT max (U9 clamp) against U1 abs max",
+   "value": 5.55,
+   "limit": "< 6 V (TLV62569 6.1)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "VSYS max (TLV431 max) below U9 clamp min",
+   "value": 5.1226,
+   "limit": "< 5.25 V, so U9 does not clamp in normal use",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "D107 clamp against U9 IN abs max",
+   "value": 10.3,
+   "limit": "< 20 V",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "D107 standoff above VSYS max",
+   "value": 6.0,
+   "limit": ">= VSYS max",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "U9 current limit min (R44 150k)",
+   "value": 0.59,
+   "limit": ">= 0.3 A 3V3 design load at the buck input (4.3 V, 88 %)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "U9 drop at the design load",
+   "value": 0.03,
+   "limit": "<= 0.05 V",
+   "pass": true,
+   "note": ""
+  },
+  {
    "name": "VSYS min above USB path (4.75 V - B5819W)",
    "value": 4.8755,
    "limit": ">= 4.4 V so PoE carries the load when both are present",
@@ -410,6 +452,20 @@
    "name": "DCM at full load (on-duty below CCM boundary)",
    "value": 0.2886,
    "limit": "< 0.403 (VOR/(VIN+VOR))",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "VSYS rise with the feedback lost (V/us)",
+   "value": 0.0349,
+   "limit": "<= 0.1 V/us: 10x slower than figure 8-3's ramp",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "name": "5V_PROT overshoot past the clamp in U9's 0.6 us",
+   "value": 5.571,
+   "limit": "< 6 V (U1 abs max)",
    "pass": true,
    "note": ""
   },

@@ -70,6 +70,8 @@ RES = {  # value: (LCSC, MPN) - JLCPCB basic/extended 0402 thick film 1%
     "22k": ("C82868", "RC0402FR-0722KL"),
     "100k": ("C25741", "0402WGF1003TCE"),
     "1M": ("C26083", "0402WGF1004TCE"),
+    "150k": ("C25755", "0402WGF1503TCE"),
+    "300k": ("C25774", "0402WGF3003TCE"),
 }
 CAP = {  # value: (LCSC, MPN, footprint)
     "18pF": ("C1549", "0402CG180J500NT", C0402),
@@ -111,9 +113,20 @@ R("R4", "10k", "VBUS_SENSE", "GND", "power")
 C("C1", "22uF", "VSYS", "GND", "power", "VSYS bulk")
 C("C2", "22uF", "VSYS", "GND", "power", "VSYS bulk")
 part("U1", "TLV62569DBVR", "Regulator_Switching:TLV62569DBV", "Package_TO_SOT_SMD:SOT-23-5",
-     {1: "VSYS", 2: "GND", 3: "BUCK_SW", 4: "VSYS", 5: "BUCK_FB"},
-     "C141836", "TLV62569DBVR", "Texas Instruments", block="power", note="2 A sync buck, 1.5 MHz: VSYS 4.4-5.25 V to 3V3")
-C("C3", "10uF", "VSYS", "GND", "power", "buck input, at U1 pin 4")
+     {1: "5V_PROT", 2: "GND", 3: "BUCK_SW", 4: "5V_PROT", 5: "BUCK_FB"},
+     "C141836", "TLV62569DBVR", "Texas Instruments", block="power", note="2 A sync buck, 1.5 MHz: 5V_PROT 4.3-5.55 V to 3V3")
+C("C3", "10uF", "5V_PROT", "GND", "power", "buck input, at U1 pin 4")
+# overvoltage protection: U1 (6 V absolute maximum) is the only load on VSYS, so the eFuse sits in front of it
+part("U9", "TPS25200DRVR", "RFPM_Rev2:TPS25200", "RFPM_Rev2:DRV0006A_WSON-6-1EP_2x2mm_P0.65mm",
+     {1: "5V_PROT", 2: "OVP_ILIM", 3: None, 4: "OVP_EN", 5: "GND", 6: "VSYS", 7: "GND"},
+     "C128401", "TPS25200DRVR", "Texas Instruments", block="power",
+     note="5 V eFuse: output clamped to 5.55 V max, off above 7.6 V (8.45 V max), input survives 20 V")
+R("R44", "150k", "OVP_ILIM", "GND", "power", "U9 current limit 590-710 mA")
+R("R45", "300k", "VSYS", "OVP_EN", "power", "U9 enable: 300k keeps EN below its 7 V limit (datasheet 7.3.1)")
+C("C46", "100nF", "VSYS", "GND", "power", "U9 input, at pin 6")
+C("C47", "22uF", "5V_PROT", "GND", "power", "U9 output")
+part("D107", "SMAJ6.0A", "Device:D_Zener", "Diode_SMD:D_SMA", {1: "VSYS", 2: "GND"}, "C364284", "SMAJ6.0A", block="power",
+     note="unidirectional TVS, cathode (pad 1) to VSYS: 6.67-7.37 V breakdown, 10.3 V clamp, below U9's 20 V")
 part("L1", "2.2uH", "Device:L", f"{LIB}:IND-SMD_L3.0-W3.0", {1: "BUCK_SW", 2: "+3V3"},
      "C43389", "SWPA3015S2R2MT", "Sunlord", block="power", note="2.2 uH 2 A (TI table 4 standard LC)")
 C("C4", "22uF", "+3V3", "GND", "power", "buck output (TI table 4: 10-47 uF)")
