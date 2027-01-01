@@ -14,7 +14,7 @@ Rev 2.1 is [rev 2](../rf-power-monitor-rev2/README.md) with overvoltage protecti
 - TLV62569 1.5 MHz buck from 5 V to 3.3 V; USB-C for the serial menu, flashing and bench power (VBUS to VSYS through a B5819W, as on the Pico)
 - The rev 1 mains detector, TMP1075 and factory reset button, unchanged in function
 
-100 x 64 mm, 2 layers, 1.6 mm, black solder mask, ENIG, assembled by JLCPCB (116 placed parts, 60 BOM lines, all with LCSC numbers). Designed in KiCad 10 from the rev 2 board, which was made with Adom AI Flow (rev 2's brief: [design/brief.md](design/brief.md)). A full datasheet is in [design/datasheet/](design/datasheet/rf-power-monitor-rev2.1-datasheet.pdf).
+100 x 64 mm, 2 layers, 1.6 mm, black solder mask, ENIG, assembled by JLCPCB (116 placed parts, 60 BOM lines, all with LCSC numbers). Designed in KiCad 10 from the rev 2 board, which was made with Adom AI Flow (rev 2's brief: [design/brief.md](design/brief.md)). A full datasheet is in [design/datasheet/](design/datasheet/rf-power-monitor-rev2.1-datasheet.pdf). Wiki page: [wiki.adom.inc/thekingofchaos/rf-power-monitor-rev2-1](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev2-1).
 
 | Top | Bottom |
 |---|---|
@@ -113,7 +113,7 @@ The mains loop is fused (F1, T 1 A 250 VAC) and carries about 1.2 mA. Wiring to 
 - No TVS diodes on the Ethernet, USB or mains connectors (D107 protects VSYS only); no EMC or safety testing.
 - The RP2040's exposed pad has 3 thermal vias (AI Flow asks for 6); the thermal check passed at about 0.1 W.
 - 19 small passives carry their reference on the fabrication layer only. R6's reference is hidden: there was no free spot for it beside U9. 7 test points are unlabelled.
-- The web address printed on the back is rev 2's wiki page. Rev 2.1 has no page of its own.
+- The web address printed on the back is rev 2's wiki page, not [rev 2.1's own](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev2-1).
 - The rev 1 case does not fit; a new case is still to be made.
 
 ## Design checks
