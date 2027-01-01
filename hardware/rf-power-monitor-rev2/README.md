@@ -2,7 +2,7 @@
 
 ![RF-Power-Monitor rev2, 3D render from KiCad](out/img/board-top.png)
 
-> **Status: first board assembled, bring-up started 2026-12-17** (ordered 2026-11-07). It runs firmware 3.8.0 unchanged; Ethernet and mains sense work; PoE is not tested yet (see [Bring-up](#bring-up)). The values below are still design limits, calculations and simulations: nothing has been measured. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
+> **Status: first board assembled, bring-up started 2026-12-17** (ordered 2026-11-07). It runs firmware 3.8.0 unchanged; Ethernet and mains sense work. **Do not connect a board with a WIZPoE-P1 to a PoE port for now:** two boards stopped working when Ethernet was plugged in, and the cause is not known (see [Bring-up](#bring-up)). [Rev 2.1](../rf-power-monitor-rev2.1/README.md) is this board with overvoltage protection on VSYS and a load resistor. The values below are still design limits, calculations and simulations: nothing has been measured. The boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
 
 Rev 1 is a carrier for the WIZnet W5500-EVB-Pico-PoE module. Rev 2 puts everything from that module on one board, except the PoE power stage, which stays the plug-in WIZnet WIZPoE-P1:
 
@@ -48,7 +48,7 @@ The firmware is the same: the pins match [include/pins.h](../../include/pins.h).
 
 GP29 (ADC3) is not connected: the Pico's VSYS/3 divider was left out. The firmware does not read it. The datasheet's pin table still lists GP29 as VSYS/3; that entry is wrong.
 
-The firmware reports `HARDWARE_REVISION` (entPhysicalHardwareRev) from [include/version.h](../../include/version.h), which still names rev 1.1. It needs a change when rev 2 boards are in use (TODO.md section 19).
+The firmware cannot tell rev 2 from rev 3 by itself. Store the revision once at the bench (`tools/bench_provision.py --revision 2`, or the hidden menu command `hwrev 2`; firmware 3.8.0 and later): SNMP (entPhysicalHardwareRev), the label and the update site then show it.
 
 Flash it like a Pico: hold BOOTSEL (SW1) while plugging in USB-C, or let `pio run -e pico -t upload` reset it into the bootloader.
 
@@ -81,7 +81,8 @@ The mains loop is fused (F1, T 1 A 250 VAC) and carries about 1.2 mA. Wiring to 
 
 From the design checks (details in the datasheet, section 9):
 
-- **WIZPoE-P1 minimum load:** the module specifies 150 mA minimum on 5 V; the board draws about 134 mA. Check that the module does not cycle at this load; if it does, add a bleed load.
+- **WIZPoE-P1 minimum load:** the module specifies 150 mA minimum on 5 V; the board draws about 134 mA. Rev 2.1 adds a load resistor for this.
+- **No overvoltage protection:** U1 (6 V absolute maximum) is connected directly to VSYS, the module's output. Rev 2.1 and rev 3 have it.
 - **HR601680 is not a PoE-rated transformer.** Its centre taps carry about 19 mA DC here (802.3af allows 350 mA per pair): low risk, but outside its rating.
 - No TVS diodes on the Ethernet, USB or mains connectors; no EMC or safety testing.
 - The RP2040's exposed pad has 3 thermal vias (AI Flow asks for 6); the thermal check passed at about 0.1 W.
@@ -109,7 +110,8 @@ First board, 2026-12-17 and 18, on USB power (no WIZPoE-P1):
 | CPU and ambient temperature (TMP1075 on I2C0) | 41.4 °C and 29.3 °C read |
 | Ethernet (W5500, 25 MHz crystal, magnetics, RJ45) | Works: 100 Mbit/s link, DHCP address, IPv6 (SLAAC), LLDP neighbour (switch r169), SNMP v2c get (entPhysicalHardwareRev `RF-Power-Monitor rev 2`), web page HTTP 200, update site check-in ok. 0 errors after ~1000 frames |
 | Mains sense (U6, U7, GP27), mains LEDs | Works: loss and return seen by unplugging and by switching the Dirigera outlet (2026-12-18); mains HIL tests pass (status screen, SNMP, no alarm for a short loss, alarm after 60 s). Green LED on with mains seen; red not checked by eye. Trap HIL tests pass in v1 and v2c (2026-12-19): coldStart, authenticationFailure, mainsPowerLost/Restored and mainsPowerLostTooLong with the Dirigera outlet |
-| PoE (WIZPoE-P1) | Not tested |
+| PoE with a WIZPoE-S1 (not isolated, for tests only) | Works: 5 minutes on PoE alone without a restart, 1.2 W at the switch (2026-11-23) |
+| PoE with a WIZPoE-P1 | **Failed:** two boards stopped working completely when Ethernet was plugged in, with no USB connected (reported 2027-01-01). Cause not known |
 | Rails, crystal and ripple measurements (`design/tests.json`) | Not taken |
 
 The first copy of the release `-usb.uf2` to the `RPI-RP2` drive ended after the boot program, without an error, leaving slot A blank: the LED blinked 3 short, 1 long. Written with picotool it worked at once. Whether the board or the Windows copy caused it is not known; `tools/bench_provision.py` now writes with picotool and reads the image back.

@@ -10,6 +10,7 @@ labels. You never type settings: the owner prepares them as **profiles**.
 2. **Profile**: pick the batch's profile (the owner tells you which). It stays chosen for the
    next boards and the next day.
 3. **Board revision**: check it matches the boards (printed on the board, e.g. "rev 3").
+   A board printed "rev2.1" is set up as rev 2.
 4. **Firmware** shows the firmware the boards will get.
 
 ## A new board

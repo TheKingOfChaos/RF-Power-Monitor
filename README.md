@@ -57,7 +57,7 @@ If upload fails, hold BOOTSEL while plugging in the Pico and copy `.pio\build\pi
 | [docs/SETUP_MANUAL.md](docs/SETUP_MANUAL.md) | **Installing a device**: safety, assembly, first configuration, LibreNMS, proving the alarm works, update site, time and syslog, bench setup of a new board, firmware signing key, checklist |
 | [docs/USER_MANUAL.md](docs/USER_MANUAL.md) | **Daily use**: LEDs, label, web page (incl. security and paths for scripts), what to do on an alarm, changing settings, the serial menu (every option and status line), factory reset, firmware update, troubleshooting |
 | [docs/REFERENCE.md](docs/REFERENCE.md) | **How the device behaves, in detail**: network, LLDP, time and syslog, hostname, IPv6, mains monitoring, watchdog, factory reset, settings storage |
-| [docs/HARDWARE.md](docs/HARDWARE.md) | What the firmware runs on, carrier board, rev 2 board, pin configuration |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | What the firmware runs on, the boards (rev 1.1, 2, 2.1 and 3), pin configuration |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Building and flashing, tests in short, project structure |
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, how to run them, automated mains tests with a smart plug, what each suite covers |
 | [docs/MIB.md](docs/MIB.md) | Every SNMP object (SNMPv2-MIB, IF-MIB, IP/ICMP/TCP/UDP, HOST-RESOURCES-MIB, ENTITY-MIB, LLDP-MIB, RF-POWER-MONITOR-MIB), traps, v1/v2c differences, rate limiting, errors, limits |
@@ -65,6 +65,8 @@ If upload fails, hold BOOTSEL while plugging in the Pico and copy `.pio\build\pi
 | [update-server/README.md](update-server/README.md) | The update site (Docker): device list, releases, assignments, shared key |
 | [hardware/pico-poe-mains-carrier/](hardware/pico-poe-mains-carrier/README.md) | Carrier PCB rev 1.1 (KiCad 10): circuit, isolation, mounting, fab files for JLCPCB, 3D models |
 | [hardware/rf-power-monitor-rev2/](hardware/rf-power-monitor-rev2/README.md) | Rev 2 board, RP2040 and W5500 on the board (ordered 2026-11-07, first board in bring-up since 2026-12-17): differences from rev 1, pins, isolation, known limits, fab files |
+| [hardware/rf-power-monitor-rev2.1/](hardware/rf-power-monitor-rev2.1/README.md) | Rev 2.1 board (designed, not built): rev 2 with overvoltage protection on the 5 V supply and a load resistor for the PoE module |
+| [hardware/rf-power-monitor-rev3/](hardware/rf-power-monitor-rev3/README.md) | Rev 3 board (designed, not built): PoE power stage on the board, overvoltage protection, 4 layers |
 | [docs/diagrams/](docs/diagrams/README.md) | Excalidraw diagrams (editable) of the system, firmware, SNMP, mains flow, settings, tests and the update site |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [SECURITY.md](SECURITY.md) | Supported versions, how to report a vulnerability privately, known limits by design |

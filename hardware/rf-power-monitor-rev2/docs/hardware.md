@@ -4,7 +4,7 @@
 
 > **Do not connect a board with a WIZPoE-P1 to a PoE port for now.** Two boards stopped working completely when Ethernet was plugged in, with the P1 fitted and no USB connected (reported 2027-01-01). The cause is not known yet. USB power with a switch port without PoE is not affected by this warning.
 
-The voltages here are design values, not measurements. Design, isolation and bring-up: [README](../README.md). The next board: [rev 3 hardware reference](../../rf-power-monitor-rev3/docs/hardware.md).
+The voltages here are design values, not measurements. Design, isolation and bring-up: [README](../README.md). The next boards: [rev 2.1](../../rf-power-monitor-rev2.1/docs/hardware.md), the same board with overvoltage protection, and [rev 3](../../rf-power-monitor-rev3/docs/hardware.md).
 
 ## Board map
 

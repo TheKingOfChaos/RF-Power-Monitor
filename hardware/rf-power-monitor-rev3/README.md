@@ -2,7 +2,7 @@
 
 ![RF-Power-Monitor rev3, 3D render from KiCad](out/img/board-top.png)
 
-> **Status: designed, not built or ordered.** Every value below is a design limit, a calculation or a simulation. No rev3 board has been assembled or measured. Rev 2 was ordered on 2026-11-07, and the boards in use are still [rev 1.1](../pico-poe-mains-carrier/README.md).
+> **Status: designed, not built or ordered.** Every value below is a design limit, a calculation or a simulation. No rev3 board has been assembled or measured. Boards in use are [rev 1.1](../pico-poe-mains-carrier/README.md) and [rev 2](../rf-power-monitor-rev2/README.md). [Rev 2.1](../rf-power-monitor-rev2.1/README.md) is rev 2 with the same overvoltage protection.
 
 Rev3 is [rev 2](../rf-power-monitor-rev2/README.md) with the PoE power stage on the board instead of the plug-in WIZnet WIZPoE-P1 module (brief: [design/brief.md](design/brief.md)):
 
@@ -78,7 +78,7 @@ The firmware is the same: the pins match [include/pins.h](../../include/pins.h).
 
 GP29 (ADC3) is not connected: the Pico's VSYS/3 divider was left out. The firmware does not read it.
 
-The firmware reports `HARDWARE_REVISION` (entPhysicalHardwareRev) from [include/version.h](../../include/version.h), which still names rev 1.1. It needs a change when rev 2 or rev 3 boards are in use (TODO.md section 19).
+The firmware cannot tell rev 2 from rev 3 by itself. Store the revision once at the bench (`tools/bench_provision.py --revision 3`, or the hidden menu command `hwrev 3`; firmware 3.8.0 and later): SNMP (entPhysicalHardwareRev), the label and the update site then show it.
 
 J5 and J6 are expansion headers, not fitted; the firmware does not use J6's inputs yet.
 
@@ -131,6 +131,9 @@ Run on the saved board and schematic on 2027-01-01:
 - The Gerbers in `out/fab/` match the saved board; the copper pours are filled.
 - Calculations in `design/calcs.json` (`design/calcs.py`, all checks pass), simulations in `design/sim/` (buck and flyback, ngspice).
 - Current, heat and EMC (Adom Fields, 2027-01-01): highest temperature rise 29 C in still air (budget 60 C), highest current density 54 A/mm2. Conducted emissions: 1.8 dB below the limit at 3 MHz, +/- 4 dB, before the overvoltage protection was added. U9 then lowers the buck's 3 MHz noise on VSYS by a calculated 8-12 dB. Adom Fields itself reports 6.8 dB over the limit now, because it treats `5V_PROT` as if it were the cable and leaves out U9 and the VSYS capacitors. Measure it on the first board.
+
+![Calculated temperature rise in still air](out/img/fields.png)
+
 - Bring-up measurements to take on the first board (rails, PoE detection and class, flyback, crystals, W5500, mains sense, LEDs): `design/tests.json`.
 
 ## Datasheets
@@ -188,7 +191,7 @@ Every part on the board, one PDF per datasheet (passives share their series data
 | `design/datasheets/` | Datasheet of every part (37 PDFs, see Datasheets) |
 | `out/fab/` | Gerbers (zip), JLCPCB BOM and CPL, schematic PDF: see its [README](out/fab/README.md) for the order settings |
 | `out/3d/` | 3D model as GLB with solder mask, silkscreen and pads (Z-up and quantized: `kicad/tools/glb_zup.py`, `glb_quantize.py`), and the STEP zipped (`rf-power-monitor-rev3-step.zip`) |
-| `out/img/` | Renders: top, bottom, isometric, schematic, field solve (made before the overvoltage protection was added) |
+| `out/img/` | Renders: top, bottom, isometric, schematic, and the calculated temperature rise (`fields.png`, 2027-01-01) |
 | `aiflow/` | AI Flow spec and placement moves |
 
 The schematic is generated: change `design/netlist.py`, run it, then `python3 kicad/tools/gen_sch.py`; do not edit the `.kicad_sch` by hand. The routed board is edited in KiCad. After any change to the board, save it and run `bash kicad/tools/fab.sh` and then `bash kicad/tools/images.sh` from this folder (needs `kicad-cli`, `zip` and `pdftoppm`, e.g. in WSL).

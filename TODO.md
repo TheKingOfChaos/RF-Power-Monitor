@@ -238,12 +238,16 @@ An item is only ticked when it is implemented **and** its tests exist and pass (
 - [x] Human review of schematic, board, BOM and fab files before ordering (done before the order, 2026-11-07)
 - [x] Ordered (2026-11-07)
 - [ ] Assemble; bring-up measurements from `design/tests.json` (rails, crystals, W5500, mains sense, LEDs). First board arrived assembled (2026-11-23): it came up as a blank RP2040 in BOOTSEL and runs the firmware, so USB, 3V3, the 12 MHz crystal, the QSPI flash, the W5500 with its 25 MHz crystal, the link and mains sense on GP27 work. Still to measure: rails and ripple (`v3v3`, `fb`, `v1v1`, `v3v3a`, `vsys` at TP2), the LEDs
-- [ ] Check that the WIZPoE-P1 does not cycle at the board's ~134 mA load (module minimum 150 mA); add a bleed load if it does. With a WIZPoE-S1 (same pins and 150 mA minimum, but not isolated: for testing only) it does not cycle (2026-11-23): 5 minutes on PoE alone with SNMP every 10 s, no restart, switch r169 ge-0/0/9 ON at 1.2 W; no restart when USB was unplugged or plugged back in. The P1 itself not tried yet
+- [ ] Check that the WIZPoE-P1 does not cycle at the board's ~134 mA load (module minimum 150 mA); add a bleed load if it does. With a WIZPoE-S1 (same pins and 150 mA minimum, but not isolated: for testing only) it does not cycle (2026-11-23): 5 minutes on PoE alone with SNMP every 10 s, no restart, switch r169 ge-0/0/9 ON at 1.2 W; no restart when USB was unplugged or plugged back in. The P1 itself not tried yet. 2027-01-01: two boards with a P1 stopped working completely when Ethernet was plugged in, no USB connected
+- [ ] Find why the two rev 2 boards with a WIZPoE-P1 died: measure the resistance to GND at TP2 (VSYS) and TP3 (+3V3) on a dead and a good board, without module and cables
+- [x] Rev 2.1 (`hardware/rf-power-monitor-rev2.1`): overvoltage protection on VSYS (U9, D107) and load resistor R46; routed, ERC 0, DRC 0 errors, order files (2027-01-01)
+- [ ] Rev 2.1: human review before ordering; then the first board checks in its `docs/hardware.md`, VSYS on PoE with the P1 at idle and without a link
+- [ ] Decide whether the firmware and bench tool should know rev 2.1 (now stored as rev 2)
 - [ ] Firmware on rev 2: flash over USB-C, then the full native, embedded and HIL suites, incl. mains loss/restore and the factory reset button. 2026-11-23, firmware 3.6.1 on COM46: native 1132/1132, embedded 46/46, HIL 121 passed, 53 skipped, 16 failed: 8 from the missing TMP1075 (with `RFPOWER_NO_TMP1075=1` the SNMP suite passes but for one walk timeout, which then passed 3 of 3 alone), 6 IPv6 (the PC had no IPv6 address, AnyConnect), the forged DHCP ACK (Windows HNS), the idle CPU load (below). Factory reset button not tested yet
 - [ ] TMP1075 (U8) on rev 2 does not answer at 0x48 ("Ambient temperature: no sensor"); the netlist is right (GP4/GP5, R40/R41 4.7k, A0-A2 to GND): check that U8 is fitted, its orientation and the solder, SDA at TP14 = 3.3 V
 - [ ] Core 0 load on rev 2 is 16-22 % idle (HIL `test_cpu_load_is_low_when_idle_and_rises_under_load` allows 5 %), on USB and on PoE; same firmware as rev 1. Compare rev 1 on the same network, then find where core 0 spends the time
-- [ ] `HARDWARE_REVISION` (entPhysicalHardwareRev) for rev 2 boards: the firmware cannot tell the boards apart, so decide on a build flag or a stored setting
-- [ ] Datasheet's pin table lists GP29 as VSYS/3, but GP29 is not connected on rev 2: fix it when the datasheet is regenerated
+- [x] `HARDWARE_REVISION` (entPhysicalHardwareRev) for rev 2 boards: stored setting, written by the bench tool or `hwrev` (3.8.0)
+- [ ] Datasheet's pin table lists GP29 as VSYS/3, but GP29 is not connected on rev 2: fix it when the datasheet is regenerated (right in the rev 2.1 datasheet)
 - [ ] New case (the rev 1 case does not fit)
 
 ## 20. Firmware update (A/B slots, signed)

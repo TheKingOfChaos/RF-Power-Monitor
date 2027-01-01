@@ -84,7 +84,7 @@ src/net_stats.cpp           Counts frames at the lwIP driver, reads the W5500 PH
 src/cpu_temp.cpp            RP2040 die temperature, averaged
 src/ambient_temp.cpp        TMP1075 ambient temperature over I2C0
 mibs/                       RF-POWER-MONITOR-MIB
-hardware/                   Carrier PCB rev 1.1 for the W5500-EVB-Pico-PoE, rev 2 single board, case (KiCad projects, fab files, 3D, renders)
+hardware/                   Carrier PCB rev 1.1 for the W5500-EVB-Pico-PoE, single boards rev 2, 2.1 and 3, case (KiCad projects, fab files, 3D, renders)
 logo/                       RF logo (SVG), used on the web page and for the LibreNMS icons
 librenms/                   LibreNMS OS detection and discovery definitions, RF logo icons, Docker test setup
 test/host/                  Host build of the agent for net-snmp checks
@@ -107,7 +107,7 @@ scripts/host_agent_check.sh Agent against real net-snmp tools, no hardware (run 
 docs/USER_MANUAL.md         Daily use: LEDs, web page, serial menu, alarms, updates, troubleshooting
 docs/SETUP_MANUAL.md        Installing a device, bench setup, firmware signing key
 docs/REFERENCE.md           Network, LLDP, time and syslog, hostname, IPv6, mains, watchdog, reset, settings
-docs/HARDWARE.md            Hardware, carrier and rev 2 boards, pins
+docs/HARDWARE.md            Hardware, the boards (rev 1.1 to 3), pins
 docs/DEVELOPMENT.md         Building, testing, this list
 docs/TESTING.md             Test guide
 docs/MIB.md                 SNMP objects, traps, errors, limits

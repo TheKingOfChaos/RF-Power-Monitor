@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Draw the board map and the LED / test point map of the rev 2 and rev 3 hardware references.
+"""Draw the board map and the LED / test point map of the rev 2, rev 2.1 and rev 3 hardware references.
 
 Reads positions from the KiCad board, so run it again after a board change:
 
-    python3 hardware/tools/board_drawings.py
+    python3 hardware/tools/board_drawings.py [2] [2.1] [3]     (default: all)
 
 Needs KiCad 10's Python module (pcbnew), e.g. in WSL. Writes
-hardware/rf-power-monitor-rev{2,3}/docs/img/board-map.svg and leds-testpoints.svg.
+hardware/rf-power-monitor-rev{2,2.1,3}/docs/img/board-map.svg and leds-testpoints.svg.
 """
 import re
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -35,15 +36,16 @@ MAP = {
     "U1": ("u", ["U1"]), "U3": ("u", ["U3", "W5500"]), "U4": ("u", ["U4", "RP2040"]),
     "U5": ("u", ["U5"]), "U6": ("u", ["U6"]), "U7": ("u", ["U7"]), "U8": ("u", ["U8"]), "T1": ("u", ["T1"]),
 }
-EXTRA = {
-    2: {"U2": ("c", ["U2", "PoE module", "WIZPoE-P1"])},
-    3: {"J5": ("c", ["J5 I2C"]), "J6": ("c", ["J6 inputs"]), "T101": ("u", ["T101", "PoE transformer"]),
+EXTRA = {     # by revision, as in the folder name
+    "2": {"U2": ("c", ["U2", "PoE module", "WIZPoE-P1"])},
+    "2.1": {"U2": ("c", ["U2", "PoE module", "WIZPoE-P1"]), "U9": ("u", ["U9"]), "D107": ("u", ["D107"])},
+    "3": {"J5": ("c", ["J5 I2C"]), "J6": ("c", ["J6 inputs"]), "T101": ("u", ["T101", "PoE transformer"]),
         "U101": ("u", ["U101"]), "U102": ("u", ["U102"]), "U9": ("u", ["U9"]), "D101": ("u", ["D101"]), "D102": ("u", ["D102"])},
 }
 
 
 # Rev 3's row of SPI test points is too tight for automatic labels: label centres above the board
-SPOTS = {2: {}, 3: {"TP11": (49, -2.6), "TP16": (54, -2.6), "TP17": (59, -2.6), "TP18": (64, -2.6), "TP10": (69, -2.6)}}
+SPOTS = {"2": {}, "2.1": {}, "3": {"TP11": (49, -2.6), "TP16": (54, -2.6), "TP17": (59, -2.6), "TP18": (64, -2.6), "TP10": (69, -2.6)}}
 
 
 def mm(value):
@@ -165,5 +167,5 @@ def draw(rev):
 
 
 if __name__ == "__main__":
-    for revision in (2, 3):
+    for revision in sys.argv[1:] or EXTRA:
         draw(revision)

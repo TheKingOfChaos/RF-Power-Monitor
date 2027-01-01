@@ -1,6 +1,13 @@
 # RF-Power-Monitor: hardware
 
-What the firmware runs on, the carrier board and the rev 2 board, and which pin does what. The boards themselves are documented in their own READMEs: [carrier board rev 1.1](../hardware/pico-poe-mains-carrier/README.md) and [rev 2 board](../hardware/rf-power-monitor-rev2/README.md). Wiring, connectors, LEDs and test points: hardware reference for [rev 2](../hardware/rf-power-monitor-rev2/docs/hardware.md) and [rev 3](../hardware/rf-power-monitor-rev3/docs/hardware.md).
+What the firmware runs on, the boards, and which pin does what. The boards themselves are documented in their own READMEs: [carrier board rev 1.1](../hardware/pico-poe-mains-carrier/README.md), [rev 2](../hardware/rf-power-monitor-rev2/README.md), [rev 2.1](../hardware/rf-power-monitor-rev2.1/README.md) and [rev 3](../hardware/rf-power-monitor-rev3/README.md). Wiring, connectors, LEDs and test points: hardware reference for [rev 2](../hardware/rf-power-monitor-rev2/docs/hardware.md), [rev 2.1](../hardware/rf-power-monitor-rev2.1/docs/hardware.md) and [rev 3](../hardware/rf-power-monitor-rev3/docs/hardware.md).
+
+| Board | RP2040 and W5500 | PoE | Overvoltage protection on 5 V | Status |
+|---|---|---|---|---|
+| Rev 1.1 | W5500-EVB-Pico-PoE module on a carrier | on the module | | in use |
+| Rev 2 | on the board | WIZPoE-P1 plug-in module | no | built, in bring-up; do not use the WIZPoE-P1 for now |
+| Rev 2.1 | on the board | WIZPoE-P1 plug-in module | yes | designed, not built |
+| Rev 3 | on the board | on the board | yes | designed, not built |
 
 ## What you need
 
@@ -30,7 +37,21 @@ How the carrier and the firmware fit together:
 
 ![RF-Power-Monitor rev2, 3D render](../hardware/rf-power-monitor-rev2/out/img/board-iso-left.png)
 
-[hardware/rf-power-monitor-rev2/](../hardware/rf-power-monitor-rev2/README.md) is a single 2-layer board (100 x 64 mm, KiCad 10, designed with Adom AI Flow) that takes over everything from the W5500-EVB-Pico-PoE except the PoE stage: RP2040 with 2 MB flash (Pico core), W5500 with magnetics and RJ45, a TLV62569 3.3 V buck and USB-C. PoE stays the plug-in WIZnet WIZPoE-P1 module. The mains detector, TMP1075 and factory reset button are the rev 1 circuits, and the pin map is the same, so the firmware runs unchanged. JLCPCB fab and assembly files are in `out/fab/`. No rev 2 board has been built yet; its README lists the open risks, such as the WIZPoE-P1's 150 mA minimum load.
+[hardware/rf-power-monitor-rev2/](../hardware/rf-power-monitor-rev2/README.md) is a single 2-layer board (100 x 64 mm, KiCad 10, designed with Adom AI Flow) that takes over everything from the W5500-EVB-Pico-PoE except the PoE stage: RP2040 with 2 MB flash (Pico core), W5500 with magnetics and RJ45, a TLV62569 3.3 V buck and USB-C. PoE stays the plug-in WIZnet WIZPoE-P1 module. The mains detector, TMP1075 and factory reset button are the rev 1 circuits, and the pin map is the same, so the firmware runs unchanged. JLCPCB fab and assembly files are in `out/fab/`. Ethernet and mains sense work on the first board.
+
+**Do not connect a rev 2 board with a WIZPoE-P1 to a PoE port for now:** two boards stopped working when Ethernet was plugged in. The cause is not known. See the [bring-up table](../hardware/rf-power-monitor-rev2/README.md#bring-up).
+
+## Rev 2.1 board (designed 2027-01-01, not built)
+
+![RF-Power-Monitor rev2.1, 3D render](../hardware/rf-power-monitor-rev2.1/out/img/board-iso-left.png)
+
+[hardware/rf-power-monitor-rev2.1/](../hardware/rf-power-monitor-rev2.1/README.md) is rev 2 with two additions: overvoltage protection on the 5 V supply (a TPS25200 eFuse and a TVS diode in front of the 3.3 V converter) and a 150 ohm load resistor, so that the WIZPoE-P1 gets its minimum load of 150 mA. Nothing else was moved or changed. The firmware has no rev 2.1 setting: store these boards as rev 2.
+
+## Rev 3 board (designed, not built)
+
+![RF-Power-Monitor rev3, 3D render](../hardware/rf-power-monitor-rev3/out/img/board-iso-left.png)
+
+[hardware/rf-power-monitor-rev3/](../hardware/rf-power-monitor-rev3/README.md) has the isolated PoE power stage on the board (Si3404 and a flyback transformer) instead of the plug-in module, on 4 layers in the same size. It has the same overvoltage protection as rev 2.1, and two headers that are not fitted: I2C (J5) and two inputs (J6).
 
 ## Pin configuration
 

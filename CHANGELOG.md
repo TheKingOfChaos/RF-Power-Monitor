@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Rev 2.1 board** (`hardware/rf-power-monitor-rev2.1`): rev 2 with the same overvoltage protection as rev 3 (U9 TPS25200, D107 SMAJ6.0A, test point TP15 `PROT`) and a 150 ohm load resistor (R46) that brings the board over the WIZPoE-P1's 150 mA minimum load. Made after two rev 2 boards with a WIZPoE-P1 stopped working when Ethernet was plugged in; the cause is not proven. Not built or measured yet. No firmware change: the board is stored as rev 2.
 - **Rev 3 board: overvoltage protection on VSYS.** A TPS25200 eFuse (U9) between VSYS and the 3.3 V converter keeps the converter's input at 5.55 V or less (it survives 6 V), and an SMAJ6.0A TVS (D107) clamps spikes on VSYS. New test point TP29 (`PROT`). Rev 2 has no such protection. Not built or measured yet. No firmware change.
 - **License file**: `LICENSE` with the MIT license that the README already named.
 - Hardware references for the rev 2 and rev 3 boards (`hardware/rf-power-monitor-rev2/docs/hardware.md`, `hardware/rf-power-monitor-rev3/docs/hardware.md`): board map, mains wiring, connectors, buttons, LEDs and test points with expected values. `hardware/tools/board_drawings.py` draws their pictures from the KiCad boards. The rev 2 README had one mounting hole at x = 36 mm instead of 63 mm.

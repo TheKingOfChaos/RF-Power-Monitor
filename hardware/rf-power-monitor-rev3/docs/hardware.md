@@ -2,7 +2,7 @@
 
 [Map](#board-map) · [Mains](#230-v-wiring) · [Power](#power) · [Ethernet](#ethernet-and-poe) · [Connectors](#connectors) · [Expansion headers](#expansion-headers) · [Buttons](#buttons) · [LEDs](#leds) · [Test points](#test-points) · [GPIO](#gpio-and-bus-addresses) · [Serial number](#serial-number-and-revision) · [Size](#size-and-mounting)
 
-> **No rev 3 board has been built yet.** The voltages and currents here are design values, not measurements. Design, isolation and ordering: [README](../README.md). The board in use before it: [rev 2 hardware reference](../../rf-power-monitor-rev2/docs/hardware.md).
+> **No rev 3 board has been built yet.** The voltages and currents here are design values, not measurements. Design, isolation and ordering: [README](../README.md). The other boards: [rev 2](../../rf-power-monitor-rev2/docs/hardware.md), [rev 2.1](../../rf-power-monitor-rev2.1/docs/hardware.md).
 
 ## Board map
 
