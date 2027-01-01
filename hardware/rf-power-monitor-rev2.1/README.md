@@ -113,7 +113,6 @@ The mains loop is fused (F1, T 1 A 250 VAC) and carries about 1.2 mA. Wiring to 
 - No TVS diodes on the Ethernet, USB or mains connectors (D107 protects VSYS only); no EMC or safety testing.
 - The RP2040's exposed pad has 3 thermal vias (AI Flow asks for 6); the thermal check passed at about 0.1 W.
 - 19 small passives carry their reference on the fabrication layer only. R6's reference is hidden: there was no free spot for it beside U9. 7 test points are unlabelled.
-- The web address printed on the back is rev 2's wiki page, not [rev 2.1's own](https://wiki.adom.inc/thekingofchaos/rf-power-monitor-rev2-1).
 - The rev 1 case does not fit; a new case is still to be made.
 
 ## Design checks
@@ -123,7 +122,7 @@ Run on the saved board and schematic on 2027-01-01:
 - ERC: 0 violations.
 - DRC (KiCad 10, pours refilled, with the schematic compared): 0 errors, 0 unconnected; 2 silkscreen warnings at U6, the same as rev 2.
 - Schematic parity: 133 warnings, none of them a wrong connection. 93 are schematic fields ("Note", "Manufacturer") that the footprints do not carry. 40 are pins the schematic marks unconnected that have no net on the board.
-- Against rev 2: all 109 placed parts have the same position, rotation and part number; 7 were added.
+- Against rev 2: all 109 placed parts have the same position, rotation and part number; 7 were added. The back silkscreen also has the TKOC chip logo (10 mm, [hardware/tools/back_logo.py](../tools/back_logo.py)), and the address of rev 2.1's own wiki page.
 - The Gerbers in `out/fab/` are exported from the saved board; the ground pour keeps clear of the mains and PoE areas on both layers.
 - Calculations in `design/calcs.json` (`design/calcs.py`): 16 checks, all pass. Buck simulation in `design/sim/` (ngspice, 4.7 mV ripple at 0.3 A), from rev 2.
 - Current and heat (Adom Fields): highest temperature rise 19 C in still air (budget 60 C), highest current density 54 A/mm2 (rev 2: 63 A/mm2).

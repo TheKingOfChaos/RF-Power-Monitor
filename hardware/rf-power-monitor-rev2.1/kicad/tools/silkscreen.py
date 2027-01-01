@@ -224,7 +224,7 @@ def main():
     add_text("DANGER 230VAC", (mx0, my0 + 6, mx1, my0 + 9), h=1.0)
     # bottom: identity (mirrored text reads correctly from below)
     idy = [("RF-Power-Monitor rev2.1", 1.2), ("2026-11 Kenneth Foli Jorgensen", 0.8),
-           ("wiki.adom.inc/thekingofchaos/rf-power-monitor-rev2", 0.8), ("DANGER: 230VAC - HAZARDOUS VOLTAGE", 1.0)]
+           ("wiki.adom.inc/thekingofchaos/rf-power-monitor-rev2-1", 0.8), ("DANGER: 230VAC - HAZARDOUS VOLTAGE", 1.0)]
     # each identity line on its own via- and hole-free spot on the bottom face, out of the mains corner
     back_obst = [v["box"] for v in vias] + holes
     back_placed = []

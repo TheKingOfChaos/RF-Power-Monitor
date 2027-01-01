@@ -51,6 +51,8 @@ Trim any header pins under the module flush before soldering it down.
 
 The mains area is on the right, below the module's USB end, outlined on silkscreen ("DANGER 230VAC"). The low-voltage logic, LEDs and temperature sensor are on the left. MAINS_OK, +3V3 and I2C reach them on the bottom layer, running between the module's two header rows.
 
+The back silkscreen has the TKOC chip logo (10 mm, [hardware/tools/back_logo.py](../tools/back_logo.py)), added 2027-01-01. Boards ordered before that do not have it.
+
 - Mains copper is at least 6.5 mm from everything else, with at least 6.4 mm creepage. Both are enforced as DRC rules in `pico-poe-mains-carrier.kicad_dru`.
 - A routed slot under the optocoupler lengthens the creepage path.
 - There is no copper pour and there are no vias inside the mains area.

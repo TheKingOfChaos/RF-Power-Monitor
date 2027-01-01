@@ -92,6 +92,7 @@ From the design checks (details in the datasheet, section 9):
 
 - ERC: 0 violations.
 - DRC (KiCad 10, re-run 2026-11-03 on the saved board): 0 errors, 0 unconnected; 2 silkscreen warnings at U6.
+- 2027-01-01: the TKOC chip logo (10 mm, [hardware/tools/back_logo.py](../tools/back_logo.py)) was added to the back silkscreen. Nothing else on the board changed; DRC gives the same result. The boards ordered on 2026-11-07 do not have it.
 - Schematic parity: 124 warnings, none of them a wrong connection. 85 are a schematic field ("Note") that the footprints do not carry. 39 are pins the schematic marks unconnected that have no net on the board (spare RP2040 GPIOs, W5500 reserved pins, NC pins).
 - Calculations in `design/calcs.json` (`design/calcs.py`), buck simulation in `design/sim/` (ngspice, 4.7 mV ripple at 0.3 A).
 - Bring-up measurements to take on the first board (rails, crystals, W5500 reset and SPI, mains sense, LEDs): `design/tests.json`.

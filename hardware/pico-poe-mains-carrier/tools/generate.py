@@ -13,6 +13,7 @@ on the module itself.
 import math
 import os
 import re
+import sys
 import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -563,6 +564,10 @@ def make_board(sym_uuids):
     o.append(zone("GND", "F.Cu", outline, "GND_top"))
     o.append(zone("GND", "B.Cu", outline, "GND_bottom"))
     o.append(keepout([P(*p) for p in MAINS_AREA], "MAINS_NO_POUR"))
+    # TKOC chip logo on the back (the same on every board: ../../tools/back_logo.py)
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
+    from back_logo import footprint_text
+    o.append(footprint_text(os.path.join(OUT, "TKOC_Logo.pretty", "TKOC_Icon_10mm.kicad_mod"), 68.0, 73.9))
     o.append("\t(embedded_fonts no)\n)\n")
     return "".join(o)
 
@@ -904,7 +909,8 @@ def main():
     open(os.path.join(OUT, "sym-lib-table"), "w", encoding="utf-8").write(
         f'(sym_lib_table\n\t(version 7)\n\t(lib (name "{LIB}")(type "KiCad")(uri "${{KIPRJMOD}}/{LIB}.kicad_sym")(options "")(descr "Project symbols"))\n)\n')
     open(os.path.join(OUT, "fp-lib-table"), "w", encoding="utf-8").write(
-        f'(fp_lib_table\n\t(version 7)\n\t(lib (name "{LIB}")(type "KiCad")(uri "${{KIPRJMOD}}/{LIB}.pretty")(options "")(descr "Project footprints"))\n)\n')
+        f'(fp_lib_table\n\t(version 7)\n\t(lib (name "{LIB}")(type "KiCad")(uri "${{KIPRJMOD}}/{LIB}.pretty")(options "")(descr "Project footprints"))\n'
+        '\t(lib (name "TKOC_Logo")(type "KiCad")(uri "${KIPRJMOD}/TKOC_Logo.pretty")(options "")(descr "TKOC logo for the back silkscreen"))\n)\n')
     open(os.path.join(OUT, f"{NAME}.kicad_dru"), "w", encoding="utf-8").write(DRU)
     import json
     pro = json.load(open(os.path.join(STOCK, "template.kicad_pro")))
